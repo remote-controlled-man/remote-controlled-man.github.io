@@ -25,7 +25,7 @@ npm run preview
 - `src/styles/global.css`: colors, typography, and responsive layout.
 - `src/components/Site.astro`: page composition.
 - `src/components/ProjectDiagram.astro`: explanatory project diagrams; these do not display experimental results.
-- `src/assets/`: the light and dark workbench illustrations, reused from the existing public profile README. Astro optimizes them to WebP when building.
+- `src/assets/steven-huang.jpg`: the homepage portrait supplied by Steven. Astro generates responsive WebP versions when building.
 - `public/theme.js`: theme preference and accessible controls. The website remains readable without JavaScript.
 
 The same templates produce both languages. Adding a page requires adding its route and both translations. Page-level language links preserve the current page.
@@ -42,9 +42,6 @@ This repository is separate from the profile README repository. It does not chan
 
 ## Assets
 
-DM Sans and DM Mono are served locally; their SIL Open Font License texts are included in `public/fonts/`. The workbench artwork comes from:
-
-- https://github.com/remote-controlled-man/remote-controlled-man/blob/main/assets/hero-en-light-v16.png
-- https://github.com/remote-controlled-man/remote-controlled-man/blob/main/assets/hero-en-dark-v16.png
+DM Sans and DM Mono are served locally. Their SIL Open Font License texts are included in `public/fonts/`.
 
 No analytics, remote fonts, or live GitHub API calls are required by the website.

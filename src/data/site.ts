@@ -36,9 +36,8 @@ export const copy = {
     interests: 'Harnesses / Evaluation / Learning from feedback',
     explore: 'Explore my work',
     aboutLink: 'A little about me',
-    desk: 'THE WORKBENCH',
-    deskCaption: 'A familiar face from my GitHub.',
-    artAlt: 'Pixel-art character at a desk with books, a lamp, and a computer',
+    portraitAlt:
+      'Steven Huang wearing sunglasses beside a sunlit stone stairway',
     selected: 'Selected work',
     selectedIntro: 'Tools and experiments I’m working on.',
     allWork: 'All work',
@@ -68,7 +67,7 @@ export const copy = {
       'I like turning a concrete problem into a small tool or experiment, keeping the evidence and limitations close to the result. I also contribute fixes and features to open-source projects I find useful.',
     aboutOutsideTitle: 'Around here',
     aboutOutside:
-      'This site brings together my projects, selected upstream contributions, and public notes. The pixel-art desk is a small link back to my GitHub profile.',
+      'This site brings together my projects, selected upstream contributions, and public notes.',
     education: 'EDUCATION',
     degree: 'M.Sc. in Computer Science',
     university: 'The University of Hong Kong',
@@ -108,9 +107,7 @@ export const copy = {
     interests: 'Harness / 评测 / 从反馈中改进',
     explore: '看看我的项目',
     aboutLink: '更多关于我',
-    desk: '我的工作台',
-    deskCaption: 'GitHub 上的老面孔，在这里留个位置。',
-    artAlt: '像素风人物坐在书桌前，旁边有书、台灯和电脑',
+    portraitAlt: 'Steven Huang 戴着墨镜，站在阳光下的石阶旁',
     selected: '正在做的事',
     selectedIntro: '围绕 Agent 的工具与实验。',
     allWork: '全部项目',
@@ -138,8 +135,7 @@ export const copy = {
     aboutApproach:
       '我喜欢从具体问题出发，做成一个小工具或实验，把证据和局限一起留下来。也会给自己使用和关注的开源项目修问题、加功能。',
     aboutOutsideTitle: '关于这里',
-    aboutOutside:
-      '这里收集我的项目、部分上游贡献和公开笔记。像素风书桌来自我的 GitHub 主页，在新网站里保留一点熟悉的感觉。',
+    aboutOutside: '这里收集我的项目、部分上游贡献和公开笔记。',
     education: '教育背景',
     degree: '计算机科学硕士',
     university: '香港大学',

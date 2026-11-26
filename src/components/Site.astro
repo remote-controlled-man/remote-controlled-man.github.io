@@ -1,8 +1,7 @@
 ---
 import Shell from '../layouts/Shell.astro';
 import { Image } from 'astro:assets';
-import lightWorkbench from '../assets/workbench-light.png';
-import darkWorkbench from '../assets/workbench-dark.png';
+import portrait from '../assets/steven-huang.jpg';
 import ProjectCard from './ProjectCard.astro';
 import ProjectDiagram from './ProjectDiagram.astro';
 import {
@@ -68,33 +67,18 @@ const description =
           </div>
           <p class="hero-interests">{t.interests}</p>
         </div>
-        <figure class="workbench">
-          <div class="art-mount">
-            <Image
-              class="desk-art light-art"
-              src={lightWorkbench}
-              alt={t.artAlt}
-              width={1200}
-              format="webp"
-              quality={85}
-              loading="eager"
-              fetchpriority="high"
-            />
-            <Image
-              class="desk-art dark-art"
-              src={darkWorkbench}
-              alt={t.artAlt}
-              width={1200}
-              format="webp"
-              quality={85}
-              loading="eager"
-            />
-          </div>
-          <figcaption>
-            <span class="eyebrow">{t.desk}</span>
-            <span>{t.deskCaption}</span>
-          </figcaption>
-        </figure>
+        <Image
+          class="hero-portrait"
+          src={portrait}
+          alt={t.portraitAlt}
+          width={720}
+          widths={[360, 720, 1080]}
+          sizes="(max-width: 380px) calc(100vw - 32px), (max-width: 760px) 320px, 360px"
+          format="webp"
+          quality={85}
+          loading="eager"
+          fetchpriority="high"
+        />
       </section>
       <section class="work-section">
         <header class="section-heading">
