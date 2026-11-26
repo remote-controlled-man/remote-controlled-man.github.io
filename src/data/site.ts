@@ -32,8 +32,8 @@ export const copy = {
     heroLabel: 'COMPUTER SCIENCE · HONG KONG',
     heroTitle: 'Building & evaluating AI agents.',
     intro:
-      'I’m a CS master’s student at the University of Hong Kong. I build agent tools, run evaluations, and write down what I learn.',
-    interests: 'Harnesses / Evaluation / Learning from feedback',
+      'I’m a CS master’s student at the University of Hong Kong. Lately, I’ve been testing whether AI agents can use what they learn from one task on the next.',
+    interests: 'Harnesses / Evaluation / Agent self-improvement',
     explore: 'Explore my work',
     aboutLink: 'A little about me',
     portraitAlt:
@@ -59,15 +59,14 @@ export const copy = {
     aboutTitle: 'Hi, I’m Steven.',
     aboutIntro:
       'A computer science master’s student at the University of Hong Kong, interested in the systems around AI agents.',
-    aboutInterestTitle: 'What I’m exploring',
+    aboutInterestTitle: 'What I’m working on',
     aboutInterest:
-      'How should an agent interact with tools? What belongs in its harness? How can evaluations distinguish a useful improvement from a lucky run? These are the questions behind my current projects.',
+      'I’m running experiments on recursive self-improvement (RSI) for agents. I want to see which lessons carry over to the next task and whether the gains hold up once I count the work of learning and revising.',
     aboutApproachTitle: 'How I work',
     aboutApproach:
       'I like turning a concrete problem into a small tool or experiment, keeping the evidence and limitations close to the result. I also contribute fixes and features to open-source projects I find useful.',
-    aboutOutsideTitle: 'Around here',
-    aboutOutside:
-      'This site brings together my projects, selected upstream contributions, and public notes.',
+    aboutOutsideTitle: 'Outside of work',
+    aboutOutside: 'I like working out, watching films, and playing games.',
     education: 'EDUCATION',
     degree: 'M.Sc. in Computer Science',
     university: 'The University of Hong Kong',
@@ -75,7 +74,7 @@ export const copy = {
     focusItems: [
       'Agent harnesses & tool use',
       'Evaluation & reproducibility',
-      'Learning from feedback',
+      'Agent self-improvement',
     ],
     back: 'Back to work',
     overview: 'The problem',
@@ -103,8 +102,8 @@ export const copy = {
     heroLabel: '计算机科学 · 香港',
     heroTitle: '构建 Agent，也认真评测它。',
     intro:
-      '我在香港大学读计算机科学硕士。平时做一些 Agent 工具和评测实验，也把过程中的发现记下来。',
-    interests: 'Harness / 评测 / 从反馈中改进',
+      '我在香港大学读计算机科学硕士。最近在做实验，看看 Agent 能不能把这次任务学到的经验用到下一次。',
+    interests: 'Harness / 评测 / Agent 自进化',
     explore: '看看我的项目',
     aboutLink: '更多关于我',
     portraitAlt: 'Steven Huang 戴着墨镜，站在阳光下的石阶旁',
@@ -128,19 +127,19 @@ export const copy = {
       '已有的公开阅读笔记和参考资料。完整内容保留在原始仓库与站点中。',
     aboutTitle: '你好，我是 Steven。',
     aboutIntro: '我在香港大学读计算机科学硕士，关注 AI Agent 背后的系统设计。',
-    aboutInterestTitle: '在探索的问题',
+    aboutInterestTitle: '最近在做什么',
     aboutInterest:
-      'Agent 应该怎样使用工具？哪些能力适合放进 Harness？怎样通过评测判断一次改动确实有用，而不是恰好跑得更好？这些问题贯穿了我目前做的项目。',
+      '我最近在做 Agent 自进化（RSI）的实验。我想知道哪些经验能用到下一个任务，以及把整理经验和返工都算进去之后，这样做还划不划算。',
     aboutApproachTitle: '做事的方式',
     aboutApproach:
       '我喜欢从具体问题出发，做成一个小工具或实验，把证据和局限一起留下来。也会给自己使用和关注的开源项目修问题、加功能。',
-    aboutOutsideTitle: '关于这里',
-    aboutOutside: '这里收集我的项目、部分上游贡献和公开笔记。',
+    aboutOutsideTitle: '平时喜欢做的事',
+    aboutOutside: '平时喜欢健身、看电影，也会玩游戏。',
     education: '教育背景',
     degree: '计算机科学硕士',
     university: '香港大学',
     focus: '目前关注',
-    focusItems: ['Agent Harness 与工具使用', '评测与可复现性', '从反馈中改进'],
+    focusItems: ['Agent Harness 与工具使用', '评测与可复现性', 'Agent 自进化'],
     back: '返回项目',
     overview: '想解决的问题',
     approach: '做法',
