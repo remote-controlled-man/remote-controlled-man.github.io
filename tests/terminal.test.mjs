@@ -622,6 +622,7 @@ test('the boot cue starts the local media track and mute stops it', async () => 
     'utf8',
   );
   const media = {
+    dataset: { bootAudio: '/rcm-startup.wav' },
     paused: true,
     currentTime: 0,
     plays: 0,
@@ -650,7 +651,9 @@ test('the boot cue starts the local media track and mute stops it', async () => 
   });
   const cue = (detail) => handlers.get('terminal:sound')({ detail });
   assert.equal(media.plays, 0);
+  assert.equal(media.src, undefined);
   cue('boot');
+  assert.equal(media.src, media.dataset.bootAudio);
   assert.equal(media.plays, 1);
   assert.equal(media.paused, false);
   media.currentTime = 1;

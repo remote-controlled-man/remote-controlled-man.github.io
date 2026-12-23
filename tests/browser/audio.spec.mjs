@@ -34,6 +34,8 @@ test('the startup screen loads before START requests the local audio', async ({
   await expect(start).toBeVisible();
   await page.waitForLoadState('load', { timeout: 5000 });
   expect(requests).toHaveLength(0);
+  const audio = page.locator('[data-boot-audio]');
+  expect(await audio.getAttribute('src')).toBeNull();
 
   const delivered = page.waitForResponse((response) =>
     trackRequested(response.request()),

@@ -502,7 +502,8 @@ test('opening a film or game keeps the shelf still until the player covers it', 
       link.click();
       const first = sample();
       await changed;
-      await frame();
+      // The next paint can land after the handoff on a slow renderer.
+      // Check the actual start and the opacity when the shelf disappears.
       const playing = sample();
       const prop = document.querySelector('.player .prop');
       const start = prop.getBoundingClientRect().top;
@@ -512,6 +513,9 @@ test('opening a film or game keeps the shelf still until the player covers it', 
         before,
         first,
         playing,
+        coverOpacity: Number(
+          getComputedStyle(prop.closest('.player'), '::before').opacity,
+        ),
         shift: prop.getBoundingClientRect().top - start,
       };
     });
@@ -520,6 +524,7 @@ test('opening a film or game keeps the shelf still until the player covers it', 
     expect(handoff.before.detail).toBe(false);
     expect(handoff.first).toEqual(handoff.before);
     expect(handoff.playing).toEqual(handoff.before);
+    expect(handoff.coverOpacity).toBe(1);
     expect(Math.abs(handoff.shift)).toBeLessThan(1);
     await expect(player).toBeHidden();
     await expect(page.getByRole('article')).toContainText(name);
@@ -661,17 +666,18 @@ test('only the open landscape illustration moves, and reduced motion stops it', 
   expect(seen.size).toBe(6);
 });
 
-test('the entire note fits next to its artwork on small screens', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/arcade/?resume=1');
-  await page.getByRole('link', { name: 'Life', exact: true }).click();
-  const life = page.frameLocator('.pc-window:not([hidden]) iframe');
-  const covers = life.locator('.life-entry a');
-  await expect(covers).toHaveCount(6);
-  for (const cover of await covers.all()) {
-    await cover.click();
+// Exercise live rotation on every cover without sharing a timeout across 24 paints.
+for (let slot = 0; slot < 6; slot++) {
+  test(`the entire note fits next to its artwork on small screens (cover ${slot + 1})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/arcade/?resume=1');
+    await page.getByRole('link', { name: 'Life', exact: true }).click();
+    const life = page.frameLocator('.pc-window:not([hidden]) iframe');
+    const covers = life.locator('.life-entry a');
+    await expect(covers).toHaveCount(6);
+    await covers.nth(slot).click();
     for (const [width, height] of [
       [320, 568],
       [390, 844],
@@ -685,8 +691,9 @@ test('the entire note fits next to its artwork on small screens', async ({
       await expect(sample.getByRole('img')).toBeInViewport({ ratio: 0.42 });
     }
     await page.locator('[data-pc-action=back]').click();
-  }
-});
+    await expect(covers.nth(slot)).toBeVisible();
+  });
+}
 
 test('an immediate eject cuts off the scheduled start jingle', async ({
   page,

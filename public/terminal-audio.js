@@ -298,6 +298,8 @@
     const attempt = ++bootAttempt;
     clearBootDeadline();
     if (boot.currentTime > 0) boot.currentTime = 0;
+    // Some browsers fetch a declared src even with preload="none".
+    if (!boot.src) boot.src = boot.dataset.bootAudio;
     boot.volume = 0.85;
 
     function fallback(error) {

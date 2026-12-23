@@ -262,7 +262,7 @@ test('local links and assets resolve in the Pages output, including nested pages
   for (const [file, html] of documents) {
     for (const link of match(
       html,
-      /<(?:a|img|script|link|source|audio)\b[^>]*?\s(?:href|src)="([^"]+)"/g,
+      /<(?:a|img|script|link|source|audio)\b[^>]*?\s(?:href|src|data-boot-audio)="([^"]+)"/g,
     )) {
       const target = new URL(decode(link), 'https://local.test/' + file);
       if (target.origin !== 'https://local.test') continue;
