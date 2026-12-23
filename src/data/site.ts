@@ -12,6 +12,8 @@ const sectionRoutes = {
   life: 'life/',
   workbench: 'workbench/',
   skillfit: 'projects/skillfit/',
+  replyfold: 'projects/replyfold/',
+  roborundiff: 'projects/roborundiff/',
   'device-agent-arena': 'projects/device-agent-arena/',
 };
 
@@ -50,6 +52,9 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/steven-sidi-huang/',
 };
 
+// Public merged PRs outside my own repositories, including those not featured below.
+const upstream = { prs: 197, projects: 38, asOf: '2026-12-23' };
+
 export const copy = {
   en: {
     home: 'Home',
@@ -72,13 +77,15 @@ export const copy = {
     portraitAlt:
       'Steven Huang wearing sunglasses beside a sunlit stone stairway',
     openSource: 'Open-source contributions',
+    contributionTotal: `${upstream.prs} merged PRs · ${upstream.projects} upstream projects`,
+    contributionDate: `As of ${upstream.asOf}`,
     pr: 'Merged PR',
     allContributions: 'All contributions',
     fullHistory: 'Contribution history',
     backToBlog: 'Back to blog',
     contact: 'Contact',
     projectsIntro:
-      'skillfit compares agent configurations. DeviceAgent Arena evaluates agents on tasks that take several tool calls.',
+      'Tools for comparing agent Skills, inspecting MCP results, and testing robots and device agents.',
     blogIntro:
       'Articles and short notes on agents, experiments and open source.',
     sources: 'Sources',
@@ -132,13 +139,15 @@ export const copy = {
     aboutLink: '关于我',
     portraitAlt: 'Steven Huang 戴着墨镜，站在阳光下的石阶旁',
     openSource: '开源贡献',
+    contributionTotal: `${upstream.prs} 个已合并 PR · ${upstream.projects} 个上游项目`,
+    contributionDate: `截至 ${upstream.asOf}`,
     pr: '已合并 PR',
     allContributions: '全部贡献',
     fullHistory: '查看贡献记录',
     backToBlog: '返回博客',
     contact: '联系我',
     projectsIntro:
-      'skillfit 用来比较 Agent 配置，DeviceAgent Arena 用来评测需要连续调用工具的任务。',
+      '用同一批任务比较 Skill，检查模型收到的 MCP 工具输出，复盘机器人和设备操作中的失败。',
     blogIntro: '关于 Agent、实验和开源的文章与随记。',
     sources: '参考来源',
     journalIntro: '做实验、改代码时随手记下的发现。',
@@ -175,25 +184,25 @@ export const projects = [
     en: {
       title: 'skillfit',
       summary:
-        'Run two agent configurations on the same tasks and compare the results, what gets triggered, and how many tokens each uses.',
+        'Compare two versions of a Skill on the same tasks. See what started failing and how token use and runtime changed.',
       problem:
         'I wanted to see what changes when I add a Skill or edit a rule. Does the agent do the same task better? How many tokens does it take?',
       approach:
-        'With the npm CLI, you can run the same tasks with the old and new configurations. The report shows which checks passed, what the agent used, and how many tokens each run took.',
+        'Run both versions in Codex CLI, Claude Code, or Kimi Code. The report pairs the results by task so you can compare checks, Skill triggers, elapsed time, and tokens.',
       evidence:
-        'The repo has cases you can rerun and reports from small trials, including cases where a change didn’t help.',
+        'In the offline demo, the pass count rises from two to four out of five. The new version also puts code review comments in a user-facing changelog. The demo uses simulated answers to show how one regression can hide behind a higher score.',
       links: ['Case study', 'Measurement methodology', 'Evaluation reports'],
     },
     zh: {
       title: 'skillfit',
       summary:
-        '在同一批任务上跑两套 Agent 配置，比较任务结果、触发情况和 token 用量。',
+        '用新旧两版 Skill 跑同一批任务，找出哪些任务改完反而失败了，逐题对比耗时和 token 用量。',
       problem:
         '加一个 Skill 或改一条规则以后，同一个任务能做得更好吗？token 会用得更多吗？',
       approach:
-        '用 npm 安装后，可以拿同一批任务跑原配置和新配置。报告里能看到哪些检查通过了、Agent 用到了哪些配置，以及各用了多少 token。',
+        '在 Codex CLI、Claude Code 或 Kimi Code 中分别跑两版配置，按任务配对。每一对都能看到通过了哪些检查、触发了哪些 Skill，以及各自的耗时和 token 用量。',
       evidence:
-        '仓库里有可以复跑的案例和小规模试验报告，也收录了改完配置后结果没有变好的案例。',
+        '离线演示用了五组模拟回答。旧版通过两题，新版通过四题，却把代码评审意见写进了给用户看的更新日志。只看通过率，很容易漏掉这次退步。',
       links: ['复现案例', '评测方法', '评测报告'],
     },
     urls: [
@@ -203,31 +212,98 @@ export const projects = [
     ],
   },
   {
+    id: 'replyfold' as const,
+    tags: ['OpenCode', 'MCP', 'JavaScript'],
+    github: 'https://github.com/remote-controlled-man/opencode-mcp-output',
+    en: {
+      title: 'Replyfold',
+      summary:
+        'MCP Output Probe shows what reaches the model after a tool call. Replyfold keeps text, images, and JSON together in OpenCode.',
+      problem:
+        'A chart tool returned SVG text, a PNG, and structured JSON. The call succeeded, but the next model request was missing part of the chart. Which part depended on how OpenCode called the tool.',
+      approach:
+        'I built MCP Output Probe to compare tool results with outgoing requests. Replyfold is the OpenCode plugin that puts the missing pieces back for selected tools without changing the MCP server.',
+      evidence:
+        'In an ECharts test with OpenCode 2.6.6, Direct dropped the JSON and Code Mode dropped the SVG text. With Replyfold, both requests carried all three. A local endpoint recorded the requests. I didn’t evaluate the model’s answers.',
+      links: ['MCP Output Probe', 'Recorded requests', 'Setup guide'],
+    },
+    zh: {
+      title: 'Replyfold',
+      summary:
+        '用 MCP Output Probe 查出模型收到了哪些工具输出，再用 Replyfold 让 OpenCode 传齐文字、图片和 JSON。',
+      problem:
+        '图表工具一次返回了 SVG 文本、PNG 图片和结构化 JSON。调用显示成功，模型收到的内容却少了一部分。换一种调用方式，丢的又是另一部分。',
+      approach:
+        '我先写了 MCP Output Probe，对照工具原始输出和发给模型的请求。再用 Replyfold 这个 OpenCode 插件，为选定的工具补回漏掉的内容，MCP 服务端不需要改动。',
+      evidence:
+        '在 OpenCode 2.6.6 的 ECharts 测试里，Direct 漏了 JSON，Code Mode 漏了 SVG 文本。启用插件后，两种模式都传齐了三项。测试在本地记录请求，衡量的是内容有没有送到，回答质量还要另测。',
+      links: ['MCP Output Probe', '实测请求', '配置指南'],
+    },
+    urls: [
+      'https://github.com/remote-controlled-man/mcp-output-probe',
+      'https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/real-tools.md',
+      'https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/guide.md',
+    ],
+  },
+  {
+    id: 'roborundiff' as const,
+    tags: ['Python', 'Robotics', 'Regression testing'],
+    github: 'https://github.com/remote-controlled-man/roborundiff',
+    en: {
+      title: 'RoboRunDiff',
+      summary:
+        'Compare robot evaluation logs episode by episode. Find regressions and cases where an agent reported success but the evaluator disagreed.',
+      problem:
+        'In a RoboTwin shoe placement task, both runs scored zero and ended the same way. One agent reported failure. The other said it had succeeded. The score alone hid the difference.',
+      approach:
+        'The offline CLI matches episodes by starting scenario. It compares the evaluator’s verdict with the agent’s last claim and points to the event in the log where the claim was made.',
+      evidence:
+        'I checked 3,200 pairs of existing logs from three public simulation studies. In the 900 LIBERO pairs, the total fell by seven successes. Looking at each pair revealed eight gains and fifteen losses.',
+      links: ['Reproduce the comparisons', 'Log formats'],
+    },
+    zh: {
+      title: 'RoboRunDiff',
+      summary:
+        '对比两次机器人评测，找出哪些任务退步了，哪些任务没做成却报了成功。',
+      problem:
+        '在 RoboTwin 的一次摆鞋任务里，两次运行都得了零分，结束原因也相同。第一次 Agent 说失败了，第二次却说成功了。只看分数会错过这个变化。',
+      approach:
+        '这个命令行工具在本地按起始场景配对日志，逐次核对评测结果和 Agent 最后的自述。两者对不上时，可以直接找到 Agent 当时报告结果的那条记录。',
+      evidence:
+        '我对照了三个公开仿真实验的 3,200 对日志。以其中 900 对 LIBERO 记录为例，成功次数从 857 降到 850。看起来只少了 7 次，实际有 15 次从成功变为失败，另有 8 次从失败变为成功。',
+      links: ['复算三组结果', '日志格式'],
+    },
+    urls: [
+      'https://github.com/remote-controlled-man/roborundiff/blob/main/docs/evidence.md',
+      'https://github.com/remote-controlled-man/roborundiff/blob/main/docs/formats.md',
+    ],
+  },
+  {
     id: 'device-agent-arena' as const,
     tags: ['Python', 'Stateful tasks', 'Reproducibility'],
     github: 'https://github.com/remote-controlled-man/device-agent-arena',
     en: {
       title: 'DeviceAgent Arena',
       summary:
-        'Tests how agents use tools to complete tasks described in Chinese. It records each action and checks the final state.',
+        'Test how agents follow device instructions in Chinese, recover from tool failures, and leave the device in the right state.',
       problem:
         'Some tasks take several tool calls. Each action can change what the agent needs to do next. A tool might fail in the middle, or the agent might need more information before it can continue.',
       approach:
-        'I run these tasks in a text simulator that can also simulate tool failures. The evaluator checks the simulator’s final state and the agent’s full sequence of actions.',
+        'FunctionGemma proposes an action. A validator checks it against the visible state, with Qwen as a fallback. A text simulator can inject failures, and the evaluator checks both the sequence of actions and the final state.',
       evidence:
-        'The experiments use a small development suite that shares instruction templates with the training tasks. The report and reproduction guide describe which tasks were run.',
+        'On 36 development tasks, the compound agent passed all checks on 31 tasks, compared with 22 for Qwen alone. The tasks were held out of training but shared its instruction templates, so this result applies to that development set.',
       links: ['Experiment report', 'Reproduction guide', 'Architecture'],
     },
     zh: {
       title: 'DeviceAgent Arena',
       summary:
-        '一个中文工具调用评测环境。它会记录 Agent 每一步做了什么，也检查最后的状态。',
+        '模拟设备操作和工具故障，结合每一步操作和设备最终状态，判断 Agent 有没有完成中文指令。',
       problem:
         '有些任务要连续调用好几个工具。前一步改了状态，下一步得跟着调整。中途还可能遇到工具报错，或者缺一条关键信息。',
       approach:
-        '我用文本模拟器跑这些任务，也用它模拟工具故障。评测时会检查模拟器最后的状态，再回看 Agent 每一步做了什么。',
+        '先让 FunctionGemma 提议下一步，用当前可见的状态校验，必要时交给 Qwen 处理。文本模拟器可以模拟工具故障，评测时同时检查操作轨迹和最终状态。',
       evidence:
-        '实验用的是一套小型开发集，和训练任务共用指令模板。具体跑了哪些任务，可以看实验报告和复现指南。',
+        '36 个开发集任务中，单独使用 Qwen 有 22 个通过全部检查，组合方案有 31 个。这些任务没有参与训练，但和训练任务共用指令模板，结果只代表这套开发集。',
       links: ['实验报告', '复现指南', '系统设计'],
     },
     urls: [
@@ -264,18 +340,66 @@ export const contributions = [
     category: 'TOOLING',
   },
   {
+    project: 'Opik',
+    number: '#9592',
+    url: 'https://github.com/comet-ml/opik/pull/9592',
+    en: 'Reused values the Python SDK had already converted when it had to switch JSON encoders during a dataset upload.',
+    zh: '上传数据集时，如果 Python SDK 中途切换 JSON 编码器，已经转好的值可以直接复用，避免重复转换得到不同结果。',
+    category: 'EVALUATION',
+  },
+  {
+    project: 'FastMCP',
+    number: '#706',
+    url: 'https://github.com/punkpeye/fastmcp/pull/706',
+    en: 'Made callable tools appear in the tool list when their schema accepts objects alongside other types.',
+    zh: '修复工具能调用却不出现在列表里的问题。现在能识别同时允许对象和其他类型的工具声明。',
+    category: 'TOOLING',
+  },
+  {
+    project: 'MCPHub',
+    number: '#1921',
+    url: 'https://github.com/samanhappy/mcphub/pull/1921',
+    en: 'Kept the idle timer from shutting down an on-demand server while it was still returning a prompt.',
+    zh: '获取提示词的请求还在处理时，避免空闲计时器提前关闭按需启动的服务。',
+    category: 'RELIABILITY',
+  },
+  {
+    project: 'ViMax',
+    number: '#101',
+    url: 'https://github.com/HKUDS/ViMax/pull/101',
+    en: 'Kept storyboard shots editable after the project reached the web interface’s 400-file display limit.',
+    zh: '项目超过网页端的 400 个文件展示上限后，仍能编辑和重新生成分镜。',
+    category: 'TOOLING',
+  },
+  {
+    project: 'Agent Reach',
+    number: '#965',
+    url: 'https://github.com/Panniantong/Agent-Reach/pull/965',
+    en: 'Stopped Reddit network block pages from being returned as successful reads.',
+    zh: '识别 Reddit 的网络拦截页，避免把拦截提示当成成功读取的帖子。',
+    category: 'RELIABILITY',
+  },
+  {
+    project: 'LightRAG',
+    number: '#5473',
+    url: 'https://github.com/HKUDS/LightRAG/pull/5473',
+    en: 'Excluded hidden RTF text so an old price and its replacement no longer run together in extracted documents.',
+    zh: '提取 RTF 正文时跳过隐藏文字，避免文档里的旧价格和新价格被拼成一个数字。',
+    category: 'RELIABILITY',
+  },
+  {
     project: 'AgentField',
     number: '#1069',
     url: 'https://github.com/Agent-Field/agentfield/pull/1069',
-    en: 'Check harness providers before launching an agent.',
-    zh: '在 Agent 启动前检查 Harness Provider。',
+    en: 'Added an offline check for missing provider CLIs and their versions in the TypeScript SDK.',
+    zh: '给 TypeScript SDK 增加离线检查，启动前就能发现缺失的命令行工具并查看已安装的版本。',
     category: 'HARNESS',
   },
   {
     project: 'MCP-Use',
     number: '#2632',
     url: 'https://github.com/mcp-use/mcp-use/pull/2632',
-    en: 'Render Chinese text and emoji correctly in MCP Apps.',
+    en: 'Fixed UTF-8 decoding so MCP Apps display Chinese text and emoji correctly.',
     zh: '让 MCP App 正确显示中文和 Emoji。',
     category: 'TOOLING',
   },
@@ -283,7 +407,7 @@ export const contributions = [
     project: 'LLM',
     number: '#1845',
     url: 'https://github.com/simonw/llm/pull/1845',
-    en: 'Keep endpoint configuration valid when updating YAML lists.',
+    en: 'Kept endpoint configuration valid when updating YAML lists.',
     zh: '更新端点时，保持 YAML 列表配置有效。',
     category: 'RELIABILITY',
   },

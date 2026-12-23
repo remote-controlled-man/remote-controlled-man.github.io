@@ -13,7 +13,7 @@ import PcDesktop from '../components/PcDesktop.astro';
 import TerminalIndex from '../components/TerminalIndex.astro';
 import SystemControls from '../components/SystemControls.astro';
 import WindowBar from '../components/WindowBar.astro';
-import { copy, pathFor, type Locale, type View } from '../data/site';
+import { copy, pathFor, projects, type Locale, type View } from '../data/site';
 import { signalFragment, terminalCopy } from '../data/terminal';
 interface Props {
   locale: Locale;
@@ -45,7 +45,7 @@ const apps = [
 const active =
   isArticle(view) || view === 'journal' || view === 'articles'
     ? 'blog'
-    : view === 'skillfit' || view === 'device-agent-arena'
+    : projects.some((project) => project.id === view)
       ? 'projects'
       : view;
 const documentIcon = apps.find((app) => app.view === active)?.icon ?? 'blog';

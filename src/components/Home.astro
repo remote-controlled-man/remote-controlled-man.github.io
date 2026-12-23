@@ -179,6 +179,7 @@ const all = zh ? '查看全部' : 'View all';
         {all} <span aria-hidden="true">→</span>
       </a>
     </header>
+    <p class="contribution-total">{t.contributionTotal}</p>
     {contributions.slice(0, 3).map((pr) => (
       <a class="home-contribution" href={pr.url}>
         <strong>

@@ -9,7 +9,12 @@ const t = copy[locale];
 
 <section class="contributions-section" id="open-source">
   <header class="section-heading">
-    <h2>{t.openSource}</h2>
+    <div>
+      <h2>{locale === 'zh' ? '开源贡献精选' : 'Selected contributions'}</h2>
+      <p class="contribution-total">
+        {t.contributionTotal} <span>{t.contributionDate}</span>
+      </p>
+    </div>
   </header>
   <div class="contribution-list">
     {contributions.map((item) => (
@@ -29,7 +34,7 @@ const t = copy[locale];
   </div>
   <a
     class="text-link history-link"
-    href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aremote-controlled-man&type=pullrequests"
+    href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aremote-controlled-man+is%3Apublic+-user%3Aremote-controlled-man&type=pullrequests"
   >
     {t.fullHistory}
     <span aria-hidden="true">↗</span>

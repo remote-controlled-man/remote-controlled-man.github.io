@@ -1,13 +1,14 @@
 ---
+import type { Locale, projects } from '../data/site';
 interface Props {
-  kind: 'skillfit' | 'device-agent-arena';
-  locale: 'en' | 'zh';
+  kind: (typeof projects)[number]['id'];
+  locale: Locale;
 }
 const { kind, locale } = Astro.props;
 const zh = locale === 'zh';
 ---
 
-{kind === 'skillfit' ? (
+{kind === 'skillfit' && (
   <div
     class="project-diagram paired"
     role="img"
@@ -38,7 +39,8 @@ const zh = locale === 'zh';
       <span>{zh ? 'Token 成本' : 'Token cost'}</span>
     </div>
   </div>
-) : (
+)}
+{kind === 'device-agent-arena' && (
   <div
     class="project-diagram trajectory"
     role="img"
@@ -70,3 +72,85 @@ const zh = locale === 'zh';
     </div>
   </div>
 )}
+
+{kind === 'replyfold' && (
+  <div
+    class="project-diagram"
+    role="img"
+    aria-label={
+      zh
+        ? 'ECharts 测试中，Direct 漏了 JSON，Code Mode 漏了 SVG。使用 Replyfold 后两种模式都传齐 SVG、PNG 和 JSON。'
+        : 'In the ECharts test, Direct lost JSON and Code Mode lost SVG. With Replyfold both sent SVG, PNG, and JSON.'
+    }
+  >
+    <div class="diagram-top">
+      <span class="diagram-dot"></span>
+      ECHARTS · OPENCODE 2.6.6
+    </div>
+    <div class="result-row">
+      <div>
+        Direct<strong>SVG + PNG</strong>
+      </div>
+      <div>
+        Code Mode<strong>PNG + JSON</strong>
+      </div>
+    </div>
+    <div class="diagram-metrics">
+      <span>+ Replyfold</span>
+      <span>SVG + PNG + JSON</span>
+    </div>
+  </div>
+)}
+{kind === 'roborundiff' && (
+  <div
+    class="project-diagram"
+    role="img"
+    aria-label={
+      zh
+        ? 'LIBERO 的 900 对记录中，有 8 次从失败变为成功，15 次从成功变为失败，成功次数从 857 降至 850。'
+        : 'Across 900 LIBERO pairs, 8 gains and 15 losses brought successes from 857 to 850.'
+    }
+  >
+    <div class="diagram-top">
+      <span class="diagram-dot"></span>
+      {zh ? 'LIBERO · 900 对记录' : 'LIBERO · 900 PAIRS'}
+    </div>
+    <div class="result-row">
+      <div>
+        {zh ? '失败 → 成功' : 'Fail → Pass'}
+        <strong>+8</strong>
+      </div>
+      <div>
+        {zh ? '成功 → 失败' : 'Pass → Fail'}
+        <strong>−15</strong>
+      </div>
+    </div>
+    <div class="diagram-metrics">
+      <span>{zh ? '成功次数' : 'Successes'}</span>
+      <span>857 → 850</span>
+    </div>
+  </div>
+)}
+<style>
+  .diagram-top:has(+ .result-row) {
+    font-size: 11px;
+  }
+  .result-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-block: 16px;
+    font: 12px/1.5 var(--mono);
+    text-align: center;
+  }
+  .result-row strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .result-row + .diagram-metrics {
+    font-size: 11px;
+    justify-content: space-between;
+  }
+</style>

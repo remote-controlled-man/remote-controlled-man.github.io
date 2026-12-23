@@ -26,14 +26,6 @@ const internships = zh
   ? ['蚂蚁集团', 'Cybopal', '快手']
   : ['Ant Group', 'Cybopal', 'Kuaishou'];
 const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
-const projectNotes = {
-  skillfit: zh
-    ? '让两套 Agent 配置跑同样的任务，比较任务结果、Skill 触发情况和 token 用量。'
-    : 'Pairs runs on the same tasks to compare completion, Skill triggers, and token use across agent configurations.',
-  'device-agent-arena': zh
-    ? '构建中文工具调用评测环境，模拟工具失败，按操作轨迹和任务结束时的状态评分。'
-    : 'Evaluates agents on Chinese tool-use tasks, simulating tool failures and grading both action sequences and final state.',
-};
 ---
 
 <article id="intro" class="profile-sheet" data-profile-sheet>
@@ -134,7 +126,7 @@ const projectNotes = {
               >
                 {item[locale].title} <span aria-hidden="true">→</span>
               </a>
-              <p>{projectNotes[item.id]}</p>
+              <p>{item[locale].summary}</p>
             </li>
           ))}
         </ul>

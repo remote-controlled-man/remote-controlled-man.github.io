@@ -16,6 +16,8 @@ test('visitors can read every section and project in English or Chinese and swit
     'about/',
     'life/',
     'projects/skillfit/',
+    'projects/replyfold/',
+    'projects/roborundiff/',
     'projects/device-agent-arena/',
   ]) {
     for (const lang of ['en', 'zh']) {
@@ -96,6 +98,8 @@ test('the sitemap exposes both language versions at the chosen GitHub Pages orig
     'life/',
     'notes/',
     'projects/skillfit/',
+    'projects/replyfold/',
+    'projects/roborundiff/',
     'projects/device-agent-arena/',
   ]) {
     for (const prefix of ['', 'zh/'])
@@ -807,6 +811,77 @@ test('the original project notes tell their stories in short paragraphs in both 
         assert.ok((note.match(/<p>/g) ?? []).length >= 3, examples[index]);
         assert.ok(note.includes(examples[index]), examples[index]);
       }
+    }
+  }
+});
+
+test('the portfolio and résumé link to the new case studies in the active layout', async () => {
+  for (const prefix of ['', 'zh/', 'arcade/', 'zh/arcade/']) {
+    const list = await readPage(prefix + 'projects/');
+    const resume = await readPage(prefix + 'about/');
+    for (const [slug, repositories] of [
+      ['replyfold', ['opencode-mcp-output', 'mcp-output-probe']],
+      ['roborundiff', ['roborundiff']],
+    ]) {
+      const path = prefix + 'projects/' + slug + '/';
+      for (const page of [list, resume]) {
+        assert.ok(page.includes('href="/' + path + '"'), path);
+      }
+      const detail = await readPage(path);
+      for (const repo of repositories)
+        assert.ok(
+          detail.includes(
+            'href="https://github.com/remote-controlled-man/' + repo + '"',
+          ),
+          repo,
+        );
+      assert.ok(
+        detail.includes('href="/' + prefix + 'projects/" data-reader-back'),
+      );
+      if (!prefix.includes('arcade/'))
+        assert.ok(
+          detail.includes(
+            'href="/' + prefix + 'projects/" aria-current="page"',
+          ),
+        );
+      assert.match(detail, /role="img" aria-label="[^"]+"/);
+    }
+  }
+});
+
+test('the contribution total and public upstream history agree across layouts', async () => {
+  for (const prefix of ['', 'zh/']) {
+    const home = await readPage(prefix);
+    const total = prefix
+      ? /([0-9]+) 个已合并 PR · ([0-9]+) 个上游项目/
+      : /([0-9]+) merged PRs · ([0-9]+) upstream projects/;
+    const summary = home.match(total)?.[0];
+    assert.ok(summary);
+    for (const mode of ['', 'arcade/']) {
+      const list = await readPage(prefix + mode + 'projects/');
+      assert.ok(list.includes(summary));
+      for (const pr of [
+        'comet-ml/opik/pull/9592',
+        'HKUDS/ViMax/pull/101',
+        'punkpeye/fastmcp/pull/706',
+        'Panniantong/Agent-Reach/pull/965',
+        'samanhappy/mcphub/pull/1921',
+        'HKUDS/LightRAG/pull/5473',
+      ]) {
+        assert.ok(list.includes('href="https://github.com/' + pr + '"'), pr);
+      }
+      const url = list.match(
+        /class="text-link history-link" href="([^"]+)"/,
+      )?.[1];
+      const filter = new URL(url).searchParams.get('q').split(' ');
+      for (const term of [
+        'is:pr',
+        'is:merged',
+        'is:public',
+        'author:remote-controlled-man',
+        '-user:remote-controlled-man',
+      ])
+        assert.ok(filter.includes(term), term);
     }
   }
 });

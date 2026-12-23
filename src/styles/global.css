@@ -255,6 +255,20 @@ figure {
 .contributions-section {
   margin-top: 76px;
 }
+.contribution-total {
+  color: var(--muted);
+  font: 13px/1.6 var(--mono);
+}
+.contributions-section .contribution-total {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.contribution-total span {
+  font-size: 12px;
+}
 .contribution-list {
   border-top: 1px solid var(--line);
 }
