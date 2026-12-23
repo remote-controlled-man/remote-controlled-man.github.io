@@ -590,10 +590,32 @@ test('returning a cartridge never exposes the shelf before the deck covers the s
     link.click();
     const before = exposed();
     await changed;
-    await frame();
-    return { before, during: exposed() };
+    const during = exposed();
+    // Sample the exact scene handoff. The next frame on a busy WebKit runner
+    // can be after the whole eject animation, when the shelf should be visible.
+    const scene = link.closest('section');
+    const hide = scene
+      .getAnimations()
+      .find((a) => a.animationName.includes('offstage'));
+    const handoff = hide.effect.getComputedTiming().endTime;
+    for (const animation of player.getAnimations({ subtree: true }))
+      animation.currentTime = handoff;
+    hide.currentTime = handoff;
+    return {
+      before,
+      during,
+      hidden: !artwork.checkVisibility({ visibilityProperty: true }),
+      covered:
+        !exposed() &&
+        Number(getComputedStyle(player, '::before').opacity) === 1,
+    };
   });
-  expect(earlyShelf).toEqual({ before: false, during: false });
+  expect(earlyShelf).toEqual({
+    before: false,
+    during: false,
+    hidden: true,
+    covered: true,
+  });
   await expect(page.getByRole('status')).toBeHidden();
   await expect(scene).toBeHidden();
   await expect(

@@ -43,6 +43,11 @@ test('the startup screen loads before START requests the local audio', async ({
   await start.click();
   const response = await delivered;
   expect(response.ok()).toBe(true);
-  expect(response.headers()['content-type']).toContain('audio/');
+  // WebKit can omit headers on native media requests. Check the same URL
+  // over HTTP as well as the player's real request above.
+  const file = await page.request.get(response.url());
+  expect(file.ok()).toBe(true);
+  expect(file.headers()['content-type']).toContain('audio/');
+  expect((await file.body()).toString('ascii', 8, 12)).toBe('WAVE');
   await expect(page.getByRole('navigation', { name: '主菜单' })).toBeVisible();
 });

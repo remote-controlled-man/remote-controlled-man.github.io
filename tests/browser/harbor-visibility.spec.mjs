@@ -11,7 +11,10 @@ test('different boats can be seen through the windows within the first minute', 
   ]) {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
-    await page.goto('/zh/?resume=1');
+    // The legacy address replaces the document before its load event.
+    await page.goto('/zh/?resume=1', { waitUntil: 'commit' });
+    await page.waitForURL('**/zh/arcade/');
+    await expect(page.locator('[data-pc-workspace]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute(
       'data-theme',
       colorScheme,
