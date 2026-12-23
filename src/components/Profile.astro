@@ -1,6 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import { isArticle } from '../data/articles';
+import ant from '../assets/ant.png';
+import cybopal from '../assets/cybopal.png';
+import hku from '../assets/hku.png';
+import kuaishou from '../assets/kuaishou.png';
 import portrait from '../assets/steven-huang.jpg';
 import {
   contributions,
@@ -22,9 +26,23 @@ const t = copy[locale];
 const rsi = 'blog/agent-rsi';
 const resume = zh ? '简历' : 'Résumé';
 const role = zh ? '算法工程师' : 'Algorithm engineer';
-const internships = zh
-  ? ['蚂蚁集团', 'Cybopal', '快手']
-  : ['Ant Group', 'Cybopal', 'Kuaishou'];
+const internships = [
+  {
+    name: zh ? '蚂蚁集团' : 'Ant Group',
+    url: zh ? 'https://www.antgroup.com/' : 'https://www.antgroup.com/en',
+    logo: ant,
+  },
+  {
+    name: zh ? '细胞壁' : 'CyboPal',
+    url: 'https://cybopal.com/',
+    logo: cybopal,
+  },
+  {
+    name: zh ? '快手' : 'Kuaishou',
+    url: zh ? 'https://www.kuaishou.com/cn' : 'https://www.kuaishou.com/en',
+    logo: kuaishou,
+  },
+];
 const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
 ---
 
@@ -96,14 +114,34 @@ const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
     <aside class="resume-background">
       <section>
         <h2>{zh ? '教育' : 'Education'}</h2>
-        <p class="resume-school">{t.university}</p>
+        <a
+          class="resume-org"
+          href={zh ? 'https://www.hku.hk/sc' : 'https://www.hku.hk/en'}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Image src={hku} alt="" width={80} format="png" />
+          <span>{t.university}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
         <p>{t.degree}</p>
       </section>
       <section>
         <h2>{zh ? '实习经历' : 'Internships'}</h2>
         <ul class="resume-internships">
-          {internships.map((company) => (
-            <li>{company}</li>
+          {internships.map(({ name, url, logo }) => (
+            <li>
+              <a
+                class="resume-org"
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Image src={logo} alt="" width={80} format="png" />
+                <span>{name}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </li>
           ))}
         </ul>
       </section>
@@ -421,7 +459,7 @@ const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
   }
 
   .profile-resume {
-    grid-template-columns: minmax(140px, 0.76fr) minmax(0, 1.55fr);
+    grid-template-columns: minmax(216px, 0.76fr) minmax(0, 1.55fr);
   }
 
   .resume-background,
@@ -436,9 +474,37 @@ const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
     border-inline-end: 1px solid var(--profile-rule);
   }
 
-  .profile-resume .resume-school {
+  .resume-org {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
     color: var(--text);
-    font-weight: 650;
+    font: 650 15px/1.4 var(--sans);
+    text-wrap: balance;
+  }
+
+  .resume-org img {
+    width: 36px;
+    padding: 4px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--profile-rule);
+  }
+
+  .resume-org [aria-hidden],
+  .resume-org:is(:hover, :focus-visible) {
+    color: var(--accent);
+  }
+
+  .resume-org:is(:hover, :focus-visible) span:first-of-type {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .resume-org + p {
+    margin-inline-start: 46px;
   }
 
   .resume-internships,
@@ -451,8 +517,6 @@ const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
   .resume-internships {
     display: grid;
     gap: 4px;
-    color: var(--muted);
-    font: 14px/1.5 var(--sans);
   }
 
   .resume-entries li + li {
@@ -480,10 +544,20 @@ const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
     margin-top: 3px;
   }
 
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .profile-resume {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    .resume-background {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 0 0 16px;
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--profile-rule);
+    }
+  }
+
+  @media (max-width: 560px) {
     .profile-intro {
       grid-template-columns: minmax(82px, 32%) minmax(0, 1fr);
       grid-template-rows: auto auto;
@@ -497,13 +571,13 @@ const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
     .profile-story {
       grid-column: 1 / -1;
     }
+  }
 
+  @media (max-width: 450px) {
     .resume-background {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      padding: 0 0 16px;
-      border-inline-end: 0;
-      border-bottom: 1px solid var(--profile-rule);
+      grid-template-columns: 1fr;
+      padding: 0;
+      border: 0;
     }
   }
 

@@ -38,6 +38,37 @@ test('B returns from a linked article to the still-open About window', async ({
   ).toBeFocused();
 });
 
+test('résumé names and logos link to the official university and company sites', async ({
+  page,
+}) => {
+  for (const prefix of ['/', '/zh/', '/arcade/', '/zh/arcade/']) {
+    const zh = prefix.startsWith('/zh/');
+    await page.goto(prefix + 'about/#resume');
+    for (const [name, url] of [
+      [
+        zh ? '香港大学' : 'The University of Hong Kong',
+        'https://www.hku.hk/' + (zh ? 'sc' : 'en'),
+      ],
+      [
+        zh ? '蚂蚁集团' : 'Ant Group',
+        'https://www.antgroup.com/' + (zh ? '' : 'en'),
+      ],
+      [zh ? '细胞壁' : 'CyboPal', 'https://cybopal.com/'],
+      [
+        zh ? '快手' : 'Kuaishou',
+        'https://www.kuaishou.com/' + (zh ? 'cn' : 'en'),
+      ],
+    ]) {
+      const link = page.getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', url);
+      await expect(link).toHaveAttribute('target', '_blank');
+      const logo = link.locator('img');
+      await expect(logo).toBeVisible();
+      await logo.evaluate((img) => img.decode());
+    }
+  }
+});
+
 test('B from a project returns to the selected résumé tab', async ({
   page,
 }) => {

@@ -53,7 +53,7 @@ export const profile = {
 };
 
 // Public merged PRs outside my own repositories, including those not featured below.
-const upstream = { prs: 197, projects: 38, asOf: '2026-12-23' };
+const upstream = { prs: 199, projects: 38, asOf: '2026-12-23' };
 
 export const copy = {
   en: {
@@ -366,6 +366,22 @@ export const contributions = [
     en: 'Kept storyboard shots editable after the project reached the web interface’s 400-file display limit.',
     zh: '项目超过网页端的 400 个文件展示上限后，仍能编辑和重新生成分镜。',
     category: 'TOOLING',
+  },
+  {
+    project: 'DeepTutor',
+    number: '#3688',
+    url: 'https://github.com/HKUDS/DeepTutor/pull/3688',
+    en: 'Preserved asterisks in formulas and underscores in fill-in-the-blank questions when exporting Anki cards.',
+    zh: '修复 Anki 导出时把算式中的星号和填空题的下划线误当成排版标记的问题。',
+    category: 'TOOLING',
+  },
+  {
+    project: 'DeepTutor',
+    number: '#3821',
+    url: 'https://github.com/HKUDS/DeepTutor/pull/3821',
+    en: 'Fixed edits and deletions for recurring events across daylight saving changes and for events just one second apart.',
+    zh: '修复切换夏令时或两次日程仅隔一秒时，无法单独编辑或删除某次重复日程的问题。',
+    category: 'RELIABILITY',
   },
   {
     project: 'Agent Reach',
