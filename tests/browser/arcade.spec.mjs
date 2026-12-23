@@ -1,5 +1,24 @@
 import { expect, test } from '@playwright/test';
 
+for (const [root, menu, blog] of [
+  ['/', 'Main menu', 'Blog'],
+  ['/zh/', '主菜单', '博客'],
+]) {
+  test(`the old ${root}?resume=1 bookmark opens a usable arcade without START`, async ({
+    page,
+  }) => {
+    // The old page replaces itself before load. The arcade removes resume at DOMContentLoaded.
+    await page.goto(root + '?resume=1', { waitUntil: 'commit' });
+    await page.waitForURL(root + 'arcade/', { waitUntil: 'domcontentloaded' });
+    const shortcuts = page.getByRole('navigation', { name: menu, exact: true });
+    await expect(shortcuts).toBeVisible();
+    await shortcuts.getByRole('link', { name: blog, exact: true }).click();
+    await expect(
+      page.locator('.pc-window [data-reader-viewport] h1'),
+    ).toHaveText(blog);
+  });
+}
+
 test('a clean visit to the game link opens Signal Relay', async ({ page }) => {
   await page.goto('/zh/arcade/#signal');
   const game = page.getByRole('region', { name: '短波接力', exact: true });

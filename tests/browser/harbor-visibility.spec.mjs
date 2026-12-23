@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test';
 
-test('different boats can be seen through the windows within the first minute', async ({
-  page,
-}) => {
-  for (const [width, height, colorScheme] of [
-    [606, 791, 'dark'],
-    [606, 791, 'light'],
-    [390, 760, 'dark'],
-    [1280, 820, 'light'],
-  ]) {
+for (const [width, height, colorScheme] of [
+  [606, 791, 'dark'],
+  [606, 791, 'light'],
+  [390, 760, 'dark'],
+  [1280, 820, 'light'],
+]) {
+  const label = `${width}×${height} ${colorScheme}`;
+  test(`different boats are visible through the windows in the first minute at ${label}`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
-    // The legacy address replaces the document before its load event.
-    await page.goto('/zh/?resume=1', { waitUntil: 'commit' });
-    await page.waitForURL('**/zh/arcade/');
+    await page.goto('/zh/arcade/?resume=1', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL('/zh/arcade/');
     await expect(page.locator('[data-pc-workspace]')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute(
       'data-theme',
@@ -103,7 +103,6 @@ test('different boats can be seen through the windows within the first minute', 
       }, colorScheme);
     const since = (seconds) => frames.slice(0, seconds / 2 + 1);
     const seen = (frames) => new Set(frames.flat().map(({ id }) => id)).size;
-    const label = `${width}×${height} ${colorScheme}`;
     if (width === 606) {
       const [start, afterTwoSeconds] = frames;
       expect(start, label).toHaveLength(2);
@@ -130,5 +129,5 @@ test('different boats can be seen through the windows within the first minute', 
       frames.every((boats) => boats.length <= 2),
       label,
     ).toBe(true);
-  }
-});
+  });
+}
