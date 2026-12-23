@@ -189,7 +189,7 @@ test('the bilingual introduction covers work, study and hobbies without the expe
       '/about/',
       'LLMs and AI agents',
       'University of Hong Kong',
-      'playing games',
+      'playing video games',
       'RSI experiment',
     ],
     ['/zh/about/', '大模型和 Agent', '香港大学', '打游戏', 'RSI 实验'],

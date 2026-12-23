@@ -70,9 +70,8 @@ export const copy = {
     language: '中文',
     languageLabel: 'Read this page in Chinese',
     theme: 'Switch to dark theme',
-    heroTitle: 'I’m an algorithm engineer working on LLMs and AI agents.',
     intro:
-      'I’m currently pursuing a master’s in computer science at the University of Hong Kong. I like working out, watching movies, and playing games.',
+      'I’m a computer science master’s student at the University of Hong Kong. I work on LLMs and AI agents, and I enjoy building things in the open.',
     aboutLink: 'About me',
     portraitAlt:
       'Steven Huang wearing sunglasses beside a sunlit stone stairway',
@@ -92,12 +91,10 @@ export const copy = {
     journalIntro: 'Short observations from experiments and open-source work.',
     readingIntro: 'Language models and agents',
     aboutTitle: 'About me',
-    aboutIntro:
-      'I’m studying for a master’s in computer science at the University of Hong Kong.',
     aboutInterest:
-      'Lately I’ve been looking at how agents use tools, how to evaluate them, and how they can learn from experience. I also contribute to open source and write about my work here.',
+      'Lately, I’ve been exploring how agents use tools, how we evaluate them, and how they improve with experience. Alongside my own projects, I contribute to open-source software and write about what I learn along the way.',
     aboutOutside:
-      'In my free time, I like working out, watching films, and playing games.',
+      'Outside of tech, I enjoy working out, watching movies, and playing video games.',
     education: 'EDUCATION',
     degree: 'M.Sc. in Computer Science',
     university: 'The University of Hong Kong',
@@ -134,8 +131,8 @@ export const copy = {
     language: 'EN',
     languageLabel: 'Read this page in English',
     theme: '切换到深色主题',
-    heroTitle: '我是一名算法工程师，主要做大模型和 Agent。',
-    intro: '目前在香港大学读计算机科学硕士。平时喜欢健身、看电影和玩游戏。',
+    intro:
+      '我在香港大学读计算机科学硕士，平时研究大模型和 Agent，也喜欢写代码、做开源。',
     aboutLink: '关于我',
     portraitAlt: 'Steven Huang 戴着墨镜，站在阳光下的石阶旁',
     openSource: '开源贡献',
@@ -153,10 +150,9 @@ export const copy = {
     journalIntro: '做实验、改代码时随手记下的发现。',
     readingIntro: '大语言模型与 Agent',
     aboutTitle: '关于我',
-    aboutIntro: '目前在香港大学读计算机科学硕士。',
     aboutInterest:
-      '最近比较关注 Agent 的工具使用、评测和自我改进。平时也参与一些开源项目，偶尔写写技术文章。',
-    aboutOutside: '工作学习之外，喜欢健身、看电影和打游戏。',
+      '最近比较关注 Agent 的工具使用、评测和自进化。除了做自己的项目，我也经常参与其他开源项目的开发。这里会记录一些研究和开发过程中遇到的问题，以及我对它们的思考。',
+    aboutOutside: '平时喜欢健身、看电影和打游戏。',
     education: '教育背景',
     degree: '计算机科学硕士',
     university: '香港大学',

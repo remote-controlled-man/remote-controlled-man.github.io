@@ -41,13 +41,13 @@ const post = entry?.data;
 const MarkdownArticle = entry && (await render(entry)).Content;
 const sectionMeta = {
   arcade: { title: t.desktop, summary: t.intro },
-  home: { title: 'Steven Huang', summary: `${t.heroTitle} ${t.intro}` },
+  home: { title: 'Steven Huang', summary: t.intro },
   projects: { title: t.work, summary: t.projectsIntro },
   blog: { title: t.blog, summary: t.blogIntro },
   articles: { title: t.articles, summary: t.blogIntro },
   journal: { title: t.journal, summary: t.journalIntro },
   notes: { title: t.reading, summary: t.readingIntro },
-  about: { title: t.about, summary: t.aboutIntro },
+  about: { title: t.about, summary: t.intro },
   life: { title: t.life, summary: lifeCopy[locale].intro },
 };
 const detail = post ?? project?.[locale];
