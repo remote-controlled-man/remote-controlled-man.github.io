@@ -6,11 +6,15 @@ const manuscript =
 const articleAsset =
   /^src\/content\/articles\/[a-z0-9]+(?:-[a-z0-9]+)*\/assets\/(?:\.gitkeep|[a-z0-9_-]+\.(?:png|webp|jpe?g|avif|svg))$/;
 
-export function contentOnly(paths) {
-  return (
-    paths.length > 0 &&
-    paths.every((path) => manuscript.test(path) || articleAsset.test(path))
-  );
+const repositoryDocs = new Set(['AGENTS.md', 'README.md']);
+
+export function checkScope(paths) {
+  if (!paths.length) return 'full';
+  const site = paths.filter((path) => !repositoryDocs.has(path));
+  if (!site.length) return 'docs';
+  return site.every((path) => manuscript.test(path) || articleAsset.test(path))
+    ? 'content'
+    : 'full';
 }
 
 function changedFiles(base) {
@@ -30,4 +34,4 @@ function changedFiles(base) {
   }
 }
 if (import.meta.main)
-  console.log('content=' + contentOnly(changedFiles(process.env.BASE_SHA)));
+  console.log('scope=' + checkScope(changedFiles(process.env.BASE_SHA)));

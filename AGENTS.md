@@ -23,13 +23,15 @@
 
 ## 检查与预览
 
+只改根目录的 `AGENTS.md` 或 `README.md`（含两者一起改）时，核对文档中的命令、链接和格式即可。跳过下面的网站检查与预览，仍需用户确认后才能推送。
+
 1. 新稿未完成时保留 `draft: true`。双语齐备后，仅移除本次稿件的草稿标记供本地预览。任一译文仍标为草稿，整篇文章就不会生成。草稿标记无法隐藏已推到公开仓库的源码。
-2. 纯稿件或符合 [素材规则](scripts/check-scope.mjs) 的配图改动，运行 `npm run check:content` 即可。若涉及模板、样式、脚本或构建配置，按 [开发说明](README.md#update-the-site) 运行 `npm run verify` 和 `npm run test:browser`。
+2. 按[检查规则](scripts/check-scope.mjs)判断整批改动。只有稿件、随记和合规配图时运行 `npm run check:content`，同时改上述文档也一样。涉及其他文件或无法确定范围时，按[开发说明](README.md#update-the-site)运行 `npm run verify` 和 `npm run test:browser`。
 3. 复用本项目的本地服务，或执行 `npm run dev`。按实际端口检查中英文、两种界面、列表与详情、图片和链接。文章路径为 `/blog/<slug>/`，随记为 `/journal/#<slug>`。对应的站点入口为 `/`、`/zh/`、`/arcade/`、`/zh/arcade/`。
 4. 给出可点击的中英文预览直达链接、改动摘要和检查结果。保持服务可用，等待确认。若用户要求修改，更新预览供复看。
 
 ## 确认发布后
 
 1. 核对分支、远端、待推送提交和暂存区。只用 `git add --` 指定获准发布的文件，检查 `git diff --cached`，确保没有漏掉图片或混入其他改动。确认最终版本通过对应检查。
-2. 提交并推送到 `origin` 的 `main` 分支。跟踪该提交的 [Pages 工作流](.github/workflows/pages.yml) 直到部署结束。快速检查取决于整次推送的文件范围，混入代码或仓库文档会触发完整回归。
+2. 提交并推送到 `origin` 的 `main` 分支。整次推送只改根目录的 `AGENTS.md`、`README.md` 时，核对远端提交和文档内容即可，无需等待部署。其他推送跟踪该提交的 [Pages 工作流](.github/workflows/pages.yml) 直到部署结束。
 3. 部署成功后，从[正式站](https://remote-controlled-man.github.io/) 复查双语列表、直达链接、两套界面、图片、来源和语言切换。报告线上链接与验证结果。若失败，查明原因，说明阻塞点，不能把推送成功当成已上线。

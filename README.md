@@ -82,11 +82,19 @@ Project descriptions come from the public repositories. Keep public claims, evid
 
 ## GitHub Pages
 
-Before releasing, check `git status --short --untracked-files=all` for missing new files, run `npm ci` in a clean copy and run the checks above. Verify the built `dist/index.html`, the bilingual `404.html`, nested article URLs and `sitemap.xml`. The content checks follow local links and fragment targets across the generated HTML.
+Before pushing, check `git status --short --untracked-files=all` for missing or unrelated files. For a site release, run `npm ci` in a clean copy and run the checks for the changed files. Verify the built `dist/index.html`, the bilingual `404.html`, nested article URLs and `sitemap.xml`. The content checks follow local links and fragment targets across the generated HTML.
 
 Use the user-site repository named `remote-controlled-man.github.io`. In **Settings → Pages → Build and deployment → Source**, choose **GitHub Actions**.
 
-When changes are limited to article or note Markdown files and the article assets described above, the workflow runs `npm run check:content`. For code, styles, mixed changes or an unknown comparison base, it checks formatting and types, builds both languages, and runs Node tests plus Chromium, Firefox, desktop WebKit, and iPhone-emulated WebKit checks. Pull requests build and test without deploying. Pushes to `main` deploy the static `dist/` output. To restore a previous version, revert the relevant source commit and let the workflow redeploy it.
+The [Pages workflow](.github/workflows/pages.yml) uses the [changed files](scripts/check-scope.mjs) across the entire push or pull request to choose the checks.
+
+| Changes                                                                           | Checks                                                           | Deploy on `main` |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------- |
+| Only `AGENTS.md` or `README.md` at the repository root, or both                   | Pushes skip the workflow. Pull requests only classify the files. | No               |
+| Articles, notes or supported article assets, optionally with either root document | `npm run check:content`                                          | Yes              |
+| Any other file, unknown comparison base or manual run                             | `npm run verify` and `npm run test:browser`                      | Yes              |
+
+The documentation exception covers only those two exact paths. Files under `public/` ship with the site. Pull requests never deploy. A documentation-only push leaves any ongoing release alone, so the last Pages deployment can be older than the latest Git commit. To restore a previous site version, revert the relevant source commit and let the workflow redeploy it.
 
 This repository is separate from the profile README repository. It does not change the existing `agent-context-memory-guide` project site. If a custom domain is added later, recheck that project's inherited domain and resource paths.
 

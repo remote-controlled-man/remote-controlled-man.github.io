@@ -3,6 +3,8 @@ name: Verify and deploy website
 on:
   push:
     branches: [main]
+    # A docs-only push must not cancel an in-progress site deployment.
+    paths-ignore: [AGENTS.md, README.md]
   pull_request:
   workflow_dispatch:
 
@@ -20,6 +22,8 @@ jobs:
   build:
     # Playwright 1.57 has no browser builds for Ubuntu 26.04.
     runs-on: ubuntu-24.04
+    outputs:
+      scope: ${{ steps.changes.outputs.scope }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,26 +32,31 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
-      - name: Identify manuscript-only changes
-        id: scope
+      - name: Classify changed files
+        id: changes
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node scripts/check-scope.mjs >> "$GITHUB_OUTPUT"
-      - if: steps.scope.outputs.content == 'true'
+      - if: steps.changes.outputs.scope != 'docs'
+        run: npm ci
+      - if: steps.changes.outputs.scope == 'content'
         run: npm run check:content
-      - if: steps.scope.outputs.content != 'true'
+      - if: steps.changes.outputs.scope == 'full'
         run: npm run verify
-      - if: steps.scope.outputs.content != 'true'
+      - if: steps.changes.outputs.scope == 'full'
         run: npx playwright install --with-deps chromium firefox webkit
-      - if: steps.scope.outputs.content != 'true'
+      - if: steps.changes.outputs.scope == 'full'
         run: npm run test:browser
-      - uses: actions/upload-pages-artifact@v5
+      - if: steps.changes.outputs.scope != 'docs'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' &&
+      needs.build.outputs.scope != 'docs'
     needs: build
     runs-on: ubuntu-latest
     permissions:
