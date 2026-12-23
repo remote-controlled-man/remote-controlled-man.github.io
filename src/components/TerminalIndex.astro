@@ -1,0 +1,191 @@
+---
+import { articleIds, articles } from '../data/articles';
+import { pathFor, projects, type Locale, type View } from '../data/site';
+import { terminalCopy } from '../data/terminal';
+
+interface Props {
+  locale: Locale;
+  apps: readonly { view: View; name: string; icon: string }[];
+  desktop?: boolean;
+}
+
+const { locale, apps, desktop = false } = Astro.props;
+const text = terminalCopy[locale];
+const title = desktop ? text.startMenu : text.index;
+const entries = [
+  ...apps,
+  ...(desktop
+    ? projects.map((project) => ({
+        view: project.id,
+        name: project[locale].title,
+        icon: 'projects',
+      }))
+    : []),
+  ...articleIds.map((view) => ({
+    view,
+    name: articles[view][locale].data.title,
+    icon: 'blog',
+  })),
+];
+---
+
+<button
+  type="button"
+  class="terminal-index-trigger"
+  data-terminal-index
+  aria-haspopup="dialog"
+  aria-controls="terminal-launcher"
+  aria-keyshortcuts="Control+K Meta+K"
+  title={`${title} · Ctrl/⌘ + K`}
+  hidden
+>
+  <span aria-hidden="true">{desktop ? '≡' : '⌕'}</span> {title}
+</button>
+
+<dialog
+  id="terminal-launcher"
+  aria-labelledby="terminal-index-title"
+  data-pc-start-menu={desktop ? '' : undefined}
+>
+  <div class="window-bar">
+    <span class="desk-icon" data-app="desktop" aria-hidden="true"></span>
+    <h2 class="window-title" id="terminal-index-title">
+      {title}
+    </h2>
+    <form method="dialog" class="window-actions">
+      <button class="window-control" aria-label={text.close}>
+        ×
+      </button>
+    </form>
+  </div>
+  <div class="terminal-index-content">
+    <label for="terminal-query" class="terminal-search-label">
+      {text.search}
+    </label>
+    <input
+      id="terminal-query"
+      type="search"
+      spellcheck="false"
+      autocomplete="off"
+    />
+    <ul>
+      {entries.map(({ view, icon, name }) => (
+        <li>
+          <a
+            href={pathFor(view, locale, true)}
+            data-pc-app={desktop && view !== 'home' ? view : undefined}
+            data-pc-name={desktop ? name : undefined}
+            data-pc-icon={desktop ? icon : undefined}
+          >
+            <span class="desk-icon" data-app={icon} aria-hidden="true"></span>
+            {name}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="terminal-no-results" role="status" hidden>
+      {text.noResults}
+    </p>
+  </div>
+</dialog>
+
+<script>
+  const launcher =
+    document.querySelector<HTMLDialogElement>('#terminal-launcher');
+  const trigger = document.querySelector<HTMLButtonElement>(
+    '[data-terminal-index]',
+  );
+  if (launcher && trigger) {
+    const onDesktop = launcher.hasAttribute('data-pc-start-menu');
+    const input = launcher.querySelector<HTMLInputElement>('#terminal-query')!;
+    const files = [...launcher.querySelectorAll('li')];
+    const empty = launcher.querySelector<HTMLElement>('.terminal-no-results')!;
+    const searchable = files.map(
+      (file) => file.textContent?.trim().normalize('NFKC').toLowerCase() ?? '',
+    );
+    let opener: HTMLElement | undefined;
+
+    function filter() {
+      const terms = input.value
+        .normalize('NFKC')
+        .trim()
+        .toLowerCase()
+        .split(/\s+/);
+      files.forEach((file, i) => {
+        file.hidden = !terms.every((term) => searchable[i].includes(term));
+      });
+      empty.hidden = files.some((file) => !file.hidden);
+    }
+
+    const open = () => {
+      if (launcher.open || document.querySelector('dialog[open]')) return;
+      opener =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : undefined;
+      input.value = '';
+      launcher.returnValue = '';
+      filter();
+      if (onDesktop) launcher.show();
+      else launcher.showModal();
+      input.focus();
+      document.dispatchEvent(
+        new CustomEvent('terminal:sound', { detail: 'open' }),
+      );
+    };
+
+    trigger.hidden = false;
+    trigger.addEventListener('click', () => {
+      if (launcher.open && onDesktop) launcher.close();
+      else open();
+    });
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      const result =
+        launcher.querySelector<HTMLAnchorElement>('li:not([hidden]) a');
+      if (!result) return;
+      event.preventDefault();
+      result.click();
+    });
+    launcher.addEventListener('close', () => {
+      if (launcher.returnValue === 'application') return;
+      if (launcher.returnValue !== 'outside')
+        opener?.focus({ preventScroll: true });
+      document.dispatchEvent(
+        new CustomEvent('terminal:sound', { detail: 'close' }),
+      );
+    });
+    if (onDesktop) {
+      document.addEventListener('pointerdown', (event) => {
+        const target = event.target as Element;
+        if (
+          launcher.open &&
+          !launcher.contains(target) &&
+          !target.closest(
+            '[data-terminal-index], [data-board], [data-pc-action="back"]',
+          )
+        )
+          launcher.close('outside');
+      });
+    }
+    document.addEventListener('keydown', (event) => {
+      if (onDesktop && launcher.open && event.key === 'Escape') {
+        event.preventDefault();
+        launcher.close();
+        return;
+      }
+      if (
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== 'k' ||
+        document.documentElement.hasAttribute('data-boarding') ||
+        document.documentElement.hasAttribute('data-powering-off') ||
+        document.documentElement.hasAttribute('data-pc-frame') ||
+        document.querySelector('dialog[open]')
+      )
+        return;
+      event.preventDefault();
+      open();
+    });
+  }
+</script>

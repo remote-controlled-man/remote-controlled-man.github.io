@@ -1,0 +1,385 @@
+.arcade-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  isolation: isolate;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #13201d;
+}
+
+.arcade-stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  min-width: 0;
+  padding: 5px clamp(9px, 2vw, 19px);
+  border-bottom: 2px solid #6d7860;
+  background: #192925;
+}
+
+.arcade-stage-bar h2 {
+  color: #f4dcab;
+  font: clamp(11px, 1.3vw, 15px)/1.2 var(--arcade-type);
+  margin: 0;
+}
+.arcade-key-hints {
+  margin: 0;
+  display: flex;
+  gap: 12px;
+  white-space: nowrap;
+  color: #d8d7bf;
+  font: 11px/1.2 var(--mono);
+}
+.arcade-key-hints kbd {
+  padding: 1px 4px;
+  border: 1px solid #657f76;
+  color: #a7efd6;
+  font: inherit;
+}
+
+@media (max-width: 460px), (pointer: coarse) {
+  .arcade-key-hints {
+    display: none;
+  }
+}
+
+.arcade-map {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 49fr) minmax(0, 51fr);
+  align-items: stretch;
+  padding: 0;
+  overflow: auto;
+  background: #172622;
+}
+
+.arcade-map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      ellipse 68% 57% at 11% 43%,
+      #13251dc4 8%,
+      #18292189 56%,
+      transparent 100%
+    ),
+    linear-gradient(0deg, #10211e70, transparent 38%);
+  pointer-events: none;
+}
+
+.arcade-locations {
+  display: grid;
+  list-style: none;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-content: center;
+  align-self: stretch;
+  gap: clamp(6px, 1vw, 13px);
+  margin: 0;
+  padding: clamp(14px, 3.4vw, 44px) clamp(8px, 1.4vw, 18px)
+    clamp(14px, 3.4vw, 44px) clamp(18px, 4vw, 52px);
+}
+
+.arcade-locations > li {
+  grid-column: span 2;
+}
+
+.arcade-locations > li:nth-last-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.arcade-locations > li:nth-last-child(-n + 2) .arcade-stop {
+  aspect-ratio: auto;
+}
+
+.arcade-stop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.arcade-locations .arcade-stop {
+  width: 100%;
+  height: 100%;
+  gap: clamp(3px, 1.2cqh, 9px);
+  min-height: 66px;
+  aspect-ratio: 1.26;
+  padding: 5px 2px;
+  border: 1px solid #a2baa570;
+  background: linear-gradient(150deg, #253831d9, #101f1ed4);
+  box-shadow:
+    0 3px #0c17139c,
+    inset 0 1px #c8ead51a;
+  color: #f8efdb;
+}
+
+.arcade-locations .arcade-stop:is([data-selected], :active) {
+  border-color: #ffdb98;
+  background: linear-gradient(145deg, #466257f2, #243c31ef);
+  box-shadow:
+    0 3px #121c17,
+    inset 0 0 0 2px #ffda9338;
+  color: #fff3c8;
+}
+.arcade-locations .arcade-stop[data-selected]::before,
+.arcade-locations .arcade-stop[data-selected]::after {
+  content: '';
+  position: absolute;
+  inset: -2px auto auto -2px;
+  width: clamp(8px, 1vw, 12px);
+  height: clamp(8px, 1vw, 12px);
+  border: solid #ffdc96;
+  border-width: 3px 0 0 3px;
+}
+.arcade-locations .arcade-stop[data-selected]::after {
+  inset: auto -2px -2px auto;
+  rotate: 180deg;
+}
+.arcade-locations .arcade-stop:focus-visible {
+  outline: 2px solid #a6efce;
+  outline-offset: 2px;
+}
+
+.arcade-landmark {
+  display: block;
+  aspect-ratio: 6 / 5;
+  width: min(70%, clamp(34px, 6.5vw, 60px), 16cqh);
+  min-width: 27px;
+  filter: drop-shadow(2px 3px #100f1a94);
+}
+
+.arcade-stop-name {
+  color: inherit;
+  font: 650 clamp(10px, 1.55vw, 13px)/1.2 var(--mono);
+  overflow-wrap: anywhere;
+}
+.arcade-host {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  justify-items: center;
+  align-items: end;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 175px;
+  margin: 0;
+  container-type: size;
+  overflow: clip;
+}
+
+.arcade-profile {
+  z-index: 1;
+  grid-template-columns: 1fr;
+  align-items: center;
+  width: min(84%, 290px);
+  height: auto;
+  margin: 0;
+  gap: 4px;
+  padding: 0 0 max(8px, 5cqh);
+}
+
+.arcade-avatar-stand {
+  position: relative;
+  width: min(76%, 58cqh, 222px);
+  aspect-ratio: 0.89;
+}
+
+.arcade-character-title {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 7px;
+  color: #f0d8a5;
+  background: #162820ed;
+  border: 1px solid #718b75;
+  box-shadow: 2px 3px #100f1a94;
+  font: 650 11px/1.2 var(--mono);
+}
+
+.arcade-profile:is([data-selected], :focus-visible) .arcade-character-title {
+  color: #fff1cf;
+  border-color: #f9d092;
+  background: #365045;
+}
+.arcade-profile:focus-visible {
+  outline: none;
+}
+.arcade-profile:focus-visible .arcade-character-title {
+  outline: 2px solid #b8efd9;
+  outline-offset: 3px;
+}
+
+@media (min-width: 761px) and (min-height: 561px) {
+  .arcade-locations {
+    padding-block: clamp(16px, 4cqh, 24px) clamp(42px, 12cqh, 70px);
+    padding-inline-start: clamp(24px, 2.75vw, 42px);
+  }
+
+  .arcade-locations .arcade-stop {
+    aspect-ratio: 1.09;
+    max-height: 29cqh;
+  }
+
+  .arcade-locations .arcade-landmark {
+    width: min(75%, clamp(44px, 6vw, 76px), 18cqh);
+  }
+
+  .arcade-locations .arcade-stop-name {
+    font-size: clamp(12px, 1.15vw, 14px);
+  }
+
+  .arcade-profile {
+    width: min(85%, 307px);
+    padding-bottom: max(8px, 7cqh);
+    translate: -7cqw 0;
+  }
+
+  .arcade-avatar-stand {
+    width: min(86%, 62cqh, 254px);
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .arcade-map {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(180px, 1fr);
+  }
+
+  .arcade-map::before {
+    background:
+      linear-gradient(180deg, #12221cdb, #152721a6 30%, transparent 61%),
+      linear-gradient(0deg, #111f1b88, transparent 33%);
+  }
+
+  .arcade-locations {
+    padding: 12px;
+  }
+
+  .arcade-locations .arcade-stop {
+    aspect-ratio: auto;
+    gap: 4px;
+  }
+
+  .arcade-locations .arcade-stop-name {
+    font-size: 11px;
+  }
+  .arcade-locations .arcade-landmark {
+    width: clamp(34px, 10vw, 46px);
+  }
+
+  .arcade-avatar-stand {
+    width: min(82%, 61cqh, 226px);
+  }
+}
+
+@media (max-height: 560px) and (min-width: 540px) and (orientation: landscape) {
+  .arcade-locations {
+    padding: 8px;
+    gap: 5px;
+  }
+  .arcade-locations .arcade-stop {
+    aspect-ratio: auto;
+    min-height: 64px;
+  }
+  .arcade-host {
+    min-height: 138px;
+  }
+}
+
+@media (max-width: 600px) and (max-height: 640px) and (orientation: portrait) {
+  .arcade-map {
+    grid-template-rows: auto minmax(140px, 1fr);
+  }
+
+  .arcade-host {
+    min-height: 140px;
+  }
+
+  .arcade-locations .arcade-stop {
+    min-height: 56px;
+  }
+}
+@media (min-width: 480px) and (max-height: 400px) and (orientation: landscape) {
+  .arcade-stage-bar {
+    gap: 3px 6px;
+    padding-block: 2px;
+  }
+
+  .arcade-locations {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .arcade-locations .arcade-stop {
+    aspect-ratio: auto;
+    min-height: 51px;
+  }
+
+  .arcade-host {
+    min-height: 112px;
+  }
+}
+
+.arcade-avatar-stand::before,
+.arcade-avatar-stand::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 4.3%;
+  left: 50%;
+  translate: -50% 50%;
+  background: radial-gradient(ellipse, currentColor, transparent 72%);
+}
+
+.arcade-avatar-stand::before {
+  width: 48%;
+  height: 10%;
+  margin-left: 6%;
+  color: var(--arcade-cast-shadow);
+  transform: skewX(-26deg);
+}
+
+.arcade-avatar-stand::after {
+  width: 32%;
+  height: 4.5%;
+  color: var(--arcade-foot-shadow);
+}
+
+.arcade-avatar-art {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5%;
+  height: 96%;
+  aspect-ratio: 96 / 140;
+  translate: -50% 0;
+  filter: var(--arcade-sprite-tone)
+    drop-shadow(-1px -1px 0 var(--arcade-rim-light));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-arcade-theme-blend] .arcade-avatar-art {
+    transition: filter var(--arcade-theme-shift);
+  }
+
+  :root[data-arcade-theme-blend] .arcade-avatar-stand::before,
+  :root[data-arcade-theme-blend] .arcade-avatar-stand::after {
+    transition: color var(--arcade-theme-shift);
+  }
+
+  .arcade-stop[data-selected] .arcade-landmark {
+    animation: arcade-confirm 190ms steps(3, end);
+  }
+
+  @keyframes arcade-confirm {
+    40% {
+      translate: 0 -4px;
+    }
+  }
+}

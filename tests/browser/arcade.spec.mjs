@@ -1,0 +1,279 @@
+import { expect, test } from '@playwright/test';
+
+test('a clean visit to the game link opens Signal Relay', async ({ page }) => {
+  await page.goto('/zh/arcade/#signal');
+  const game = page.getByRole('region', { name: '短波接力', exact: true });
+  await expect(
+    game.getByRole('button', { name: '发射', exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(game).toHaveCount(0);
+  await expect(page).toHaveURL(/\/zh\/arcade\/$/);
+  await page.reload();
+  await expect(page.getByRole('link', { name: '短波接力' })).toBeVisible();
+  await page.getByRole('link', { name: '短波接力' }).click();
+  await expect(game).toBeVisible();
+});
+
+test('the mobile cabinet can boot and open an external reading resource', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto('/zh/arcade/?boot=1');
+  await page.getByRole('button', { name: '按 START', exact: true }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-boarding', /.+/);
+  await page.getByRole('link', { name: '知识库', exact: true }).click();
+  const frame = page.frameLocator('iframe[data-pc-frame]');
+  const resource = frame.getByRole('link', { name: /Agent 上下文与记忆/ });
+  await expect(resource).toHaveAttribute('target', '_blank');
+  await expect(
+    frame.getByRole('heading', { name: '知识库', exact: true }),
+  ).toBeVisible();
+  await expect(
+    frame.getByRole('link', { name: '返回街机', exact: true }),
+  ).toBeHidden();
+  await expect
+    .poll(() => page.locator('html').evaluate((el) => el.scrollWidth))
+    .toBe(390);
+});
+
+test('changing language keeps the article open and returning preserves scroll', async ({
+  page,
+}) => {
+  await page.goto('/zh/arcade/?resume=1');
+  await page.getByRole('link', { name: '博客', exact: true }).click();
+  await page
+    .getByRole('link', { name: /一个文件，该给 Agent 看多少行/ })
+    .click();
+  const viewport = page.locator('.pc-window [data-reader-viewport]');
+  await expect(
+    viewport.getByRole('heading', { name: /一个文件，该给 Agent 看多少行/ }),
+  ).toBeVisible();
+  await viewport.evaluate((el) => {
+    el.scrollTop = 720;
+  });
+  await page.getByRole('link', { name: 'Read this page in English' }).click();
+
+  await expect(
+    viewport.getByRole('heading', {
+      name: 'How much of the file should an agent see?',
+    }),
+  ).toBeVisible();
+  const scrollTop = () => viewport.evaluate((el) => el.scrollTop);
+  await expect.poll(scrollTop).toBeGreaterThan(400);
+  const before = await scrollTop();
+  const expand = await viewport
+    .getByRole('link', { name: 'Expand reader' })
+    .boundingBox();
+  await page.mouse.click(
+    expand.x + expand.width / 2,
+    expand.y + expand.height / 2,
+  );
+  await expect(page).toHaveURL(/\/blog\/tools-an-agent-can-read\//);
+  await page.getByRole('link', { name: 'Back to arcade', exact: true }).click();
+  await expect(
+    viewport.getByRole('heading', {
+      name: 'How much of the file should an agent see?',
+    }),
+  ).toBeVisible();
+  await expect
+    .poll(async () => Math.abs((await scrollTop()) - before))
+    .toBeLessThan(3);
+});
+
+test('the room artwork and boat light use the same window openings', async ({
+  page,
+}) => {
+  const { glassApertures } =
+    await import('../../src/data/arcade-window-apertures.ts');
+  await page.goto('/zh/arcade/?resume=1');
+  for (const theme of ['day', 'night']) {
+    const openings = await page.evaluate(
+      async ({ theme, rows }) => {
+        const response = await fetch(`/arcade-room-foreground-${theme}.webp`);
+        const art = await createImageBitmap(await response.blob());
+        const canvas = document.createElement('canvas');
+        canvas.width = art.width;
+        canvas.height = art.height;
+        const context = canvas.getContext('2d');
+        context.drawImage(art, 0, 0);
+        return Object.fromEntries(
+          rows.map((y) => {
+            const left = 450;
+            const span = 1090;
+            const { data } = context.getImageData(left, y, span, 1);
+            const runs = [];
+            let start;
+            for (let i = 0; i <= span; i++) {
+              if (i < span && data[4 * i + 3] === 0) {
+                start ??= i;
+              } else if (start !== undefined) {
+                if (i - start > 2) runs.push([left + start, left + i]);
+                start = undefined;
+              }
+            }
+            return [y, runs];
+          }),
+        );
+      },
+      { theme, rows: Object.keys(glassApertures).map(Number) },
+    );
+    expect(openings).toEqual(glassApertures);
+  }
+});
+
+test('the harbor renders both headings with aligned wakes and reflections in daylight and at night', async ({
+  page,
+}) => {
+  const rightbound = ['launch', 'coaster', 'ferry'];
+  const leftbound = ['tug', 'junk'];
+
+  for (const theme of ['light', 'dark']) {
+    await page.emulateMedia({
+      colorScheme: theme,
+      reducedMotion: 'no-preference',
+    });
+    await page.goto('/zh/arcade/?resume=1');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+    const boats = await page.locator('.arcade-boat').evaluateAll((elements) => {
+      const center = (element) => {
+        const { left, width } = element.getBoundingClientRect();
+        return left + width / 2;
+      };
+      return elements.map((element) => {
+        const hull = element.querySelector('.arcade-ferry-hull');
+        const wake = element.querySelector('.arcade-ferry-wake');
+        const reflection = element.querySelector(
+          '.arcade-ferry-water-reflection',
+        );
+        const animations = [element, hull, wake, reflection].flatMap((part) =>
+          part.getAnimations(),
+        );
+        const read = (time) => {
+          for (const animation of animations) {
+            animation.pause();
+            const { delay, duration } = animation.effect.getTiming();
+            animation.currentTime = delay + Number(duration) + time;
+          }
+          return [center(hull), center(wake), center(reflection)];
+        };
+        const early = read(22000);
+        const late = read(34000);
+        return {
+          id: element.className.split('--').at(-1),
+          speed: late[0] - early[0],
+          wakeOffset: late[1] - late[0],
+          reflectionOffset: late[2] - late[0],
+          hullHeading: parseFloat(getComputedStyle(hull).scale) || 1,
+          reflectionHeading: Math.sign(
+            parseFloat(getComputedStyle(reflection).scale),
+          ),
+        };
+      });
+    });
+
+    expect(boats).toHaveLength(5);
+    for (const boat of boats) {
+      const heading = rightbound.includes(boat.id) ? 1 : -1;
+      expect([...rightbound, ...leftbound]).toContain(boat.id);
+      expect(boat.speed * heading, boat.id).toBeGreaterThan(0);
+      expect(boat.wakeOffset * heading, boat.id).toBeLessThan(0);
+      expect(boat.hullHeading, boat.id).toBe(heading);
+      expect(boat.reflectionHeading, boat.id).toBe(heading);
+      expect(Math.abs(boat.reflectionOffset), boat.id).toBeLessThan(2);
+    }
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.arcade-boat:visible')).toHaveCount(1);
+  await expect(page.locator('.arcade-boat--ferry')).toBeVisible();
+});
+
+test('ordinary anchors and explicit standby use the startup screen', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const start = page.getByRole('button', { name: '按 START', exact: true });
+  const game = page.getByRole('region', { name: '短波接力', exact: true });
+  await page.goto('/zh/arcade/#main');
+  await expect(start).toBeVisible();
+  await page.goto('/zh/arcade/?boot=1#signal');
+  await expect(start).toBeVisible();
+  await expect(game).toHaveCount(0);
+  await start.click();
+  await expect(game).toBeVisible();
+  await expect(page).toHaveURL(/\/zh\/arcade\/#signal$/);
+  await page.goto('/zh/arcade/?boot=0#signal');
+  await expect(game).toBeVisible();
+});
+
+test('the theme button completes when new harbor art is still loading', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.route(
+    /\/(?:signal-room-day\.jpg|arcade-(?:waterfront|room-foreground|passenger-ferry)-day\.webp)$/,
+    () => {},
+  );
+  await page.goto('/zh/arcade/?resume=1', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: '切换到浅色主题' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', {
+    timeout: 2500,
+  });
+  await expect(page.locator('html')).not.toHaveAttribute(
+    'data-arcade-theme-blend',
+    /.*/,
+  );
+});
+
+test('Signal Relay can finish all three stages and start again', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#signal', { waitUntil: 'domcontentloaded' });
+  const game = page.getByRole('region', { name: 'Signal Relay', exact: true });
+  const turn = async (positions) => {
+    for (const [row, column] of positions) {
+      await game
+        .getByRole('button', {
+          name: new RegExp(`^Row ${row}, column ${column} · Mirror`),
+        })
+        .press('Enter');
+    }
+  };
+  const send = () =>
+    game.getByRole('button', { name: 'Fire', exact: true }).click();
+  const next = () => game.getByRole('button', { name: 'Next stage' }).click();
+
+  await send();
+  await expect(game.getByText('The beam went off the board.')).toBeVisible();
+  await turn([
+    [5, 3],
+    [2, 3],
+  ]);
+  await send();
+  await next();
+
+  await turn([
+    [6, 5],
+    [2, 5],
+    [2, 2],
+    [5, 2],
+  ]);
+  await send();
+  await next();
+
+  await send();
+  await expect(
+    game.getByText('You reached the receiver but skipped a relay.'),
+  ).toBeVisible();
+  await turn([
+    [4, 2],
+    [6, 2],
+    [6, 5],
+  ]);
+  await send();
+  await expect(game.getByText('All three stages clear.')).toBeVisible();
+  await game.getByRole('button', { name: 'Play again' }).click();
+  await expect(game.getByRole('status', { name: 'Stage' })).toHaveText('1 / 3');
+});

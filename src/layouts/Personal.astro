@@ -1,0 +1,82 @@
+---
+import { isArticle } from '../data/articles';
+import { copy, pathFor, profile, type Locale, type View } from '../data/site';
+interface Props {
+  locale: Locale;
+  view: View;
+  section: View;
+}
+const { locale, view, section } = Astro.props;
+const zh = locale === 'zh';
+const t = copy[locale];
+const nav = [
+  ['blog', t.blog],
+  ['projects', t.work],
+  ['notes', t.reading],
+  ['life', t.life],
+  ['about', t.about],
+] as const;
+---
+
+<div class="home-shell">
+  <header class="home-nav">
+    <a class="home-brand" href={pathFor('home', locale)} aria-label={t.home}>
+      <img src="/favicon.svg" width="34" height="34" alt="" />
+      RCM
+    </a>
+    <nav>
+      {nav.map(([item, label]) => (
+        <a
+          href={pathFor(item, locale)}
+          aria-current={section === item ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+    <div class="home-tools">
+      {!isArticle(view) && (
+        <a
+          class="language-link"
+          href={pathFor(view, zh ? 'en' : 'zh')}
+          lang={zh ? 'en' : 'zh-CN'}
+          hreflang={zh ? 'en' : 'zh-CN'}
+          aria-label={t.language + ' · ' + t.languageLabel}
+        >
+          {t.language}
+        </a>
+      )}
+      <button class="theme-toggle" type="button" aria-label={t.theme} hidden>
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M20.8 13.1a9 9 0 1 1-9.9-9.9 7 7 0 0 0 9.9 9.9Z" />
+          <g>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </g>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class={view === 'home' ? undefined : 'personal-content'}>
+    <slot />
+  </main>
+  <footer class="home-footer">
+    <span>© {new Date().getFullYear()} Steven Huang</span>
+    {view !== 'home' && (
+      <a href={pathFor('arcade', locale)}>
+        {zh ? '进入街机' : 'Enter arcade'} ↗
+      </a>
+    )}
+    <a href={profile.linkedin}>LinkedIn ↗</a>
+  </footer>
+</div>

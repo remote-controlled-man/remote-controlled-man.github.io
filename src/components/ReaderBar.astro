@@ -1,0 +1,157 @@
+---
+import { copy, pathFor, type Locale } from '../data/site';
+import type { ReaderLibrary, BlogFilter } from '../data/reader-routes';
+import { terminalCopy } from '../data/terminal';
+
+interface Props {
+  locale: Locale;
+  arcade: boolean;
+  library: ReaderLibrary;
+  detail?: boolean;
+  filter?: BlogFilter;
+  count?: number;
+  alternatePath?: string;
+}
+const {
+  locale,
+  arcade,
+  library,
+  filter,
+  detail = false,
+  count,
+  alternatePath,
+} = Astro.props;
+const labels = copy[locale];
+const controls = terminalCopy[locale];
+const title = library === 'projects' ? labels.work : labels[library];
+const zh = locale === 'zh';
+const directory = pathFor(filter ?? library, locale, arcade);
+const unit = {
+  blog: zh ? '篇文章' : 'articles',
+  projects: zh ? '个项目' : 'projects',
+}[library];
+const listLabel = {
+  blog: labels.backToBlog,
+  projects: zh ? '全部项目' : 'All projects',
+}[library];
+---
+
+<nav
+  class="reader-toolbar panel-toolbar"
+  aria-label={title}
+  data-reader-library={library}
+  data-reader-title={title}
+  data-reader-directory={directory}
+>
+  {arcade && (
+    <a
+      class="panel-tab reader-arcade-return"
+      data-arcade-return
+      href={`${pathFor('arcade', locale, arcade)}?resume=1`}
+      aria-label={controls.returnToArcade}
+      title={controls.returnToArcade}
+    >
+      <span aria-hidden="true">←</span>
+      <span class="reader-return-label">{controls.returnToArcade}</span>
+    </a>
+  )}
+  {(count !== undefined || filter) && (
+    <div class="reader-heading">
+      <h1>{title}</h1>
+      {count !== undefined && (
+        <span>
+          {count} {unit}
+        </span>
+      )}
+      <slot />
+    </div>
+  )}
+  {detail && (
+    <a class="reader-location panel-tab" href={directory} data-reader-back>
+      <span aria-hidden="true">‹</span> {listLabel}
+    </a>
+  )}
+  {detail && (
+    <details class="reader-chapters" data-reading-chapters hidden>
+      <summary class="panel-tab">{zh ? '章节' : 'Chapters'}</summary>
+      <ul></ul>
+    </details>
+  )}
+  {arcade && (
+    <a
+      class="reader-separate panel-tab"
+      aria-label={controls.expandReader}
+      title={controls.expandReader}
+      data-reader-direct
+      hidden
+    >
+      <span class="reader-open-label">{controls.expandReader}</span>
+      <span class="reader-expand-icon" aria-hidden="true"></span>
+    </a>
+  )}
+  {alternatePath && (
+    <a
+      class="language-link panel-tab reader-language"
+      href={alternatePath}
+      lang={zh ? 'en' : 'zh-CN'}
+      hreflang={zh ? 'en' : 'zh-CN'}
+      aria-label={`${labels.language} · ${labels.languageLabel}`}
+    >
+      {labels.language}
+    </a>
+  )}
+  <progress
+    class="reader-progress"
+    data-reading-progress
+    max="100"
+    value="0"
+    aria-label={zh ? '阅读进度' : 'Reading progress'}
+    hidden
+  ></progress>
+</nav>
+<script>
+  import { mountReadingHud } from '../scripts/reading-hud';
+  import {
+    captureReadingPosition,
+    restoreReadingPosition,
+  } from '../scripts/reading-position';
+
+  const reader = document.querySelector<HTMLElement>('[data-reader-app]');
+  if (reader) {
+    const page = reader;
+    const spot = new URL(location.href).searchParams.get('spot');
+    function readingUrl() {
+      const url = new URL(location.href);
+      url.searchParams.delete('spot');
+      url.searchParams.delete('switch');
+      url.searchParams.delete('arcadeReturn');
+      return url;
+    }
+    mountReadingHud(page, readingUrl());
+    if (page.querySelector('article.post.reader-paper')) {
+      if (spot) {
+        const align = () => restoreReadingPosition(page, spot);
+        align();
+        window.addEventListener('pagereveal', align, { once: true });
+      }
+      const alternate =
+        document.querySelector<HTMLAnchorElement>('.reader-language');
+      alternate?.addEventListener('click', (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        const destination = new URL(alternate.href);
+        destination.searchParams.delete('spot');
+        const currentSpot = captureReadingPosition(page);
+        if (currentSpot) destination.searchParams.set('spot', currentSpot);
+        alternate.href = destination.href;
+      });
+    }
+  }
+</script>

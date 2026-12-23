@@ -1,0 +1,93 @@
+---
+import { pathFor, type Locale, type View } from '../data/site';
+import { signalFragment, terminalCopy } from '../data/terminal';
+import ArcadeFigure from './ArcadeFigure.astro';
+import ArcadeBench from './ArcadeBench.astro';
+import ArcadeScenery from './ArcadeScenery.astro';
+
+interface Props {
+  locale: Locale;
+  apps: readonly { view: View; name: string; icon: string }[];
+}
+
+const { locale, apps } = Astro.props;
+const zh = locale === 'zh';
+const profileTitle = zh ? '关于我' : 'About me';
+const text = terminalCopy[locale];
+const locations = [
+  ...apps.filter(({ view }) => view !== 'about'),
+  {
+    view: 'signal' as const,
+    name: zh ? '短波接力' : 'Signal Relay',
+    icon: 'signal',
+  },
+];
+---
+
+<nav class="arcade-stage" data-arcade-stage aria-label={text.arcade}>
+  <header class="arcade-stage-bar">
+    <h2>{text.arcade}</h2>
+    <p class="arcade-key-hints">
+      <span>
+        <kbd>
+          <span role="img" aria-label={zh ? '方向键' : 'Arrow keys'}>
+            ↑ ↓ ← →
+          </span>
+        </kbd>{' '}
+        {zh ? '选择' : 'Select'}
+      </span>
+      <span>
+        <kbd>A</kbd> {text.enterStage}
+      </span>
+    </p>
+    <ArcadeBench locale={locale} />
+  </header>
+  <div class="arcade-map">
+    <ArcadeScenery />
+    <ul class="arcade-locations">
+      {locations.map((app) => (
+        <li>
+          <a
+            href={
+              app.view === 'signal'
+                ? signalFragment
+                : pathFor(app.view, locale, true)
+            }
+            data-pc-app={app.view}
+            data-pc-name={app.name}
+            data-pc-icon={app.icon}
+            data-pc-shortcut
+            data-selected={app.view === 'blog' ? '' : undefined}
+            class="arcade-stop"
+          >
+            <span
+              class="arcade-landmark"
+              data-app={app.icon}
+              aria-hidden="true"
+            ></span>
+            <span class="arcade-stop-name">{app.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="arcade-host" data-character-station>
+      <a
+        href={pathFor('about', locale, true)}
+        data-pc-app="about"
+        data-pc-name="Steven Huang"
+        aria-label={`${profileTitle} · Steven Huang`}
+        data-pc-icon="about"
+        data-pc-shortcut
+        data-arcade-character
+        class="arcade-stop arcade-profile"
+      >
+        <span class="arcade-avatar-stand" aria-hidden="true">
+          <span class="arcade-avatar-art">
+            <ArcadeFigure />
+          </span>
+        </span>
+        <span class="arcade-character-title">{profileTitle}</span>
+      </a>
+    </div>
+  </div>
+</nav>

@@ -1,15 +1,30 @@
 ---
 import Site from '../components/Site.astro';
-import { routes, type Locale, type View } from '../data/site';
+import { pathFor, routes, type Locale, type View } from '../data/site';
 export function getStaticPaths() {
   return (['en', 'zh'] as const).flatMap((locale) =>
-    Object.entries(routes).map(([view, route]) => {
-      const path = `${locale === 'zh' ? 'zh/' : ''}${route}`.replace(/\/$/, '');
-      return { params: { path: path || undefined }, props: { locale, view } };
+    (Object.keys(routes) as View[]).flatMap((view) => {
+      const modes =
+        view === 'home' || view === 'workbench'
+          ? [false]
+          : view === 'arcade'
+            ? [true]
+            : [false, true];
+      return modes.map((arcade) => ({
+        params: {
+          path: pathFor(view, locale, arcade).slice(1, -1) || undefined,
+        },
+        props: { locale, view, arcade },
+      }));
     }),
   );
 }
-const { locale, view } = Astro.props as { locale: Locale; view: View };
+const { locale, view, arcade } = Astro.props as {
+  locale: Locale;
+  view: View;
+  arcade: boolean;
+};
+if (view === 'workbench') return Astro.redirect(pathFor('home', locale), 301);
 ---
 
-<Site locale={locale} view={view} />
+<Site locale={locale} view={view} arcade={arcade} />

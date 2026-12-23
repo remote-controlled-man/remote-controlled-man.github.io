@@ -1,0 +1,558 @@
+---
+interface Props {
+  scene: string;
+  description: string;
+}
+const { scene, description } = Astro.props;
+---
+
+<div class:list={['scene', scene]}>
+  <img
+    src={`/shelf/${scene}-scene.webp`}
+    width="960"
+    height="640"
+    fetchpriority="low"
+    alt={description}
+  />
+  <!-- All effects use the same coordinate system as the art, including when cropped. -->
+  <svg aria-hidden="true" viewBox="0 0 576 384" shape-rendering="crispEdges">
+    {scene === 'interstellar' && (
+      <>
+        <svg x="232" y="286" width="131" height="48" overflow="hidden">
+          <path fill="#071a29" d="M0 0H131V48H0Z" />
+          <path stroke="#16425c" d="M0 21H131M0 9H131M0 33H131" />
+          <g class="message" fill="#75faff">
+            {[0, 132].map((x) => (
+              <path
+                transform={`translate(${x} 21)`}
+                d="M0 -1h8v-3h3v8H8V1H0ZM14 -6h3V6h-3zM20 -15h3v30h-3zM26 -9h3V9h-3zM32 -3h3V3h-3zM38 -5h3V5h-3zM44 -1h13V1H44zM59 -3h3V3h-3zM65 -9h3V9h-3zM71 -5h3V5h-3zM77 -13h3v26h-3zM83 -7h3V7h-3zM89 -10h3v20h-3zM95 -4h3V4h-3zM101 -2h3V2h-3zM107 -1h10V1h-10zM119 -3h3V3h-3zM124 -1h8V1h-8z"
+              />
+            ))}
+          </g>
+          <path fill="#226989" d="M5 42h121v2H5z" />
+          <path class="playhead" fill="#ffb435" d="M5 40h6v6H5z" />
+        </svg>
+        {[
+          [111, 85],
+          [431, 170],
+          [159, 55],
+          [500, 130],
+          [70, 194],
+        ].map(([x, y], i) => (
+          <path
+            class="star"
+            style={{ animationDelay: -i * 0.71 + 's' }}
+            fill="#edffff"
+            d={`M${x - 1} ${y - 6}h2v5h5v2h-5v5h-2v-5h-5v-2h5z`}
+          />
+        ))}
+      </>
+    )}
+    {scene === 'lock-stock' && (
+      <>
+        <path
+          class="lamp"
+          fill="#ffcf62"
+          d="M232 67H362L395 111L380 113L357 104L333 100L300 96L245 98L198 108L174 111Z"
+        />
+        {[false, true].map((mirror) => (
+          <g
+            transform={mirror ? 'translate(548 0) scale(-1 1)' : undefined}
+            fill="#ffe58e"
+          >
+            <path
+              class="ring"
+              d="M149 109h-9v5h-5v7h-5v14h5v-12h5v-6h5v-4h4z"
+            />
+            <path
+              class="ring echo"
+              d="M141 95h-8v4h-6v6h-6v8h-5v16h5v-14h5v-8h6v-5h5v-3h4z"
+            />
+          </g>
+        ))}
+      </>
+    )}
+    {scene === 'black-pearl' && (
+      <>
+        <g fill="#fffcbb">
+          {[
+            [251, 286],
+            [329, 281],
+            [296, 306],
+          ].map(([x, y], i) => (
+            <path
+              class="star"
+              style={{ animationDelay: -i * 1.26 + 's' }}
+              fill="#fff"
+              d={`M${x - 1} ${y - 8}h2v6h7v3h-7v6h-2v-6h-7v-3h7z`}
+            />
+          ))}
+          <path
+            class="ripple"
+            d="M270 274h29v3h-29zM318 282h22v2h-22zM265 296h37v3h-37zM298 308h15v2h-15z"
+          />
+          <path
+            class="ripple"
+            style="animation-delay:-1.25s"
+            d="M304 269h17v3h-17zM251 285h37v3h-37zM305 291h13v2h-13zM268 313h22v2h-22z"
+          />
+        </g>
+        <path
+          class="lit"
+          fill="#ffdc63"
+          d="M464 263h8v9h-8zM476 263h8v9h-8zM464 275h8v8h-8zM476 275h8v8h-8z"
+        />
+        <g fill="#fffedf">
+          {[0, 1, 2].map((i) => (
+            <path
+              class="falls"
+              style={{ animationDelay: -i * 0.32 + 's' }}
+              d="M54 198h3v10h-3zM62 203h3v12h-3zM70 201h2v6h-2z"
+            />
+          ))}
+          {[0, 1, 2, 3].map((i) => (
+            <path
+              class="spray"
+              style={{ animationDelay: -i * 0.27 + 's' }}
+              d="M377 242h4v4h-4zM385 236h3v3h-3zM387 249h3v3h-3z"
+            />
+          ))}
+        </g>
+      </>
+    )}
+    {scene === 'dave-the-diver' && (
+      <>
+        <path
+          class="rays"
+          fill="#caffff"
+          d="M82 12h21l80 162H168zM117 14h6l85 144h-5zM163 24h13l66 97h-8z"
+        />
+        {[
+          [246, 181],
+          [468, 292],
+          [113, 215],
+        ].map(([x, y], stream) => (
+          <g
+            transform={`translate(${x} ${y})`}
+            stroke="#b4ffff"
+            stroke-width="2"
+            fill="#94fcff33"
+          >
+            {[0, 1, 2, 3].map((i) => (
+              <path
+                class="bubble"
+                style={{
+                  animationDelay: -i * 1.17 - stream * 0.62 + 's',
+                  animationDuration: 3.8 + stream * 0.47 + 's',
+                }}
+                d={
+                  i % 2
+                    ? 'M1 0h4v4H1z'
+                    : 'M-3 -6h6v3h3v6H3v3h-6V3h-3v-6h3zM-2 -3h3'
+                }
+              />
+            ))}
+          </g>
+        ))}
+      </>
+    )}
+    {scene === 'gta' && (
+      <>
+        <g fill="#2ff7eb">
+          {[16, 12, 18, 9, 11, 19, 15, 12, 9, 13, 16, 12, 17].map(
+            (height, i) => (
+              <rect
+                class="band"
+                x={295 + i * 8}
+                y={342 - height}
+                width="5"
+                height={height}
+                style={{
+                  animationDelay: -i * 0.21 + 's',
+                  animationDuration: 0.65 + (i % 4) * 0.12 + 's',
+                }}
+              />
+            ),
+          )}
+        </g>
+        <path
+          class="tail"
+          fill="#ff6548"
+          d="M93 204h17v6H93zM133 204h16v6h-16zM428 204h17v6h-17zM466 204h16v6h-16z"
+        />
+        <g class="flyby" fill="#270d35">
+          <path d="M0 10h5V7h9v2h4v2h3v3H5v-1H0zM-11 8h3v2h10v2H-9v-2h-2zM9 4h2v4H9zM4 16h14v1H4z" />
+          <path class="rotor" d="M-5 3h30v2H-5z" />
+        </g>
+      </>
+    )}
+    {scene === 'red-dead-2' && (
+      <>
+        <path
+          class="lit"
+          fill="#ffab29"
+          d="M153 320v-9h5v-10h4v-9h4v12h6v10h6v10h-25z"
+        />
+        <path
+          class="flame"
+          fill="#fff5aa"
+          d="M156 318v-9h5v4h3v-13h4v6h3v7h5v9h-20z"
+        />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <rect
+            class="ember"
+            fill={i % 2 ? '#ffa62c' : '#fff195'}
+            x={147 + i * 6}
+            y={305 + (i % 3) * 6}
+            width="3"
+            height="4"
+            style={{
+              animationDelay: -i * 0.52 + 's',
+              animationDuration: 2.2 + (i % 3) * 0.39 + 's',
+            }}
+          />
+        ))}
+        <g class="flock" fill="#2a110e">
+          {[
+            [0, 0],
+            [22, 8],
+            [38, -4],
+          ].map(([x, y], i) => (
+            <g transform={`translate(${x} ${y})`}>
+              <path
+                class="wings"
+                style={{ animationDelay: -i * 0.29 + 's' }}
+                d="M0 0h4v2h3v2h2v-2h3v-2h4v2h-3v2h-3v2H6v-2H3v-2H0z"
+              />
+            </g>
+          ))}
+        </g>
+      </>
+    )}
+  </svg>
+</div>
+<style>
+  .scene {
+    position: absolute;
+    top: var(--focus, 50%);
+    left: 50%;
+    translate: -50% calc(0% - var(--focus, 50%));
+    /* Limit cropping to the margins of the art on very wide and narrow screens. */
+    width: clamp(min(150cqh, 128cqw), 100cqw, 200cqh);
+    aspect-ratio: 3/2;
+  }
+  .gta,
+  .interstellar {
+    --focus: 69%;
+  }
+  .red-dead-2 {
+    --focus: 54%;
+  }
+  @container (aspect-ratio < 6/5) {
+    .scene {
+      --focus: 50%;
+    }
+  }
+  img,
+  .scene > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  img {
+    image-rendering: pixelated;
+  }
+  .scene > svg {
+    pointer-events: none;
+  }
+  .star,
+  .lamp,
+  .ring,
+  .lit,
+  .ripple,
+  .falls,
+  .spray,
+  .rays,
+  .bubble,
+  .tail,
+  .flyby,
+  .flock,
+  .ember,
+  .flame {
+    opacity: 0;
+  }
+  .band,
+  .rotor,
+  .flame,
+  .wings {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .message {
+      animation: read 3.4s steps(66) infinite;
+    }
+    @keyframes read {
+      to {
+        transform: translateX(-132px);
+      }
+    }
+    .playhead {
+      animation: play 11s steps(57) infinite;
+    }
+    @keyframes play {
+      to {
+        transform: translateX(114px);
+      }
+    }
+    .star {
+      animation: twinkle 3.9s steps(4) infinite;
+    }
+    @keyframes twinkle {
+      0%,
+      34%,
+      100% {
+        opacity: 0;
+      }
+      17% {
+        opacity: 1;
+      }
+    }
+    .lamp {
+      animation: pulse 2.4s steps(6) infinite alternate;
+    }
+    .rays {
+      animation: pulse 3.6s steps(10) infinite alternate;
+    }
+    @keyframes pulse {
+      from {
+        opacity: 0.02;
+      }
+      to {
+        opacity: 0.15;
+      }
+    }
+    .ring {
+      filter: drop-shadow(2px 2px #611708);
+      animation: ring 3.8s steps(1) infinite;
+    }
+    .echo {
+      animation-delay: 0.1s;
+    }
+    @keyframes ring {
+      0%,
+      13%,
+      32%,
+      100% {
+        opacity: 0;
+      }
+      5%,
+      24% {
+        opacity: 1;
+      }
+    }
+    .ripple {
+      animation: ripple 2.6s steps(12) infinite;
+    }
+    @keyframes ripple {
+      0%,
+      100% {
+        opacity: 0;
+      }
+      50% {
+        opacity: 1;
+      }
+      to {
+        transform: translateX(18px);
+      }
+    }
+    .lit,
+    .tail {
+      filter: drop-shadow(0 0 7px #ff8c28) drop-shadow(0 0 15px #ff6020);
+      animation: flicker 1.4s steps(4) infinite alternate;
+    }
+    .tail {
+      animation-duration: 3.2s;
+    }
+    @keyframes flicker {
+      0%,
+      62% {
+        opacity: 0.2;
+      }
+      30%,
+      72%,
+      100% {
+        opacity: 0.74;
+      }
+    }
+    .falls {
+      animation: waterfall 0.96s steps(14) infinite;
+    }
+    @keyframes waterfall {
+      0%,
+      100% {
+        opacity: 0;
+      }
+      30%,
+      80% {
+        opacity: 0.94;
+      }
+      to {
+        transform: translate(12px, 46px);
+      }
+    }
+    .spray {
+      animation: splash 1.08s steps(6) infinite;
+    }
+    @keyframes splash {
+      0%,
+      88%,
+      100% {
+        opacity: 0;
+      }
+      44% {
+        opacity: 1;
+        transform: translate(7px, -9px);
+      }
+      100% {
+        transform: translate(15px, 6px);
+      }
+    }
+    .bubble {
+      animation: bubbles 4s steps(16) infinite;
+    }
+    @keyframes bubbles {
+      0%,
+      100% {
+        opacity: 0;
+      }
+      24% {
+        opacity: 1;
+        transform: translate(-12px, -29px);
+      }
+      48% {
+        transform: translate(-7px, -62px);
+      }
+      74% {
+        opacity: 0.84;
+        transform: translate(-20px, -96px);
+      }
+      100% {
+        transform: translate(-14px, -136px);
+      }
+    }
+    .band {
+      animation: beat 1s steps(4) infinite;
+    }
+    @keyframes beat {
+      0%,
+      100% {
+        transform: scaleY(0.33);
+      }
+      28% {
+        transform: scaleY(1);
+      }
+      49% {
+        transform: scaleY(0.52);
+      }
+      68% {
+        transform: scaleY(0.8);
+      }
+    }
+    .rotor {
+      animation: spin 0.14s steps(2) infinite alternate;
+    }
+    @keyframes spin {
+      to {
+        transform: scaleX(0.25);
+      }
+    }
+    .flyby {
+      animation: fly 13s steps(130) infinite;
+    }
+    @keyframes fly {
+      0% {
+        transform: translate(155px, 85px);
+      }
+      0%,
+      78%,
+      100% {
+        opacity: 0;
+      }
+      7%,
+      70% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(460px, 61px);
+      }
+    }
+    .flame {
+      animation: flame 0.71s steps(4) infinite alternate;
+    }
+    @keyframes flame {
+      0%,
+      75% {
+        opacity: 0.6;
+        transform: scaleY(1.45);
+      }
+      42%,
+      100% {
+        opacity: 1;
+        transform: scaleY(0.75);
+      }
+    }
+    .ember {
+      animation: embers 2s steps(11) infinite;
+    }
+    @keyframes embers {
+      0%,
+      100% {
+        opacity: 0;
+      }
+      24% {
+        opacity: 1;
+        transform: translate(6px, -16px);
+      }
+      52% {
+        transform: translate(1px, -38px);
+      }
+      78% {
+        opacity: 0.9;
+        transform: translate(14px, -57px);
+      }
+      100% {
+        transform: translate(17px, -79px);
+      }
+    }
+    .flock {
+      animation: cross 12s steps(101) infinite;
+    }
+    @keyframes cross {
+      0% {
+        transform: translate(182px, 72px);
+      }
+      0%,
+      85%,
+      100% {
+        opacity: 0;
+      }
+      8%,
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(58px, 91px);
+      }
+    }
+    .wings {
+      animation: flap 0.95s steps(3) infinite alternate;
+    }
+    @keyframes flap {
+      to {
+        transform: scaleY(-0.7);
+      }
+    }
+  }
+</style>

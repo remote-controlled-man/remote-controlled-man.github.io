@@ -1,0 +1,73 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+---
+
+<button
+  class="arcade-bench"
+  type="button"
+  data-wardrobe-open
+  aria-haspopup="dialog"
+  aria-controls="arcade-wardrobe"
+  hidden
+>
+  <span class="bench-light" aria-hidden="true"></span>
+  <span class="bench-sign">
+    {zh ? '换装' : 'Wardrobe'} <b aria-hidden="true">›</b>
+  </span>
+</button>
+
+<style>
+  .arcade-bench {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: max-content;
+    height: max-content;
+    flex: none;
+    margin-inline-start: auto;
+    min-height: 28px;
+    padding: 3px 7px;
+    border: 1px solid #ac9970;
+    border-radius: 0;
+    background: #18231feb;
+    color: #f4e5c9;
+    box-shadow: 2px 2px #111713bd;
+    font: 650 11px / 1.15 var(--mono);
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .arcade-bench[hidden] {
+    display: none;
+  }
+
+  .bench-light {
+    width: 5px;
+    height: 5px;
+    background: #e6b978;
+    box-shadow: 0 0 7px #ffd18c78;
+  }
+
+  .arcade-bench b {
+    margin-left: 2px;
+    color: #e9c091;
+  }
+
+  .arcade-bench:is(:hover, :focus-visible) {
+    color: #ffefcb;
+    background: #354638;
+    border-color: #e9c899;
+  }
+
+  .arcade-bench:focus-visible {
+    outline: 2px solid #e9c899;
+    outline-offset: 3px;
+  }
+</style>

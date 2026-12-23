@@ -1,0 +1,536 @@
+---
+import { Image } from 'astro:assets';
+import { isArticle } from '../data/articles';
+import portrait from '../assets/steven-huang.jpg';
+import {
+  contributions,
+  copy,
+  pathFor,
+  profile,
+  projects,
+  type Locale,
+} from '../data/site';
+
+interface Props {
+  locale: Locale;
+  arcade: boolean;
+}
+
+const { locale, arcade } = Astro.props;
+const zh = locale === 'zh';
+const t = copy[locale];
+const rsi = 'blog/agent-rsi';
+const resume = zh ? '简历' : 'Résumé';
+const role = zh ? '算法工程师' : 'Algorithm engineer';
+const internships = zh
+  ? ['蚂蚁集团', 'Cybopal', '快手']
+  : ['Ant Group', 'Cybopal', 'Kuaishou'];
+const roles = zh ? '大模型与 Agent' : 'LLMs and AI agents';
+const projectNotes = {
+  skillfit: zh
+    ? '让两套 Agent 配置跑同样的任务，比较任务结果、Skill 触发情况和 token 用量。'
+    : 'Pairs runs on the same tasks to compare completion, Skill triggers, and token use across agent configurations.',
+  'device-agent-arena': zh
+    ? '构建中文工具调用评测环境，模拟工具失败，按操作轨迹和任务结束时的状态评分。'
+    : 'Evaluates agents on Chinese tool-use tasks, simulating tool failures and grading both action sequences and final state.',
+};
+---
+
+<article id="intro" class="profile-sheet" data-profile-sheet>
+  <span id="resume" class="profile-address" aria-hidden="true"></span>
+  <nav
+    class="panel-toolbar profile-bar"
+    aria-label={zh ? '个人资料' : 'Profile sections'}
+  >
+    <a class="panel-tab" href="#intro" data-profile-tab aria-current="page">
+      {t.about}
+    </a>
+    <a class="panel-tab" href="#resume" data-profile-tab>
+      {resume}
+    </a>
+  </nav>
+
+  <header class="panel-heading profile-banner">
+    <div class="profile-id">
+      <h1>Steven Huang</h1>
+      <p class="profile-role">
+        {role} <span aria-hidden="true">·</span> {roles}
+      </p>
+    </div>
+  </header>
+
+  <div class="profile-intro">
+    <div class="profile-photo-frame">
+      <Image
+        class="profile-photo"
+        src={portrait}
+        alt={t.portraitAlt}
+        width={480}
+        loading="eager"
+        format="webp"
+      />
+    </div>
+    <p class="profile-lead">
+      {t.heroTitle}
+      {zh ? '' : ' '}
+      {t.aboutIntro}
+    </p>
+    <div class="profile-story">
+      <p>{t.aboutInterest}</p>
+      <p>{t.aboutOutside}</p>
+      <div class="profile-more">
+        {isArticle(rsi) && (
+          <a
+            class="profile-text-link"
+            href={pathFor(rsi, locale, arcade)}
+            data-pc-app="blog"
+            data-pc-name={t.blog}
+            data-pc-icon="blog"
+          >
+            {zh ? 'RSI 实验' : 'RSI experiment'}{' '}
+            <span aria-hidden="true">→</span>
+          </a>
+        )}
+        <a
+          class="profile-text-link"
+          href={pathFor('life', locale, arcade)}
+          data-pc-app="life"
+          data-pc-name={t.life}
+          data-pc-icon="life"
+        >
+          {zh ? '收藏架' : 'My shelf'} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-resume">
+    <aside class="resume-background">
+      <section>
+        <h2>{zh ? '教育' : 'Education'}</h2>
+        <p class="resume-school">{t.university}</p>
+        <p>{t.degree}</p>
+      </section>
+      <section>
+        <h2>{zh ? '实习经历' : 'Internships'}</h2>
+        <ul class="resume-internships">
+          {internships.map((company) => (
+            <li>{company}</li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+    <div class="resume-work">
+      <section>
+        <h2>{zh ? '代表项目' : 'Selected projects'}</h2>
+        <ul class="resume-entries">
+          {projects.map((item) => (
+            <li>
+              <a
+                href={pathFor(item.id, locale, arcade)}
+                data-pc-app="projects"
+                data-pc-name={t.work}
+                data-pc-icon="projects"
+              >
+                {item[locale].title} <span aria-hidden="true">→</span>
+              </a>
+              <p>{projectNotes[item.id]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>{t.openSource}</h2>
+        <ul class="resume-entries">
+          {contributions.slice(0, 3).map((item) => (
+            <li>
+              <a href={item.url}>
+                {item.project} <span>{item.number}</span>
+                <span aria-hidden="true"> ↗</span>
+              </a>
+              <p>{item[locale]}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+  <footer class="profile-contact" aria-labelledby="profile-contact-title">
+    <div class="profile-contact-inner">
+      <h2 id="profile-contact-title">{t.contact}</h2>
+      <div class="profile-links">
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a href={profile.github}>
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
+        <a href={profile.linkedin}>
+          LinkedIn <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+</article>
+
+<script>
+  const tabs = [
+    ...document.querySelectorAll<HTMLAnchorElement>('[data-profile-tab]'),
+  ];
+  const alternate = document.querySelector<HTMLAnchorElement>('.language-link');
+  const alternatePath = alternate?.getAttribute('href');
+
+  function selectProfileTab() {
+    const target = location.hash === '#resume' ? '#resume' : '#intro';
+    for (const tab of tabs) {
+      if (tab.hash === target) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    }
+    if (alternate && alternatePath)
+      alternate.setAttribute(
+        'href',
+        target === '#resume' ? alternatePath + target : alternatePath,
+      );
+  }
+
+  selectProfileTab();
+  window.addEventListener('hashchange', selectProfileTab);
+</script>
+
+<style>
+  .profile-sheet {
+    --profile-rule: var(--panel-rule);
+    background: var(--panel-paper);
+    color: var(--text);
+  }
+
+  :global(.desktop-document)
+    .profile-sheet:not(:has(#resume:target))
+    .profile-bar
+    a[href='#intro'],
+  :global(.desktop-document)
+    .profile-sheet:has(#resume:target)
+    .profile-bar
+    a[href='#resume'] {
+    background: var(--panel-active);
+    border-color: #dcfaed;
+    color: #28243b;
+    box-shadow: 2px 2px #151125;
+  }
+
+  .profile-sheet:not(:has(#resume:target)) .profile-resume,
+  .profile-sheet:has(#resume:target) .profile-intro {
+    display: none;
+  }
+
+  :global(html[data-pc-frame]) .profile-sheet {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  :global(html[data-pc-frame])
+    .profile-sheet
+    > :is(.profile-intro, .profile-resume, .profile-contact) {
+    width: 100%;
+  }
+  :global(html[data-pc-frame]) .profile-intro {
+    margin-block: auto;
+  }
+  /* The arcade already displays the name in its title bar. */
+  :global(html[data-pc-frame])
+    .profile-sheet:not(:has(#resume:target))
+    .profile-banner {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    clip-path: inset(50%);
+  }
+
+  .profile-address {
+    display: block;
+    height: 0;
+  }
+
+  #intro,
+  #resume {
+    scroll-margin-top: 43px;
+  }
+
+  .profile-photo-frame {
+    position: relative;
+    grid-row: 1 / 3;
+    justify-self: start;
+    width: min(100%, 182px);
+    padding: 4px;
+    border: 1px solid var(--profile-rule);
+    background: var(--panel-raised);
+    box-shadow: 3px 3px var(--panel-shadow);
+  }
+
+  .profile-photo-frame::before,
+  .profile-photo-frame::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    border-color: #e8bf8c;
+    pointer-events: none;
+  }
+
+  .profile-photo-frame::before {
+    inset: 1px auto auto 1px;
+    border-top: 2px solid #e8bf8c;
+    border-left: 2px solid #e8bf8c;
+  }
+
+  .profile-photo-frame::after {
+    inset: auto 1px 1px auto;
+    border-bottom: 2px solid #e8bf8c;
+    border-right: 2px solid #e8bf8c;
+  }
+
+  .profile-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+
+  .profile-sheet:not(:has(#resume:target)) .profile-role {
+    display: none;
+  }
+  .profile-sheet:not(:has(#resume:target)) .profile-id h1 {
+    margin: 0;
+  }
+
+  .profile-id h1 {
+    margin: 0 0 8px;
+  }
+
+  .profile-role {
+    margin: 0;
+    color: #cdffe8;
+    font: 650 clamp(12px, 1.8vw, 15px)/1.45 var(--mono);
+  }
+
+  .profile-intro,
+  .profile-resume,
+  .profile-contact {
+    max-width: var(--panel-wide);
+    margin-inline: auto;
+    padding-inline: var(--panel-gutter);
+  }
+
+  .profile-intro,
+  .profile-resume {
+    display: grid;
+    gap: clamp(17px, 4vw, 36px);
+    padding-block: var(--panel-gutter);
+  }
+
+  .profile-intro {
+    grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    row-gap: 18px;
+    align-items: start;
+  }
+
+  .profile-story,
+  .profile-resume section {
+    min-width: 0;
+  }
+
+  .profile-story {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+  }
+
+  .profile-lead {
+    margin: 0;
+    color: var(--text);
+    font: 580 clamp(14px, 1.9vw, 17px)/1.6 var(--sans);
+  }
+
+  .profile-more {
+    display: flex;
+    gap: 6px 20px;
+    flex-wrap: wrap;
+  }
+
+  .profile-contact {
+    padding-bottom: var(--panel-gutter);
+  }
+
+  .profile-contact-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 18px;
+    border-top: 1px solid var(--profile-rule);
+    padding-top: 14px;
+  }
+
+  .profile-contact h2 {
+    margin: 0;
+    color: var(--text);
+    font: 720 15px/1.3 var(--sans);
+  }
+
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .profile-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--profile-rule);
+    background: var(--panel-raised);
+    color: var(--accent);
+    font: 650 12px/1.4 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .profile-links a:is(:hover, :focus-visible) {
+    border-color: var(--accent);
+    background: var(--panel-selected);
+  }
+
+  .profile-text-link:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+
+  .profile-resume h2 {
+    margin: 0 0 8px;
+    padding: 0 0 6px;
+    border-bottom: 1px solid var(--profile-rule);
+    color: var(--text);
+    font: 720 15px/1.25 var(--sans);
+  }
+
+  .profile-story p,
+  .profile-resume p {
+    color: var(--muted);
+    font: 14px/1.68 var(--sans);
+    margin: 0;
+  }
+
+  .profile-text-link {
+    display: inline-block;
+    padding-block: 5px;
+    color: var(--accent);
+    font: 650 12px/1.4 var(--mono);
+  }
+
+  .profile-resume {
+    grid-template-columns: minmax(140px, 0.76fr) minmax(0, 1.55fr);
+  }
+
+  .resume-background,
+  .resume-work {
+    display: grid;
+    align-content: start;
+    gap: clamp(16px, 3vw, 24px);
+  }
+
+  .resume-background {
+    padding-inline-end: clamp(10px, 2vw, 19px);
+    border-inline-end: 1px solid var(--profile-rule);
+  }
+
+  .profile-resume .resume-school {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .resume-internships,
+  .resume-entries {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .resume-internships {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font: 14px/1.5 var(--sans);
+  }
+
+  .resume-entries li + li {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--profile-rule);
+  }
+
+  .resume-entries a {
+    color: var(--accent);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .resume-entries a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .resume-entries a span {
+    font: 11px var(--mono);
+  }
+
+  .resume-entries p {
+    margin-top: 3px;
+  }
+
+  @media (max-width: 560px) {
+    .profile-resume {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .profile-intro {
+      grid-template-columns: minmax(82px, 32%) minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 14px;
+    }
+    .profile-photo-frame {
+      grid-row: 1;
+      width: min(100%, 140px);
+    }
+    .profile-story {
+      grid-column: 1 / -1;
+    }
+
+    .resume-background {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 0 0 16px;
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--profile-rule);
+    }
+  }
+
+  @media (max-width: 400px) {
+    .profile-contact-inner {
+      display: grid;
+    }
+
+    .profile-links a:first-child {
+      width: 100%;
+      justify-content: center;
+    }
+    .profile-links a:not(:first-child) {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+</style>

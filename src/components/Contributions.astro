@@ -1,0 +1,37 @@
+---
+import { contributions, copy, type Locale } from '../data/site';
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<section class="contributions-section" id="open-source">
+  <header class="section-heading">
+    <h2>{t.openSource}</h2>
+  </header>
+  <div class="contribution-list">
+    {contributions.map((item) => (
+      <a class="contribution" href={item.url}>
+        <span class="contribution-project">
+          {item.project}
+          <span class="mono">{item.number}</span>
+        </span>
+        <span class="contribution-summary">{item[locale]}</span>
+        <span class="contribution-state">
+          <span class="merged-dot"></span>
+          {t.pr}
+          <span aria-hidden="true">↗</span>
+        </span>
+      </a>
+    ))}
+  </div>
+  <a
+    class="text-link history-link"
+    href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aremote-controlled-man&type=pullrequests"
+  >
+    {t.fullHistory}
+    <span aria-hidden="true">↗</span>
+  </a>
+</section>

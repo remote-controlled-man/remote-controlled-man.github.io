@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 208" width="600" height="208" font-family="Menlo,Consolas,monospace" font-weight="bold">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#233252" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="600" height="208" rx="0" fill="#101c36" /><rect x="0" y="0" width="600" height="208" rx="0" fill="url(#grid)" />
+<text x="32" y="64" text-anchor="start" font-size="24" fill="#eff5ff">1.8</text>
+<g transform="translate(140 56)">
+<circle cx="0" cy="0" r="21" fill="#eff5ff"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">1</text>
+</g>
+<path d="M169 56h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(212 56)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">2</text>
+</g>
+<path d="M241 56h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(284 56)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">3</text>
+</g>
+<path d="M313 56h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(356 56)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">4</text>
+</g>
+<path d="M32 104L568 104" fill="none" stroke="#334569" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 6"/>
+<text x="32" y="159" text-anchor="start" font-size="24" fill="#eff5ff">2.0</text>
+<g transform="translate(140 151)">
+<circle cx="0" cy="0" r="21" fill="#eff5ff"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">1</text>
+</g>
+<path d="M169 151h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(212 151)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">2</text>
+</g>
+<path d="M241 151h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(284 151)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">3</text>
+</g>
+<path d="M313 151h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(356 151)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">4</text>
+</g>
+<path d="M385 151h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(428 151)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">5</text>
+</g>
+<path d="M457 151h15m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(500 151)">
+<circle cx="0" cy="0" r="21" fill="#62ebc0"/>
+<text x="0" y="8" text-anchor="middle" font-size="23" fill="#101c36">6</text>
+</g>
+</svg>

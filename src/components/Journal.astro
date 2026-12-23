@@ -1,0 +1,153 @@
+---
+import { articleIds, articles } from '../data/articles';
+import type { BlogFilter } from '../data/reader-routes';
+import { journalEntries } from '../data/journal';
+import { copy, noteHref, pathFor, type Locale } from '../data/site';
+import ReaderBar from './ReaderBar.astro';
+
+interface Props {
+  locale: Locale;
+  arcade: boolean;
+  filter: BlogFilter;
+}
+
+const { locale, arcade, filter } = Astro.props;
+const t = copy[locale];
+const filters = [
+  { view: 'blog', label: locale === 'zh' ? '全部' : 'All' },
+  { view: 'articles', label: t.articles },
+  { view: 'journal', label: t.journal },
+] as const;
+const noteDays = Map.groupBy(journalEntries, (note) => note.date);
+const dayLabel = new Intl.DateTimeFormat(locale, {
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+const entries = [
+  ...Array.from(noteDays, ([date, notes]) => ({ date, notes })),
+  ...articleIds.map((id) => ({ date: articles[id].date, id })),
+].filter(
+  (entry) =>
+    filter === 'blog' ||
+    ('notes' in entry ? filter === 'journal' : filter === 'articles'),
+);
+const years = Object.entries(
+  Object.groupBy(
+    entries.toSorted((a, b) => b.date.localeCompare(a.date)),
+    (entry) => entry.date.slice(0, 4),
+  ),
+).reverse();
+---
+
+<div class="reader-app reader-blog" data-reader-app>
+  <ReaderBar arcade={arcade} locale={locale} library="blog" filter={filter}>
+    <span class="blog-filters">
+      {filters.map(({ view, label }) => (
+        <a
+          class="panel-tab"
+          data-reader-filter
+          href={pathFor(view, locale, arcade)}
+          aria-current={view === filter ? 'page' : undefined}
+        >
+          {label}
+        </a>
+      ))}
+    </span>
+  </ReaderBar>
+  <div class="reader-directory">
+    {years.map(([year, items]) => (
+      <section class="reader-group">
+        <h2>{year}</h2>
+        <ol class="blog-timeline">
+          {items?.map((entry) => {
+            if ('id' in entry) {
+              const { id, date } = entry;
+              const post = articles[id][locale].data;
+              const dayId = `date-${id}`;
+              return (
+                <li>
+                  <div class="blog-day" id={dayId}>
+                    <time datetime={date}>
+                      {dayLabel.format(new Date(date))}
+                    </time>
+                  </div>
+                  <a
+                    class="reader-row"
+                    href={pathFor(id, locale, arcade)}
+                    aria-describedby={dayId}
+                  >
+                    <span
+                      class="desk-icon"
+                      data-app="blog"
+                      aria-hidden="true"
+                    ></span>
+                    <div class="reader-row-copy">
+                      <span class="blog-kind">
+                        {locale === 'zh' ? '文章' : 'Article'}
+                      </span>
+                      <strong>{post.title}</strong>
+                      <p>{post.summary}</p>
+                    </div>
+                    <span class="blog-read">
+                      <span>
+                        {locale === 'zh' ? '阅读全文' : 'Read article'}
+                      </span>
+                      <span class="reader-row-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            }
+            const { date, notes } = entry;
+            const dayId = `notes-${date}`;
+            return (
+              <li>
+                <div role="group" aria-labelledby={dayId}>
+                  <div class="blog-day" id={dayId}>
+                    <time datetime={date}>
+                      {dayLabel.format(new Date(date))}
+                    </time>
+                  </div>
+                  {notes.map(({ id, title, body, link }) => (
+                    <article class="blog-note" id={id} data-note-document>
+                      <span
+                        class="desk-icon"
+                        data-app="journal"
+                        aria-hidden="true"
+                      ></span>
+                      <div>
+                        <header>
+                          <span class="blog-kind">
+                            {locale === 'zh' ? '随记' : 'Note'}
+                          </span>
+                          <h3>{title[locale]}</h3>
+                        </header>
+                        {body[locale].map((paragraph) => (
+                          <p>{paragraph}</p>
+                        ))}
+                        {link && (
+                          <a
+                            class="reader-note-source"
+                            href={noteHref(link.url, locale, arcade)}
+                          >
+                            {link.label[locale]}{' '}
+                            <span aria-hidden="true">
+                              {link.url.startsWith('/') ? '→' : '↗'}
+                            </span>
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </div>
+</div>

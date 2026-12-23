@@ -1,0 +1,22 @@
+---
+import { terminalCopy } from '../data/terminal';
+import type { Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+const text = terminalCopy[Astro.props.locale];
+---
+
+<button
+  class="window-control terminal-sound-control"
+  type="button"
+  data-sound-toggle
+  aria-pressed="true"
+  hidden
+>
+  <span class="sound-indicator" aria-hidden="true"></span>
+  <span data-audio-on>{text.soundOn}</span>
+  <span data-audio-off>{text.soundOff}</span>
+  <span data-audio-retry>{text.soundRetry}</span>
+</button>

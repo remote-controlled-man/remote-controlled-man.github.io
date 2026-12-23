@@ -1,34 +1,118 @@
 ---
-import '../styles/global.css';
-import { copy, pathFor, profile, type Locale, type View } from '../data/site';
+import Personal from './Personal.astro';
+import pageStyles from '../styles/pages.css?url';
+import homeStyles from '../styles/home.css?url';
+import siteStyles from '../styles/site-shell.css?url';
+import arcadeStyles from '../styles/arcade-shell.css?url';
+import readerStyles from '../styles/reader.css?url';
+import { arcadeArt, scenePreload, sceneStyle } from '../data/arcade-art';
+import { readerPath } from '../data/reader-routes';
+import { isArticle } from '../data/articles';
+import Arrival from '../components/Arrival.astro';
+import PcDesktop from '../components/PcDesktop.astro';
+import TerminalIndex from '../components/TerminalIndex.astro';
+import SystemControls from '../components/SystemControls.astro';
+import WindowBar from '../components/WindowBar.astro';
+import { copy, pathFor, type Locale, type View } from '../data/site';
+import { signalFragment, terminalCopy } from '../data/terminal';
 interface Props {
   locale: Locale;
   view: View;
   title: string;
   description: string;
   noindex?: boolean;
+  arcade?: boolean;
 }
-const { locale, view, title, description, noindex = false } = Astro.props;
+const {
+  locale,
+  view,
+  title,
+  description,
+  noindex = false,
+  arcade = false,
+} = Astro.props;
 const t = copy[locale];
-const alternate = locale === 'en' ? 'zh' : 'en';
+const terminal = terminalCopy[locale];
 const canonical = new URL(pathFor(view, locale), Astro.site);
+const apps = [
+  { view: 'arcade', name: t.desktop, icon: 'desktop' },
+  { view: 'about', name: t.about, icon: 'about' },
+  { view: 'blog', name: t.blog, icon: 'blog' },
+  { view: 'notes', name: t.reading, icon: 'reading' },
+  { view: 'projects', name: t.work, icon: 'projects' },
+  { view: 'life', name: t.life, icon: 'life' },
+] as const;
+const active =
+  isArticle(view) || view === 'journal' || view === 'articles'
+    ? 'blog'
+    : view === 'skillfit' || view === 'device-agent-arena'
+      ? 'projects'
+      : view;
+const documentIcon = apps.find((app) => app.view === active)?.icon ?? 'blog';
+const documentTitle =
+  active === 'blog' || active === 'projects'
+    ? apps.find((app) => app.view === active)!.name
+    : title;
+const landing = !noindex && view === 'home';
+const arrival = arcade && view === 'arcade';
+const pageTitle = landing
+  ? title
+  : arrival
+    ? `${terminal.name}`
+    : `${title} — Steven Huang`;
 ---
 
 <!doctype html>
-<html lang={locale === 'en' ? 'en' : 'zh-CN'}>
+<html
+  lang={locale === 'en' ? 'en' : 'zh-CN'}
+  data-arcade-signal={arrival ? signalFragment : undefined}
+  data-reader-path={readerPath.source}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f5f3ec" />
-    <script is:inline src="/theme.js"></script>
-    <title>{title === 'Steven Huang' ? title : `${title} — Steven Huang`}</title>
+    <meta name="theme-color" content="#eeeaf9" />
+    <link rel="stylesheet" href={arcade ? siteStyles : homeStyles} />
+    {!arcade && !landing && <link rel="stylesheet" href={pageStyles} />}
+    {arrival && <link rel="stylesheet" href={arcadeStyles} />}
+    {arcade && <link rel="stylesheet" href={readerStyles} />}
+    <script is:inline>
+      if (window.frameElement?.hasAttribute('data-pc-frame'))
+        document.documentElement.setAttribute('data-pc-frame', '');
+    </script>
+    <script
+      is:inline
+      src="/theme.js"
+      data-arcade-light={arrival ? scenePreload('light') : undefined}
+      data-arcade-dark={arrival ? scenePreload('dark') : undefined}
+    ></script>
+    {arcade && <script is:inline src="/terminal-audio.js" defer></script>}
+    {landing && <script is:inline>
+      // Keep old bookmarks for startup, resume and Signal Relay.
+      const params = new URLSearchParams(location.search);
+      if (
+        location.hash === '#signal' ||
+        params.has('boot') ||
+        params.has('resume') ||
+        params.has('panel')
+      ) {
+        location.replace('arcade/' + location.search + location.hash);
+      }
+    </script>}
+    {arcade && !arrival && (
+      <script is:inline src="/reader-navigation.js"></script>
+    )}
+    {!landing && <script is:inline src="/language.js"></script>}
+    {arrival && <script is:inline src="/arrival.js"></script>}
+    <title>{pageTitle}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {noindex ? (
       <meta name="robots" content="noindex" />
     ) : (
       <>
+        {arcade && !arrival && <meta name="robots" content="noindex, follow" />}
         <link rel="canonical" href={canonical} />
         <link
           rel="alternate"
@@ -48,108 +132,73 @@ const canonical = new URL(pathFor(view, locale), Astro.site);
       </>
     )}
     <meta property="og:type" content="website" />
-    <meta
-      property="og:title"
-      content={title === 'Steven Huang' ? title : `${title} — Steven Huang`}
-    />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'zh_CN'} />
     <meta name="twitter:card" content="summary" />
   </head>
-  <body>
+  <body
+    data-desktop-view={arrival ? 'home' : landing ? 'landing' : view}
+    style={arcade ? sceneStyle(arcadeArt.title) : undefined}
+  >
     <a class="skip-link" href="#main">
       {t.skip}
     </a>
-    <header class="site-header wrap">
-      <a
-        class="wordmark"
-        href={pathFor('home', locale)}
-        aria-label={`Steven Huang — ${t.home}`}
-      >
-        <svg width="19" height="19" viewBox="0 0 19 19" aria-hidden="true">
-          <path d="M7 0h5v7h7v5h-7v7H7v-7H0V7h7Z" fill="currentColor" />
-        </svg>
-        <span>
-          sh<span class="wordmark-dot">.</span>
-        </span>
-      </a>
-      <nav aria-label={locale === 'en' ? 'Main navigation' : '主导航'}>
-        {(['projects', 'notes', 'about'] as const).map((item) => (
-          <a
-            href={pathFor(item, locale)}
-            aria-current={
-              view === item ||
-              (item === 'projects' &&
-                ['skillfit', 'device-agent-arena'].includes(view))
-                ? 'page'
-                : undefined
-            }
+    {!arcade ? (
+      <Personal locale={locale} view={view} section={active}>
+        <slot />
+      </Personal>
+    ) : (
+      <main id="main" class="wrap">
+        {arrival ? (
+          <PcDesktop
+            locale={locale}
+            apps={apps.filter((app) => app.view !== 'arcade')}
           >
-            {item === 'projects' ? t.work : t[item]}
-          </a>
-        ))}
-      </nav>
-      <div class="header-tools">
-        <a class="header-github" href={profile.github}>
-          GitHub <span aria-hidden="true">↗</span>
-        </a>
+            <Arrival slot="boot" locale={locale} />
+            <TerminalIndex
+              slot="start"
+              locale={locale}
+              apps={apps.filter((app) => app.view !== 'arcade')}
+              desktop
+            />
+            <SystemControls locale={locale} view={view} />
+          </PcDesktop>
+        ) : (
+          <div class="desktop-window desktop-document">
+            <WindowBar title={documentTitle} icon={documentIcon}>
+              <a class="window-control" href={pathFor('home', locale)}>
+                <span aria-hidden="true">←</span>
+                {t.home}
+              </a>
+            </WindowBar>
+            <div class="document-content">
+              <slot />
+            </div>
+          </div>
+        )}
+      </main>
+    )}
+    <script is:inline>
+      // Wire up navigation before slow images finish loading.
+      if (document.documentElement.hasAttribute('data-pc-frame'))
+        window.frameElement?.dispatchEvent(new Event('pc:content-ready'));
+    </script>
+    {arcade && !arrival && (
+      <footer class="site-footer system-tray wrap">
         <a
-          class="language-link"
-          href={pathFor(view, alternate)}
-          lang={alternate === 'zh' ? 'zh-CN' : 'en'}
-          hreflang={alternate === 'zh' ? 'zh-CN' : 'en'}
-          aria-label={t.languageLabel}
+          class="system-home"
+          data-arcade-return
+          href={`${pathFor('arcade', locale)}?resume=1`}
+          aria-label={t.desktop}
         >
-          {t.language}
+          <img src="/favicon.svg" width="26" height="26" alt="" />
+          {t.desktop}
         </a>
-        <button
-          class="theme-toggle"
-          type="button"
-          aria-label={t.theme}
-          aria-pressed="false"
-          hidden
-        >
-          <svg
-            class="moon"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <path d="M20.7 14.2A9 9 0 0 1 9.8 3.3a9 9 0 1 0 10.9 10.9Z" />
-          </svg>
-          <svg
-            class="sun"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
-          </svg>
-        </button>
-      </div>
-    </header>
-    <main id="main" class="wrap">
-      <slot />
-    </main>
-    <footer class="site-footer wrap">
-      <div>
-        <a href={pathFor('home', locale)}>Steven Huang</a>
-        <span>{t.footer}</span>
-      </div>
-      <p>
-        © {new Date().getUTCFullYear()} <span aria-hidden="true">·</span> Hong
-        Kong
-      </p>
-    </footer>
+        <TerminalIndex locale={locale} apps={apps} />
+        <SystemControls locale={locale} view={view} />
+      </footer>
+    )}
   </body>
 </html>

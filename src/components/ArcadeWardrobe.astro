@@ -1,0 +1,510 @@
+---
+import type { Locale } from '../data/site';
+import { defaultOutfit, wardrobe } from '../data/wardrobe';
+import ArcadeFigure from './ArcadeFigure.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const language = zh ? 1 : 0;
+const startingSlot = 'top';
+---
+
+<dialog
+  id="arcade-wardrobe"
+  class="arcade-wardrobe"
+  aria-labelledby="wardrobe-title"
+>
+  <header class="wardrobe-bar">
+    <h2 id="wardrobe-title">{zh ? '换个造型' : 'Character Select'}</h2>
+    <form method="dialog">
+      <button class="wardrobe-back">
+        <kbd>B</kbd> {zh ? '返回' : 'Back'}
+      </button>
+    </form>
+  </header>
+  <div class="wardrobe-main">
+    <div class="wardrobe-stage">
+      <div class="wardrobe-platform" aria-hidden="true"></div>
+      <div class="wardrobe-actor">
+        <ArcadeFigure />
+      </div>
+      <p class="wardrobe-player">Steven Huang</p>
+      <p class="wardrobe-error" data-wardrobe-status role="status" hidden>
+        {zh
+          ? '衣服没加载出来，重新选一次试试。'
+          : 'The outfit didn’t load. Pick an option to retry.'}
+      </p>
+    </div>
+    <div class="wardrobe-options">
+      <div
+        class="wardrobe-tabs"
+        role="tablist"
+        aria-label={zh ? '装备分类' : 'Equipment categories'}
+      >
+        {wardrobe.map(({ id, label }) => (
+          <button
+            type="button"
+            role="tab"
+            id={`wardrobe-tab-${id}`}
+            data-wardrobe-category={id}
+            aria-controls={`wardrobe-panel-${id}`}
+            aria-selected={id === startingSlot ? 'true' : 'false'}
+            tabindex={id === startingSlot ? 0 : -1}
+          >
+            {label[language]}
+          </button>
+        ))}
+      </div>
+      {wardrobe.map(({ id, label, options }) => (
+        <section
+          class="wardrobe-panel"
+          role="tabpanel"
+          tabindex="-1"
+          id={`wardrobe-panel-${id}`}
+          aria-labelledby={`wardrobe-tab-${id}`}
+          data-wardrobe-panel={id}
+          hidden={id !== startingSlot}
+        >
+          <div
+            class="wardrobe-gallery"
+            role="group"
+            aria-label={label[language]}
+          >
+            {options.map(({ id: choice, label: name }) => (
+              <label class="wardrobe-card">
+                <input
+                  type="radio"
+                  name={id}
+                  value={choice}
+                  checked={defaultOutfit[id] === choice}
+                />
+                <span class="wardrobe-card-content">
+                  <span class="wardrobe-card-art">
+                    <canvas
+                      width="44"
+                      height="42"
+                      data-wardrobe-thumb={choice}
+                      aria-hidden="true"
+                    ></canvas>
+                  </span>
+                  <span class="wardrobe-card-name">{name[language]}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+  <footer class="wardrobe-footer">
+    <button type="button" data-wardrobe-shuffle>
+      {zh ? '随机搭配' : 'Shuffle'}
+    </button>
+    <button type="button" data-wardrobe-reset>
+      {zh ? '恢复默认' : 'Reset'}
+    </button>
+    <form method="dialog">
+      <button class="wardrobe-done">
+        <kbd>A</kbd> {zh ? '穿好了' : 'Done'}
+      </button>
+    </form>
+  </footer>
+</dialog>
+
+<script>
+  import { mountWardrobe } from '../scripts/arcade-wardrobe';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#arcade-wardrobe');
+  const cabinet = dialog?.closest<HTMLElement>('[data-pc-desktop]');
+  if (dialog && cabinet) mountWardrobe(cabinet, dialog);
+</script>
+
+<style>
+  .arcade-wardrobe {
+    --select-frame: #526859;
+    --select-text: #e6edf0;
+    --select-mint: #d2dbad;
+    --select-apricot: #eec38d;
+    width: min(920px, calc(100% - 24px));
+    height: min(690px, calc(100dvh - 28px));
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    color: var(--select-text);
+    background: #101d2b;
+    border: 2px solid var(--select-frame);
+    outline: 4px solid #101626;
+    box-shadow: 8px 8px #080d17cf;
+  }
+
+  .arcade-wardrobe[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .arcade-wardrobe::backdrop {
+    background: #080d19d1;
+  }
+
+  .wardrobe-bar,
+  .wardrobe-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px clamp(9px, 2vw, 21px);
+    background: #1b2825;
+  }
+
+  .wardrobe-bar {
+    border-bottom: 2px solid var(--select-frame);
+  }
+
+  .wardrobe-bar h2 {
+    margin: 0;
+    color: var(--select-mint);
+    text-shadow: 2px 2px #15252c;
+    font: clamp(17px, 3.6vw, 29px) / 1.13 var(--arcade-type);
+  }
+
+  .wardrobe-main {
+    display: grid;
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    min-height: 0;
+  }
+
+  .wardrobe-stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    isolation: isolate;
+    overflow: hidden;
+    container-type: size;
+    padding: 0 5% 7%;
+    border-right: 2px solid var(--select-frame);
+    background:
+      linear-gradient(180deg, #10223577, #1b374557 38%, #13202edb 83%),
+      url('/signal-room-dusk.jpg') 76% 53% / cover;
+  }
+
+  :root[data-theme='light'] .wardrobe-stage {
+    background:
+      linear-gradient(180deg, #1f354a76, #29414c2c 46%, #1c2c48bf 87%),
+      url('/signal-room-day.jpg') 76% 53% / cover;
+  }
+
+  .wardrobe-stage::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(transparent 0 3px, #080e1f21 3px 4px),
+      radial-gradient(ellipse at 49% 55%, transparent 25%, #07132065 88%);
+  }
+
+  .wardrobe-platform {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: 11%;
+    translate: -50%;
+    width: 88%;
+    height: 13%;
+    border: 1px solid #aacbbd49;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse,
+      #90cbb247 12%,
+      #0b16266e 49%,
+      transparent 73%
+    );
+    box-shadow:
+      0 2px #111b2f88,
+      inset 0 -3px #6da8a379;
+  }
+
+  .wardrobe-actor {
+    position: relative;
+    height: min(82cqh, calc(100cqh - 31px), 143cqw, 455px);
+    aspect-ratio: 96 / 140;
+    filter: var(--arcade-sprite-tone)
+      drop-shadow(1px -1px 0 var(--arcade-rim-light));
+  }
+
+  .wardrobe-actor::before {
+    content: '';
+    position: absolute;
+    inset: auto 24% 1%;
+    height: 6%;
+    background: radial-gradient(ellipse, #111a29dd, transparent 72%);
+  }
+
+  .wardrobe-player {
+    z-index: 1;
+    margin: 0;
+    padding: 4px 10px 3px;
+    border: 1px solid #719298;
+    color: #ffdbad;
+    background: #142134f5;
+    font: clamp(12px, 2.3vw, 19px) / 1.2 var(--arcade-type);
+    letter-spacing: 0.03em;
+  }
+
+  .wardrobe-error {
+    position: absolute;
+    z-index: 2;
+    inset: 8px 8px auto;
+    margin: 0;
+    padding: 6px 8px;
+    color: #ffe2a4;
+    background: #1a2734;
+    font: 12px / 1.25 var(--mono);
+  }
+
+  .wardrobe-options {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    background: #202b28;
+  }
+
+  .wardrobe-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 10px 11px 8px;
+    border-bottom: 1px solid var(--select-frame);
+    background: #182521;
+  }
+
+  .arcade-wardrobe button {
+    min-height: 32px;
+    padding: 4px 8px;
+    color: var(--select-text);
+    border: 1px solid #4e6578;
+    border-radius: 0;
+    background: #243648;
+    font: 650 12px / 1.12 var(--mono);
+    cursor: pointer;
+  }
+
+  .wardrobe-tabs button {
+    flex: 1 0 auto;
+    border-color: #304658;
+    color: #c8d7dd;
+    background: #1a2b3a;
+  }
+
+  .wardrobe-tabs [aria-selected='true'] {
+    border-color: #7ebda9;
+    color: #e1fff2;
+    box-shadow: inset 0 -2px #a1eccd;
+    background: #3a5949;
+  }
+
+  .wardrobe-panel {
+    min-height: 0;
+    padding: 13px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: #698f92 #172635;
+  }
+
+  .wardrobe-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .wardrobe-card {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .wardrobe-card input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .wardrobe-card-content {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-width: 0;
+    color: #dce8ec;
+    border: 1px solid #536d7e;
+    background: #34413a;
+    box-shadow: 2px 2px #0e1928;
+  }
+
+  .wardrobe-card-art {
+    display: grid;
+    place-items: center;
+    min-height: clamp(61px, 10svh, 96px);
+    background:
+      radial-gradient(ellipse, #89b7b22e, transparent 70%),
+      repeating-linear-gradient(0deg, transparent 0 5px, #111f2e16 5px 6px);
+  }
+
+  .wardrobe-card canvas {
+    width: min(92%, 88px);
+    height: auto;
+    aspect-ratio: 44 / 42;
+    image-rendering: pixelated;
+    filter: drop-shadow(2px 2px #15222c);
+  }
+
+  .wardrobe-card-name {
+    display: grid;
+    place-items: center;
+    min-height: 29px;
+    padding: 4px 3px;
+    text-align: center;
+    background: #263631;
+    font: 650 12px / 1.12 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .wardrobe-card input:checked + .wardrobe-card-content {
+    color: #fff4d4;
+    border-color: var(--select-apricot);
+    background: #3e565b;
+    box-shadow:
+      0 0 0 1px #ffc79678,
+      inset 0 -2px #a29a73;
+  }
+
+  .wardrobe-card input:checked + .wardrobe-card-content::after {
+    content: '';
+    position: absolute;
+    inset: 4px 4px auto auto;
+    width: 12px;
+    height: 9px;
+    background: var(--select-apricot);
+    clip-path: polygon(
+      0 46%,
+      26% 46%,
+      26% 69%,
+      43% 69%,
+      43% 45%,
+      62% 45%,
+      62% 24%,
+      80% 24%,
+      80% 0,
+      100% 0,
+      100% 45%,
+      80% 45%,
+      80% 67%,
+      62% 67%,
+      62% 100%,
+      20% 100%,
+      20% 73%,
+      0 73%
+    );
+  }
+
+  .wardrobe-card:hover .wardrobe-card-content,
+  .arcade-wardrobe button:hover {
+    border-color: var(--select-mint);
+  }
+
+  .wardrobe-card input:focus-visible + .wardrobe-card-content,
+  .arcade-wardrobe button:focus-visible {
+    outline: 2px solid var(--select-mint);
+    outline-offset: 2px;
+  }
+
+  .wardrobe-footer {
+    justify-content: start;
+    border-top: 2px solid var(--select-frame);
+  }
+
+  .wardrobe-footer form {
+    margin-left: auto;
+  }
+
+  .arcade-wardrobe kbd {
+    padding: 2px 4px;
+    border: 1px solid #7b9399;
+    color: inherit;
+    font: inherit;
+  }
+
+  .wardrobe-footer .wardrobe-done {
+    background: #a0e7ce;
+    color: #193735;
+    border-color: #dbfaed;
+    box-shadow: inset 0 -2px #66ab9d;
+  }
+
+  .wardrobe-done kbd {
+    border-color: #467f6f;
+  }
+
+  @media (max-width: 680px) and (orientation: portrait) {
+    .wardrobe-main {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: clamp(118px, 29svh, 226px) minmax(0, 1fr);
+    }
+    .wardrobe-stage {
+      padding-bottom: 11px;
+      border-right: 0;
+      border-bottom: 2px solid var(--select-frame);
+      background-position: center 53%;
+    }
+    .wardrobe-actor {
+      height: min(82cqh, calc(100cqh - 31px), 226px);
+    }
+    .wardrobe-platform {
+      width: min(75%, 300px);
+      bottom: 10%;
+    }
+    .wardrobe-panel {
+      padding: 8px;
+    }
+    .wardrobe-tabs {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      padding: 6px;
+    }
+    .wardrobe-tabs button {
+      grid-column: span 3;
+      min-height: 32px;
+      padding-inline: 4px;
+    }
+    .wardrobe-tabs button:nth-child(n + 5) {
+      grid-column: span 4;
+    }
+    .wardrobe-gallery {
+      gap: 6px;
+    }
+    .wardrobe-card canvas {
+      max-width: 65px;
+    }
+  }
+
+  @media (max-height: 480px) {
+    .wardrobe-bar,
+    .wardrobe-footer {
+      padding-block: 5px;
+    }
+    .wardrobe-stage {
+      padding-bottom: 8px;
+    }
+  }
+</style>

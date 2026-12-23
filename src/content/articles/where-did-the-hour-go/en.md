@@ -1,0 +1,54 @@
+---
+date: 2025-07-12
+title: How much of the hour did AI save?
+summary: A small timeout bug and the work that starts after Cursor gives me a patch.
+sources:
+  - title: METR — Developer productivity in early 2025 (arXiv v1)
+    url: https://arxiv.org/abs/2507.09089v1
+    date: 2025-07-12
+---
+
+Say a command-line tool waits 30 seconds by default. Passing `--timeout 0` is supposed to turn the timeout off. An issue comes in saying the command still exits after 30 seconds, even with the flag set.
+
+Cursor might have a patch on screen pretty quickly. The first thing I’d check in that diff is where the 30 seconds come from.
+
+## Where did the zero go?
+
+Suppose the tool combines the command-line argument and the config like this.
+
+```python
+timeout = args.timeout or config.timeout or 30
+```
+
+Python treats `0` as false here. Pass `0` on the command line and this expression moves on to the value in the config file. If the config has no timeout set either, it falls back to 30.
+
+Once I find that line, I have a pretty good idea what to change. The code should fall back to the config only if the flag was omitted. I’d write a regression test with a 10-second timeout in the config and `--timeout 0` on the command line. When the request goes out, it should have no timeout. Then I’d leave off the flag and check that the 10-second setting still applies.
+
+![With a ten-second configuration, an explicit zero disables the timeout. Omitting the option keeps ten seconds.](./assets/timeout.svg 'Keep the configuration at ten seconds for both tests. Pass zero in the first and omit the flag in the second.')
+
+A patch that changes that one bit of code is easy enough to read, especially once those tests pass. If it also changes the command-line default, touches config validation, and updates tests that were passing before, I have more reading to do. Whenever an expected result changes, I want to know what behavior the old test was protecting.
+
+## The patch came back quickly. What took the rest of the time?
+
+In METR’s July 2025 study, 16 experienced open-source developers worked on 246 real tasks in repositories they knew well. Each task was randomly assigned to allow or disallow AI tools. When AI was allowed, developers mainly used Cursor Pro with Claude 3.5 or 3.7 Sonnet. Afterward, they estimated they’d saved 20% of their time. Using the recorded times, the researchers estimated that allowing AI increased the time to finish by 19%.
+
+```chart
+title: METR · relative time to finish a task
+values:
+  Without AI · baseline: 100
+  With AI · developers’ retrospective estimate: 80
+  With AI · estimate from recorded time: 119
+caption: For every 100 minutes without AI, developers thought they had needed 80. The study put it at 119.
+```
+
+Reading that, I thought about the time spent going through a diff. It’s easy to see progress when a patch appears on screen. Looking up an old test, checking which setting takes precedence, and undoing an unrelated edit each feel like a small job. By the time I’m ready to submit the fix, what I remember best might still be how quickly the first patch appeared.
+
+I’d also pay attention to how well those developers knew their repositories. If I already know where the settings are merged, going straight to that line might be faster than explaining the rules in a prompt. In a repo I’ve just opened, I’d be happy to ask Cursor where the flag is parsed, where the config is merged, and which functions carry the value to the request. With a few places to look, I can tell pretty quickly whether it gave me a useful lead.
+
+## When I’d stop the clock
+
+I’d pick a few small fixes I already need to make and decide up front which ones to do with AI. Once I’ve fixed a bug, I know where it lives. Doing the same one a second time gives that approach a head start.
+
+I’d start the clock when I open the issue and stop once I’ve read the final diff and run the tests I need. If I throw out a patch and write it myself, that time still goes on the AI side. I’d also make a quick note about what took the longest. Even if two fixes both take an hour, I’d want to know whether I spent it finding the code or checking edits I hadn’t asked for. That tells me more about when to reach for Cursor next time.
+
+For this timeout bug, I’d ask Cursor to point me to where the zero gets lost. Then I’d see if I could pin it down with a test. If there are two lines left to change by then, I’ll probably just change them.

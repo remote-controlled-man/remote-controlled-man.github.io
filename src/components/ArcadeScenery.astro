@@ -1,0 +1,72 @@
+---
+import { arcadeArt, sceneStyle } from '../data/arcade-art';
+import { harborBoats } from '../data/arcade-harbor';
+
+interface Props {
+  title?: boolean;
+}
+const { title = false } = Astro.props;
+const tracks = [4, 12, 23, 29, 34, 43, 51, 62, 71, 76, 85, 91, 97];
+---
+
+<div class={title ? 'console-backdrop' : 'arcade-scenery'} aria-hidden="true">
+  <div class="arcade-scene-art">
+    {title ? (
+      <div class="arcade-scene-day"></div>
+    ) : (
+      <div class="arcade-harbor-view" style={sceneStyle(arcadeArt.harbor)}>
+        <div class="arcade-scene-day"></div>
+        <div class="arcade-harbor-ripples">
+          <div class="arcade-harbor-ripple-art">
+            <div class="arcade-scene-day"></div>
+          </div>
+        </div>
+      </div>
+    )}
+    <div class="arcade-scene-outside">
+      {!title &&
+        harborBoats.map(({ id, sprite, style }) => (
+          <div
+            class:list={['arcade-boat', `arcade-boat--${id}`]}
+            style={{
+              ...style,
+              ...(sprite
+                ? { '--arcade-boat-art': `url('${sprite}')` }
+                : sceneStyle(arcadeArt.ferry)),
+            }}
+          >
+            <div class="arcade-ferry-water-reflection">
+              {!sprite && <div class="arcade-scene-day"></div>}
+            </div>
+            <div class="arcade-ferry-wake"></div>
+            <div class="arcade-ferry-hull">
+              {!sprite && <div class="arcade-scene-day"></div>}
+            </div>
+            <div class="arcade-ferry-reflection"></div>
+          </div>
+        ))}
+      <div class="arcade-scene-glass">
+        <div class="arcade-scene-rain">
+          {tracks.map((left, index) => {
+            const speed = 980 + (index % 4) * 165;
+            const delay = (index * 263) % 1340;
+            return (
+              <i
+                style={`--drop-x:${left}%;--drop-speed:${speed}ms;--drop-delay:-${delay}ms`}
+              ></i>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+    <div class="arcade-scene-reflection"></div>
+    {!title && (
+      <div
+        class="arcade-interior-foreground"
+        style={sceneStyle(arcadeArt.room)}
+      >
+        <div class="arcade-scene-day"></div>
+      </div>
+    )}
+  </div>
+</div>

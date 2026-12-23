@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 266" width="600" height="266" font-family="Menlo,Consolas,monospace" font-weight="bold">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#233252" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="600" height="266" rx="0" fill="#101c36" /><rect x="0" y="0" width="600" height="266" rx="0" fill="url(#grid)" />
+<text x="34" y="46" text-anchor="start" font-size="21" fill="#abbedd">10/13</text>
+<text x="561" y="46" text-anchor="end" font-size="21" fill="#abbedd">minipass</text>
+<rect x="32" y="63" width="246" height="45" rx="7" fill="#1c2d4b" />
+<text x="155" y="93" text-anchor="middle" font-size="24" fill="#eff5ff">v3   3/4</text>
+<path d="M285 85h30m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="324" y="63" width="244" height="45" rx="7" fill="#62ebc0" />
+<text x="446" y="93" text-anchor="middle" font-size="24" fill="#101c36">v4   4/4</text>
+<path d="M32 132L568 132" fill="none" stroke="#334569" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 6"/>
+<text x="34" y="170" text-anchor="start" font-size="21" fill="#abbedd">10/14</text>
+<text x="561" y="170" text-anchor="end" font-size="21" fill="#abbedd">p-map + quick-lru</text>
+<rect x="32" y="187" width="246" height="45" rx="7" fill="#ffc06a" />
+<text x="155" y="217" text-anchor="middle" font-size="22" fill="#101c36">original  40/40</text>
+<text x="300" y="218" text-anchor="middle" font-size="28" fill="#eff5ff">=</text>
+<rect x="324" y="187" width="244" height="45" rx="7" fill="#62ebc0" />
+<text x="446" y="217" text-anchor="middle" font-size="24" fill="#101c36">v4  40/40</text>
+</svg>

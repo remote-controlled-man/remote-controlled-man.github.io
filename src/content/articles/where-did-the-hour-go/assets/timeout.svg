@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 221" width="600" height="221" font-family="Menlo,Consolas,monospace" font-weight="bold">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#233252" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="600" height="221" rx="0" fill="#101c36" /><rect x="0" y="0" width="600" height="221" rx="0" fill="url(#grid)" />
+<text x="109" y="46" text-anchor="middle" font-size="22" fill="#abbedd">--timeout</text>
+<text x="311" y="46" text-anchor="middle" font-size="22" fill="#abbedd">config</text>
+<text x="505" y="46" text-anchor="middle" font-size="22" fill="#abbedd">timeout</text>
+<rect x="31" y="67" width="156" height="48" rx="7" fill="#1c2d4b" />
+<text x="109" y="99" text-anchor="middle" font-size="24" fill="#eff5ff">0</text>
+<path d="M202 91h42m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="259" y="67" width="104" height="48" rx="7" fill="#1c2d4b" />
+<text x="311" y="99" text-anchor="middle" font-size="24" fill="#eff5ff">10</text>
+<path d="M382 91h42m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="443" y="67" width="124" height="48" rx="7" fill="#62ebc0" />
+<text x="505" y="99" text-anchor="middle" font-size="24" fill="#101c36">off</text>
+<rect x="31" y="141" width="156" height="48" rx="7" fill="#1c2d4b" />
+<text x="109" y="173" text-anchor="middle" font-size="24" fill="#eff5ff">—</text>
+<path d="M202 165h42m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="259" y="141" width="104" height="48" rx="7" fill="#1c2d4b" />
+<text x="311" y="173" text-anchor="middle" font-size="24" fill="#eff5ff">10</text>
+<path d="M382 165h42m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="443" y="141" width="124" height="48" rx="7" fill="#62ebc0" />
+<text x="505" y="173" text-anchor="middle" font-size="24" fill="#101c36">10 s</text>
+</svg>

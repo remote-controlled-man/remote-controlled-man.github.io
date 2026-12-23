@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 262" width="600" height="262" font-family="Menlo,Consolas,monospace" font-weight="bold">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#233252" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="600" height="262" rx="0" fill="#101c36" /><rect x="0" y="0" width="600" height="262" rx="0" fill="url(#grid)" />
+<path d="M44 182H556" fill="none" stroke="#334569" stroke-width="36" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="44" cy="182" r="10" fill="#101c36"/>
+<circle cx="44" cy="182" r="4" fill="#abbedd"/>
+<circle cx="76" cy="182" r="10" fill="#101c36"/>
+<circle cx="76" cy="182" r="4" fill="#abbedd"/>
+<circle cx="108" cy="182" r="10" fill="#101c36"/>
+<circle cx="108" cy="182" r="4" fill="#abbedd"/>
+<circle cx="140" cy="182" r="10" fill="#101c36"/>
+<circle cx="140" cy="182" r="4" fill="#abbedd"/>
+<circle cx="172" cy="182" r="10" fill="#101c36"/>
+<circle cx="172" cy="182" r="4" fill="#abbedd"/>
+<circle cx="204" cy="182" r="10" fill="#101c36"/>
+<circle cx="204" cy="182" r="4" fill="#abbedd"/>
+<circle cx="236" cy="182" r="10" fill="#101c36"/>
+<circle cx="236" cy="182" r="4" fill="#abbedd"/>
+<circle cx="268" cy="182" r="10" fill="#101c36"/>
+<circle cx="268" cy="182" r="4" fill="#abbedd"/>
+<circle cx="300" cy="182" r="10" fill="#101c36"/>
+<circle cx="300" cy="182" r="4" fill="#abbedd"/>
+<circle cx="332" cy="182" r="10" fill="#101c36"/>
+<circle cx="332" cy="182" r="4" fill="#abbedd"/>
+<circle cx="364" cy="182" r="10" fill="#101c36"/>
+<circle cx="364" cy="182" r="4" fill="#abbedd"/>
+<circle cx="396" cy="182" r="10" fill="#101c36"/>
+<circle cx="396" cy="182" r="4" fill="#abbedd"/>
+<circle cx="428" cy="182" r="10" fill="#101c36"/>
+<circle cx="428" cy="182" r="4" fill="#abbedd"/>
+<circle cx="460" cy="182" r="10" fill="#101c36"/>
+<circle cx="460" cy="182" r="4" fill="#abbedd"/>
+<circle cx="492" cy="182" r="10" fill="#101c36"/>
+<circle cx="492" cy="182" r="4" fill="#abbedd"/>
+<circle cx="524" cy="182" r="10" fill="#101c36"/>
+<circle cx="524" cy="182" r="4" fill="#abbedd"/>
+<circle cx="556" cy="182" r="10" fill="#101c36"/>
+<circle cx="556" cy="182" r="4" fill="#abbedd"/>
+<path d="M40 163H560" fill="none" stroke="#eff5ff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M489 135h60m-8 -7 8 7-8 7" fill="none" stroke="#62ebc0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="493" y="112" text-anchor="middle" font-size="22" fill="#62ebc0">20 cm/s</text>
+<g transform="translate(168 130)">
+<rect x="-33" y="-30" width="66" height="60" rx="5" fill="#1c2d4b" stroke="#abbedd" stroke-dasharray="6 4" stroke-width="2"/>
+<rect x="-8" y="-30" width="16" height="10" rx="0" fill="#334569" />
+<text x="0" y="16" text-anchor="middle" font-size="33" fill="#abbedd">7</text>
+</g>
+<g transform="translate(393 130)">
+<rect x="-33" y="-30" width="66" height="60" rx="5" fill="#ffc06a" />
+<rect x="-8" y="-30" width="16" height="10" rx="0" fill="#f9dfb0" />
+<text x="0" y="16" text-anchor="middle" font-size="33" fill="#101c36">7</text>
+</g>
+<rect x="152" y="0" width="32" height="35" rx="0" fill="#abbedd" />
+<rect x="130" y="30" width="76" height="25" rx="5" fill="#eff5ff" />
+<rect x="153" y="38" width="30" height="8" rx="3" fill="#62ebc0" />
+<path d="M140 54l-14 21 8 13 M196 54l14 21-8 13" fill="none" stroke="#eff5ff" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="75" y="49" text-anchor="middle" font-size="23" fill="#abbedd">0 s</text>
+<text x="393" y="49" text-anchor="middle" font-size="23" fill="#ffc06a">0.5 s</text>
+<path d="M393 62L393 94" fill="none" stroke="#ffc06a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 6"/>
+<path d="M168 215v27m225 0v-27M168 229h62m101 0h62" fill="none" stroke="#62ebc0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="280" y="238" text-anchor="middle" font-size="26" fill="#62ebc0">10 cm</text>
+</svg>

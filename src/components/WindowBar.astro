@@ -1,0 +1,26 @@
+---
+interface Props {
+  title: string;
+  icon: string;
+  headingId?: string;
+  level?: 1 | 2;
+  moveHint?: string;
+}
+
+const { title, icon, headingId, level = 2, moveHint } = Astro.props;
+const Title = headingId ? (level === 1 ? 'h1' : 'h2') : 'span';
+---
+
+<div
+  class="window-bar"
+  data-window-handle={moveHint ? '' : undefined}
+  title={moveHint}
+>
+  <span class="desk-icon" data-app={icon} aria-hidden="true"></span>
+  <Title class="window-title" id={headingId}>
+    {title}
+  </Title>
+  <div class="window-actions">
+    <slot />
+  </div>
+</div>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 234" width="600" height="234" font-family="Menlo,Consolas,monospace" font-weight="bold">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#233252" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="600" height="234" rx="0" fill="#101c36" /><rect x="0" y="0" width="600" height="234" rx="0" fill="url(#grid)" />
+<path d="M50 117H530" fill="none" stroke="#334569" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M173.04000000000002 117H470.16" fill="none" stroke="#62ebc0" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M173.04000000000002 117V69" fill="none" stroke="#62ebc0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="173.04000000000002" cy="117" r="7" fill="#62ebc0"/>
+<text x="173.04000000000002" y="50" text-anchor="middle" font-size="24" fill="#62ebc0">7.69%</text>
+<path d="M470.16 117V69" fill="none" stroke="#62ebc0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="470.16" cy="117" r="7" fill="#62ebc0"/>
+<text x="470.16" y="50" text-anchor="middle" font-size="24" fill="#62ebc0">26.26%</text>
+<path d="M210 60L210 170" fill="none" stroke="#ffc06a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 6"/>
+<text x="210" y="203" text-anchor="middle" font-size="24" fill="#ffc06a">10%</text>
+<path d="M319.12 117V168" fill="none" stroke="#eff5ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="319.12" cy="117" r="7" fill="#eff5ff"/>
+<text x="319.12" y="203" text-anchor="middle" font-size="24" fill="#eff5ff">16.82%</text>
+<text x="50" y="91" text-anchor="middle" font-size="20" fill="#abbedd">0%</text>
+<text x="530" y="91" text-anchor="middle" font-size="20" fill="#abbedd">30%</text>
+<path d="M50 135v7" fill="none" stroke="#abbedd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M130 135v7" fill="none" stroke="#abbedd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M210 135v7" fill="none" stroke="#abbedd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M290 135v7" fill="none" stroke="#abbedd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M370 135v7" fill="none" stroke="#abbedd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M450 135v7" fill="none" stroke="#abbedd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M530 135v7" fill="none" stroke="#abbedd" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+</svg>

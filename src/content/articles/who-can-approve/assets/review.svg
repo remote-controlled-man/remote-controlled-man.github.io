@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 245" width="600" height="245" font-family="Menlo,Consolas,monospace" font-weight="bold">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#233252" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="600" height="245" rx="0" fill="#101c36" /><rect x="0" y="0" width="600" height="245" rx="0" fill="url(#grid)" />
+<path d="M135 119H464" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<g transform="translate(135 0)">
+<circle cx="0" cy="119" r="25" fill="#62ebc0"/>
+<text x="0" y="128" text-anchor="middle" font-size="27" fill="#101c36">A</text>
+<text x="0" y="62" text-anchor="middle" font-size="22" fill="#62ebc0">Approve</text>
+</g>
+<g transform="translate(464 0)">
+<circle cx="0" cy="119" r="25" fill="#b7b6ff"/>
+<text x="0" y="128" text-anchor="middle" font-size="27" fill="#101c36">B</text>
+<text x="0" y="62" text-anchor="middle" font-size="22" fill="#b7b6ff">CI</text>
+</g>
+<path d="M280 119h39m-8 -7 8 7-8 7" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="135" y="191" text-anchor="middle" font-size="23" fill="#eff5ff">11/31</text>
+<text x="464" y="191" text-anchor="middle" font-size="23" fill="#eff5ff">11/31</text>
+<text x="135" y="221" text-anchor="middle" font-size="22" fill="#62ebc0">Error</text>
+<text x="464" y="221" text-anchor="middle" font-size="22" fill="#ff918c">empty</text>
+<path d="M135 78v14M464 78v14" fill="none" stroke="#abbedd" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M60 53l5 5 11-11" fill="none" stroke="#62ebc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M418 53l5 5 11-11" fill="none" stroke="#62ebc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="252" y="99" width="96" height="40" rx="7" fill="#101c36" />
+<text x="300" y="127" text-anchor="middle" font-size="23" fill="#eff5ff">diff</text>
+</svg>

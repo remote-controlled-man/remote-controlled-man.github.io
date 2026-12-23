@@ -1,0 +1,161 @@
+---
+import { copy, pathFor, type Locale, type View } from '../data/site';
+import { terminalCopy } from '../data/terminal';
+import SignalTest from './SignalTest.astro';
+import ArcadeStage from './ArcadeStage.astro';
+import ArcadeWardrobe from './ArcadeWardrobe.astro';
+
+interface Props {
+  locale: Locale;
+  apps: readonly { view: View; name: string; icon: string }[];
+}
+const { locale, apps } = Astro.props;
+const text = terminalCopy[locale];
+const directions = [
+  ['up', '▲', text.up],
+  ['left', '◀', text.left],
+  ['down', '▼', text.down],
+  ['right', '▶', text.right],
+];
+---
+
+<section class="pc-cabinet" aria-labelledby="pc-title" data-pc-desktop>
+  <header class="pc-bezel-title">
+    <img src="/favicon.svg" width="28" height="28" alt="" />
+    <h1 id="pc-title">{text.name}</h1>
+    <a
+      class="pc-home"
+      href={pathFor('home', locale)}
+      aria-label={copy[locale].home}
+      title={copy[locale].returnHome}
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 16 16"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M7 1h2v2h2v2h2v2h2v2h-2v6H9v-5H7v5H3V9H1V7h2V5h2V3h2z" />
+      </svg>
+      <span>{copy[locale].home}</span>
+    </a>
+    <button
+      type="button"
+      class="pc-power"
+      data-arcade-power
+      data-on={text.powerOn}
+      data-off={text.powerOff}
+      aria-label={text.powerOn}
+      title={text.powerOn}
+      hidden
+    >
+      <span class="pc-power-symbol" aria-hidden="true">
+        ⏻
+      </span>
+      <span class="pc-power-led" aria-hidden="true"></span>
+    </button>
+  </header>
+  <div class="pc-monitor">
+    <div class="pc-screen" data-pc-screen>
+      <div class="pc-workspace" data-pc-workspace>
+        <ArcadeStage locale={locale} apps={apps} />
+        <div class="pc-windows" data-pc-windows></div>
+      </div>
+      <slot name="boot" />
+    </div>
+    <div class="pc-taskbar" data-arcade-taskbar>
+      <slot name="start" />
+      <button class="window-control pc-skip" type="button" data-skip-arrival>
+        {text.skip}
+      </button>
+      <slot />
+    </div>
+  </div>
+  <div class="pc-controller" data-pc-controller>
+    <div class="pc-dpad">
+      {directions.map(([direction, symbol, label]) => (
+        <button
+          type="button"
+          data-pc-direction={direction}
+          aria-label={label}
+          tabindex="-1"
+        >
+          {symbol}
+        </button>
+      ))}
+    </div>
+    <div class="pc-deck-center">
+      <div class="pc-speaker" aria-hidden="true"></div>
+      <button class="machine-start" type="button" data-board>
+        {text.board}
+      </button>
+      <div class="pc-speaker" aria-hidden="true"></div>
+    </div>
+    <div class="pc-buttons">
+      <button
+        type="button"
+        data-pc-action="back"
+        aria-label={text.back}
+        disabled
+      >
+        <span>B</span> {text.backToMap}
+      </button>
+      <button
+        type="button"
+        data-pc-action="open"
+        data-open={text.enterStage}
+        data-rotate={locale === 'en' ? 'Turn' : '旋转'}
+      >
+        <span>A</span>
+        <small data-pc-open-label>{text.enterStage}</small>
+      </button>
+    </div>
+  </div>
+  <ArcadeWardrobe locale={locale} />
+  <template data-stage-transition data-stage-select={text.arcade}>
+    <div class="arcade-transition" aria-hidden="true">
+      <span class="arcade-transition-caption"></span>
+    </div>
+  </template>
+  <template data-pc-window-template>
+    <section class="pc-window" role="region" tabindex="-1">
+      <div class="pc-titlebar">
+        <span class="desk-icon" aria-hidden="true"></span>
+        <span data-pc-window-name></span>
+        <button
+          type="button"
+          data-pc-close
+          aria-label={text.backToMap}
+          title={text.backToMap}
+        >
+          <span aria-hidden="true">‹</span> {text.backToMap}
+        </button>
+      </div>
+      <iframe data-pc-frame></iframe>
+      <SignalTest locale={locale} />
+      <div
+        class="pc-reader"
+        data-pc-reader
+        data-loading={locale === 'zh' ? '正在读取档案…' : 'Reading archive…'}
+        data-unavailable={
+          locale === 'zh'
+            ? '档案暂时读不到。'
+            : 'This archive entry couldn’t load.'
+        }
+      >
+        <div class="pc-reader-content" data-reader-viewport></div>
+        <p class="pc-reader-status" data-reader-status role="status" hidden></p>
+        <a class="pc-reader-fallback" data-reader-fallback hidden>
+          {text.expandReader}
+        </a>
+      </div>
+    </section>
+  </template>
+</section>
+
+<script>
+  import { mountDesktop } from '../scripts/pc-desktop';
+  const desktop = document.querySelector<HTMLElement>('[data-pc-desktop]');
+  if (desktop) mountDesktop(desktop);
+</script>

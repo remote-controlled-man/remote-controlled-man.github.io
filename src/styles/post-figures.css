@@ -1,0 +1,72 @@
+.post-body :is(.post-art, .post-fig) {
+  margin: 1.5em 0;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: max(14px, 0.88em);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.post-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.post-art figcaption,
+.post-fig p {
+  color: var(--muted);
+  font-size: max(13px, 0.93em);
+  margin: 0;
+  line-height: 1.6;
+}
+.post-art figcaption {
+  margin-top: 0.8em;
+  padding-left: 0.9em;
+  border-left: 3px solid var(--accent);
+}
+.post-fig {
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+}
+.post-fig figcaption {
+  font-weight: 700;
+  font-size: 1.1em;
+}
+.post-fig dl {
+  display: grid;
+  gap: 1.05em;
+  margin-block: 1.1em;
+}
+.post-fig dl:last-child {
+  margin-bottom: 0;
+}
+.post-fig dl > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: baseline;
+}
+.post-fig dd {
+  margin: 0;
+  font: 1.1em var(--mono);
+}
+.post-fig dl > div::after {
+  --bar: var(--accent);
+  content: '';
+  grid-column: 1 / -1;
+  background: linear-gradient(
+    90deg,
+    var(--bar) var(--bar-width),
+    var(--line) var(--bar-width)
+  );
+  border-radius: 3px;
+  height: 8px;
+}
+.post-fig dl > div:first-child::after {
+  --bar: var(--quiet);
+}
+.reader-paper :is(.post-art img, .post-fig) {
+  border-radius: 3px;
+}

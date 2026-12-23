@@ -1,0 +1,73 @@
+---
+import { spriteSheet } from '../data/signal-sprite';
+
+const { figure } = spriteSheet;
+
+function joint(x: number, y: number) {
+  return `left:${(x / figure.width) * 100}%;top:${(y / figure.height) * 100}%`;
+}
+function part(
+  source: { x: number; y: number; width: number; height: number },
+  x: number,
+  y: number,
+  scale = 1,
+) {
+  const { width, height } = source;
+  const yPosition =
+    height === spriteSheet.height
+      ? 0
+      : (source.y / (spriteSheet.height - height)) * 100;
+  return [
+    joint(x, y),
+    `width:${((width * scale) / figure.width) * 100}%`,
+    `height:${((height * scale) / figure.height) * 100}%`,
+    `background-size:${(spriteSheet.width / width) * 100}% ${(spriteSheet.height / height) * 100}%`,
+    `background-position:${(source.x / (spriteSheet.width - width)) * 100}% ${yPosition}%`,
+  ].join(';');
+}
+
+const radio = part(spriteSheet.radioArm, -22, -7, 0.74);
+const body = part(spriteSheet.body, 26, 33);
+const head = part(spriteSheet.head, -21, -32);
+const sleeve = part(spriteSheet.upperArm, -6, -4, 0.705);
+const hand = part(spriteSheet.forearm, -10, -2, 0.705);
+
+function lid(x: number, y: number) {
+  return [
+    joint(x - 21, y - 32),
+    `width:${(5 / figure.width) * 100}%`,
+    `height:${(4 / figure.height) * 100}%`,
+  ].join(';');
+}
+---
+
+<span class="arcade-figure" aria-hidden="true">
+  <span class="arcade-figure-stance">
+    <span
+      class="arcade-figure-joint arcade-figure-remote"
+      style={joint(35, 42)}
+    >
+      <span class="arcade-figure-part" style={radio}></span>
+    </span>
+    <span class="arcade-figure-joint arcade-figure-arm" style={joint(64, 42)}>
+      <span class="arcade-figure-part" style={sleeve}></span>
+      <span class="arcade-figure-joint" style={joint(1, 16)}>
+        <span class="arcade-figure-wrist">
+          <span
+            class="arcade-figure-part arcade-figure-hand"
+            style={hand}
+          ></span>
+        </span>
+      </span>
+    </span>
+    <span class="arcade-figure-part arcade-figure-body" style={body}></span>
+    <span class="arcade-figure-joint arcade-figure-head" style={joint(50, 34)}>
+      <span class="arcade-figure-part" style={head}></span>
+      <span
+        class="arcade-figure-lid arcade-figure-lid-far"
+        style={lid(9, 20)}
+      ></span>
+      <span class="arcade-figure-lid" style={lid(18, 19)}></span>
+    </span>
+  </span>
+</span>

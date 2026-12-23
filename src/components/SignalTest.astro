@@ -1,0 +1,113 @@
+---
+import type { Locale } from '../data/site';
+import { relayLevels } from '../scripts/relay-route';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const levels = relayLevels[0].board;
+const directions = ['up', 'right', 'down', 'left'];
+---
+
+<div
+  class="signal-test"
+  data-pc-signal
+  data-locale={locale}
+  data-fire={zh ? '发射' : 'Fire'}
+  data-next={zh ? '下一关' : 'Next stage'}
+  data-replay={zh ? '再玩一次' : 'Play again'}
+  data-clear={zh ? '接通了！' : 'Connected!'}
+  data-win={zh ? '三关全通。' : 'All three stages clear.'}
+  data-edge={zh ? '光射出棋盘了。' : 'The beam went off the board.'}
+  data-wall={zh ? '光撞墙了。试试换个角度。' : 'The beam hit a wall.'}
+  data-loop={
+    zh
+      ? '光绕回来了。转动一面镜子打断它。'
+      : 'The beam looped. Turn a mirror to break the loop.'
+  }
+  data-needs-relays={
+    zh
+      ? '到了终点，但有中继还没亮。'
+      : 'You reached the receiver but skipped a relay.'
+  }
+  data-mirror={zh ? '反射镜' : 'Mirror'}
+  data-wall-name={zh ? '墙' : 'Wall'}
+  data-empty={zh ? '空格' : 'Empty tile'}
+  data-source={zh ? '发射器' : 'Transmitter'}
+  data-relay={zh ? '中继' : 'Relay'}
+  data-target={zh ? '接收器' : 'Receiver'}
+>
+  <header class="signal-head">
+    <h2 data-signal-stage>{relayLevels[0].name[locale]}</h2>
+    <output data-signal-count aria-label={zh ? '关卡' : 'Stage'}>
+      1 / {relayLevels.length}
+    </output>
+  </header>
+
+  <div class="signal-layout">
+    <div
+      class="signal-grid"
+      role="group"
+      aria-label={zh ? '光路棋盘' : 'Beam puzzle board'}
+    >
+      {levels.flatMap((row, y) =>
+        [...row].map((tile, x) => (
+          <button
+            type="button"
+            data-signal-cell
+            data-tile={tile}
+            data-coordinate={
+              zh
+                ? `第 ${y + 1} 行第 ${x + 1} 列`
+                : `Row ${y + 1}, column ${x + 1}`
+            }
+            tabindex="-1"
+          >
+            <span class="signal-piece" aria-hidden="true"></span>
+            {directions.map((direction) => (
+              <span
+                class="signal-ray"
+                data-ray={direction}
+                aria-hidden="true"
+              ></span>
+            ))}
+          </button>
+        )),
+      )}
+    </div>
+
+    <div class="signal-console">
+      <p class="signal-help">
+        {zh
+          ? '点镜子或按 A 旋转。让光点亮所有中继，再照到接收器。'
+          : 'Tap a mirror or press A to turn it. Light the relays, then hit the receiver.'}
+      </p>
+      <div class="signal-legend">
+        <span>
+          <i data-kind="source"></i>
+          {zh ? '发射器' : 'Transmitter'}
+        </span>
+        <span data-signal-relays hidden>
+          <i data-kind="relay" aria-hidden="true"></i>
+          {zh ? '中继' : 'Relays'} <b></b>
+        </span>
+        <span>
+          <i data-kind="target"></i>
+          {zh ? '接收器' : 'Receiver'}
+        </span>
+      </div>
+      <div class="signal-actions">
+        <button type="button" data-signal-fire>
+          {zh ? '发射' : 'Fire'}
+        </button>
+        <button type="button" data-signal-reset>
+          {zh ? '重置' : 'Reset'}
+        </button>
+      </div>
+      <p data-signal-status role="status"></p>
+    </div>
+  </div>
+</div>

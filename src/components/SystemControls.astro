@@ -1,0 +1,58 @@
+---
+import SoundToggle from './SoundToggle.astro';
+import { copy, pathFor, type Locale, type View } from '../data/site';
+import { terminalCopy } from '../data/terminal';
+
+interface Props {
+  locale: Locale;
+  view: View;
+}
+const { locale, view } = Astro.props;
+const alternate = locale === 'en' ? 'zh' : 'en';
+const text = terminalCopy[locale];
+const info = copy[locale];
+const languages = [
+  { code: 'en', tag: 'en', label: 'EN' },
+  { code: 'zh', tag: 'zh-CN', label: '中文' },
+] as const;
+---
+
+<div class="system-controls">
+  <div
+    class="language-switch"
+    role="group"
+    aria-label={locale === 'zh' ? '语言' : 'Language'}
+  >
+    {languages.map(({ code, tag, label }) =>
+      code === locale ? (
+        <span class="language-current" lang={tag} aria-current="true">
+          {label}
+        </span>
+      ) : (
+        <a
+          class="language-link"
+          href={pathFor(view, alternate, true)}
+          lang={tag}
+          hreflang={tag}
+          aria-label={`${label} · ${info.languageLabel}`}
+        >
+          {label}
+        </a>
+      ),
+    )}
+  </div>
+  <div class="system-settings">
+    <button
+      class="theme-toggle"
+      type="button"
+      data-sound-cue="switch"
+      aria-label={info.theme}
+      aria-pressed="false"
+      hidden
+    >
+      <span class="theme-crossing crossing-day">{text.day}</span>
+      <span class="theme-crossing crossing-night">{text.night}</span>
+    </button>
+    <SoundToggle locale={locale} />
+  </div>
+</div>

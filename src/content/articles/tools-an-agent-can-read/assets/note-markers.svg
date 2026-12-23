@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 256" width="600" height="256" font-family="Menlo,Consolas,monospace" font-weight="bold">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#233252" stroke-width="1"/></pattern></defs>
+<rect x="0" y="0" width="600" height="256" rx="0" fill="#101c36" /><rect x="0" y="0" width="600" height="256" rx="0" fill="url(#grid)" />
+<text x="278" y="46" text-anchor="middle" font-size="24" fill="#eff5ff">YES:</text>
+<text x="396" y="46" text-anchor="middle" font-size="24" fill="#eff5ff">???:</text>
+<text x="514" y="46" text-anchor="middle" font-size="24" fill="#eff5ff">???+:</text>
+<text x="37" y="101" text-anchor="start" font-size="23" fill="#abbedd">2.12.2</text>
+<circle cx="278" cy="92" r="15" fill="#62ebc0"/>
+<path d="M278 92m-7 0 5 5 9-10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="396" cy="92" r="15" fill="#ff918c"/>
+<path d="M396 92m-5 -5 10 10m0 -10-10 10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="514" cy="92" r="15" fill="#ff918c"/>
+<path d="M514 92m-5 -5 10 10m0 -10-10 10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="37" y="157" text-anchor="start" font-size="23" fill="#abbedd">SWE-agent</text>
+<circle cx="278" cy="148" r="15" fill="#62ebc0"/>
+<path d="M278 148m-7 0 5 5 9-10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="396" cy="148" r="15" fill="#62ebc0"/>
+<path d="M396 148m-7 0 5 5 9-10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="514" cy="148" r="15" fill="#62ebc0"/>
+<path d="M514 148m-7 0 5 5 9-10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="37" y="213" text-anchor="start" font-size="23" fill="#abbedd">merged</text>
+<circle cx="278" cy="204" r="15" fill="#62ebc0"/>
+<path d="M278 204m-7 0 5 5 9-10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="396" cy="204" r="15" fill="#62ebc0"/>
+<path d="M396 204m-7 0 5 5 9-10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="514" cy="204" r="15" fill="#ff918c"/>
+<path d="M514 204m-5 -5 10 10m0 -10-10 10" fill="none" stroke="#101c36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M218 25L218 229" fill="none" stroke="#334569" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 6"/>
+</svg>

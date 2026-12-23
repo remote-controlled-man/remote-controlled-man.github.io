@@ -10,10 +10,11 @@ const zh = locale === 'zh';
 {kind === 'skillfit' ? (
   <div
     class="project-diagram paired"
+    role="img"
     aria-label={
       zh
-        ? '在相同任务上比较基线与新配置，检查质量、触发行为与成本'
-        : 'Compare baseline and treatment on the same tasks; inspect quality, trigger behavior, and cost'
+        ? '在相同任务上配对运行。A 是基线配置，B 是新配置。比较任务质量、触发行为与 Token 成本。'
+        : 'Pair runs on the same tasks. A is the baseline and B is the treatment. Compare task quality, trigger behavior, and token cost.'
     }
   >
     <div class="diagram-top">
@@ -40,10 +41,11 @@ const zh = locale === 'zh';
 ) : (
   <div
     class="project-diagram trajectory"
+    role="img"
     aria-label={
       zh
-        ? '任务经过 Harness 与工具执行，检查最终状态和执行轨迹'
-        : 'A task runs through a harness and tools; evaluate final state and trajectory'
+        ? '有状态任务通过 Harness 与工具执行，每次观测用于下一次决策。评估最终状态与完整轨迹。'
+        : 'A stateful task runs through a harness and tools. Each observation informs the next decision. Evaluate the final state and full trajectory.'
     }
   >
     <div class="diagram-top">

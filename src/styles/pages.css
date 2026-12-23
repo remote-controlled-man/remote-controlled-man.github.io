@@ -1,0 +1,689 @@
+/* Shared reading layout for the personal site. The cabinet loads its own styles. */
+.home-nav [aria-current] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.home-footer {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.home-footer span {
+  margin-right: auto;
+}
+.personal-content {
+  --panel-wide: 100%;
+  --panel-rule: var(--line);
+  --panel-gutter: 0px;
+  --panel-paper: var(--bg);
+  --panel-raised: var(--surface);
+  --panel-selected: var(--bg);
+  --arcade-type: var(--sans);
+  --panel-bar: var(--bg);
+  --sage: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  --sand: color-mix(in srgb, #ed985b 10%, var(--bg));
+  margin: clamp(34px, 4vw, 62px) auto 76px;
+  max-width: 900px;
+  min-height: 55vh;
+}
+.personal-content:has(.post) {
+  max-width: 680px;
+  margin-top: 20px;
+}
+.personal-content :is(.reader-heading, .panel-heading, .life-intro) h1,
+.personal-content .reader-paper .page-intro h1 {
+  font: 740 clamp(32px, 4.3vw, 50px)/1.16 var(--sans);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.personal-content:lang(zh)
+  :is(.reader-heading, .panel-heading, .life-intro, .reader-paper .page-intro)
+  h1 {
+  font-size: clamp(28px, 3.5vw, 42px);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.reader-heading,
+.panel-heading,
+.life-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.reader-heading > span:not(.blog-filters),
+.panel-heading > p {
+  font: 14px var(--mono);
+  color: var(--quiet);
+}
+.reader-heading h1,
+.reader-sources h1,
+.life-intro h1 {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+.reader-heading h1::before,
+.reader-sources h1::before,
+.life-intro h1::before {
+  content: '';
+  width: 36px;
+  height: 30px;
+  image-rendering: pixelated;
+  background: url('/arcade-icons.svg') 0/600% 100%;
+}
+.reader-projects h1::before {
+  background-position: 40%;
+}
+.reader-sources h1::before {
+  background-position: 80%;
+}
+.life-intro h1::before {
+  background-position: 60%;
+}
+.reader-directory {
+  margin-top: 31px;
+}
+.reader-location,
+.reader-chapters summary,
+.panel-tab,
+.reader-note-source,
+.blog-read {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 15px;
+}
+.panel-tab,
+.reader-chapters summary {
+  padding: 10px 0;
+}
+.blog-filters,
+.profile-bar {
+  display: flex;
+  gap: 24px;
+}
+.blog-filters {
+  margin-left: auto;
+}
+.blog-filters a,
+.personal-content .profile-bar a {
+  color: var(--muted);
+}
+.blog-filters a:is(:hover, [aria-current]),
+.personal-content .profile-bar a:is(:hover, [aria-current]) {
+  color: var(--accent);
+  background: none;
+  box-shadow: inset 0 -2px var(--accent);
+}
+.reader-group h2 {
+  font: 18px var(--mono);
+  color: var(--quiet);
+  margin: 0 0 14px;
+}
+.reader-group + .reader-group {
+  margin-top: 38px;
+}
+.blog-timeline,
+.reader-list,
+.wiki-shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.blog-timeline > li,
+.reader-list li,
+.wiki-shelf li {
+  border-top: 1px solid var(--line);
+}
+.blog-timeline > li,
+.blog-timeline [role='group'] {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  align-items: baseline;
+}
+.blog-timeline [role='group'] {
+  grid-column: 1/-1;
+}
+.blog-day {
+  font: 14px var(--mono);
+  color: var(--quiet);
+  padding-top: 24px;
+}
+.reader-row {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  padding: 21px 0;
+}
+.reader-row strong,
+.blog-note h3 {
+  display: block;
+  font-size: clamp(18px, 2vw, 21px);
+  font-weight: 650;
+  line-height: 1.4;
+  text-wrap: pretty;
+  letter-spacing: -0.018em;
+}
+.reader-row-copy {
+  min-width: 0;
+  flex: 1;
+}
+.reader-row-copy p,
+.blog-note p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+  margin-top: 7px;
+}
+.reader-row .desk-icon,
+.blog-note .desk-icon,
+.reader-glyph,
+.reader-row .blog-kind {
+  display: none;
+}
+.blog-read {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.blog-read,
+.wiki-kind {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.reader-row-arrow {
+  color: var(--accent);
+}
+.reader-row:hover :is(.blog-read, .reader-row-arrow) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.blog-note {
+  grid-column: 2;
+  padding: 21px 0;
+  scroll-margin-top: 24px;
+}
+.blog-note + .blog-note {
+  border-top: 1px dashed var(--line);
+}
+.blog-note header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.blog-note .blog-kind,
+.wiki-kind {
+  font: 13px var(--mono);
+  color: var(--quiet);
+}
+.blog-note .blog-kind {
+  order: 1;
+  color: var(--accent);
+  flex: none;
+}
+.blog-note .blog-kind::before {
+  content: '• ';
+  color: var(--accent);
+}
+.blog-note p {
+  margin-top: 14px;
+}
+.reader-note-source {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.reader-note-source:hover,
+.reader-location:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.blog-note:target {
+  box-shadow: -3px 0 var(--accent);
+  padding-left: 18px;
+}
+.wiki-kind {
+  width: 135px;
+}
+.wiki-shelf .reader-row-arrow {
+  order: 1;
+}
+.reader-projects .reader-row strong {
+  font-size: clamp(20px, 2.8vw, 26px);
+}
+.reader-projects .reader-row-arrow {
+  font-size: 0;
+}
+.reader-projects .reader-row-arrow::before {
+  content: '→';
+  font-size: 20px;
+}
+.personal-content .contributions-section {
+  margin-top: 44px;
+  scroll-margin-top: 28px;
+}
+.personal-content .section-heading h2 {
+  font-size: clamp(23px, 3.2vw, 28px);
+  font-weight: 680;
+}
+.contribution-project {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+  font-size: 16px;
+}
+.contribution-project .mono,
+.contribution-state {
+  font-size: 12px;
+}
+.contribution-summary,
+.history-link {
+  font-size: 14px;
+}
+.contribution {
+  grid-template-columns: minmax(160px, 1fr) 2fr auto;
+}
+.history-link {
+  color: var(--accent);
+}
+.personal-content .project-detail {
+  margin-bottom: 0;
+}
+.personal-content .page-intro {
+  padding: 29px 0 33px;
+}
+.personal-content .page-intro > p:not(.eyebrow) {
+  font-size: 17px;
+  line-height: 1.65;
+  margin-top: 17px;
+}
+.personal-content .post .page-intro > p {
+  font: 14px/1.6 var(--mono);
+  color: var(--quiet);
+}
+.post-body {
+  line-height: 1.82;
+}
+.post-body:lang(zh) {
+  line-height: 1.94;
+}
+.post-body h2 {
+  scroll-margin-top: 78px;
+  letter-spacing: -0.015em;
+  font-weight: 660;
+}
+.post-body :is(li, blockquote) {
+  margin-block: 0.65em;
+}
+.post-body blockquote {
+  border-left: 3px solid var(--accent);
+  margin-inline: 0;
+  padding: 6px 0 6px 18px;
+  color: var(--muted);
+}
+.post-body p code {
+  background: var(--sage);
+  font-size: 0.9em;
+}
+.post-sources li {
+  margin-bottom: 8px;
+}
+.reader-app:has(.reader-paper) .reader-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  min-height: 49px;
+}
+.reader-chapters {
+  margin-left: auto;
+}
+.reader-toolbar .reader-language {
+  margin-left: 20px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.reader-chapters summary {
+  cursor: pointer;
+  list-style: none;
+}
+.reader-chapters summary::-webkit-details-marker {
+  display: none;
+}
+.reader-chapters summary::after {
+  content: '  ⌄';
+}
+.reader-chapters[open] summary::after {
+  content: '  ⌃';
+}
+.reader-chapters ul {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin: 0;
+  padding: 9px;
+  list-style: none;
+  width: min(330px, 100%);
+  max-height: 55vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 26px #10162414;
+  border-radius: 8px;
+}
+.reader-chapters a {
+  display: block;
+  padding: 9px;
+  font: 15px/1.45 var(--sans);
+}
+.reader-chapters a:hover {
+  background: var(--sage);
+}
+.reader-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border: none;
+  appearance: none;
+  background: var(--line);
+  accent-color: var(--accent);
+}
+.reader-progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.reader-progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.reader-progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.detail-tags {
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 15px;
+}
+.detail-grid {
+  gap: 5vw;
+  grid-template-columns: 1.3fr minmax(300px, 1fr);
+}
+.detail-prose h2 {
+  font-size: 22px;
+  font-weight: 650;
+}
+.detail-prose p {
+  font-size: 16px;
+  line-height: 1.8;
+}
+.detail-aside h2,
+.resource-link {
+  font-size: 15px;
+}
+.detail-aside h2 {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.detail-aside .project-diagram {
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .personal-content {
+    margin-block: 30px 48px;
+  }
+  .reader-heading h1::before,
+  .reader-sources h1::before,
+  .life-intro h1::before {
+    width: 30px;
+    height: 25px;
+  }
+  .reader-heading h1,
+  .reader-sources h1,
+  .life-intro h1 {
+    gap: 9px;
+  }
+  .blog-filters {
+    gap: 14px;
+  }
+  .blog-filters .panel-tab {
+    font-size: 14px;
+  }
+  .reader-directory {
+    margin-top: 22px;
+  }
+  .blog-timeline > li,
+  .blog-timeline [role='group'] {
+    display: block;
+  }
+  .blog-day {
+    font-size: 13px;
+    padding-top: 18px;
+  }
+  .blog-timeline .reader-row,
+  .blog-note {
+    padding: 7px 0 20px;
+  }
+  .blog-timeline .reader-row,
+  .wiki-shelf .reader-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .blog-note + .blog-note {
+    padding-top: 20px;
+  }
+  .wiki-shelf .reader-row-arrow {
+    grid-area: 1/2;
+    justify-self: end;
+  }
+  .blog-read,
+  .wiki-shelf .reader-row-copy {
+    grid-column: 1/-1;
+  }
+  .reader-row-copy p,
+  .blog-note p {
+    font-size: 15px;
+  }
+  .contribution {
+    grid-template-columns: 1fr auto;
+  }
+  .contribution-summary {
+    grid-column: 1/-1;
+  }
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .personal-content .page-intro {
+    padding: 22px 0;
+  }
+  .personal-content .post .page-intro > p {
+    font-size: 12px;
+  }
+  .post-body {
+    font-size: 16px;
+  }
+  .home-footer {
+    gap: 15px;
+  }
+}
+@media (max-width: 400px) {
+  .home-footer span {
+    flex-basis: 100%;
+  }
+}
+
+/* Component styles in Profile and Life are also used in the arcade. */
+#main.personal-content {
+  :is(#intro, #resume) {
+    scroll-margin-top: 180px;
+  }
+  .profile-sheet .profile-story p {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  .profile-sheet .profile-links {
+    gap: 8px 18px;
+  }
+  .profile-sheet .profile-links a {
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    font: 600 15px/1.5 var(--sans);
+  }
+  .profile-sheet .profile-links a:hover {
+    text-decoration: underline;
+  }
+  .profile-banner {
+    margin: 30px 0;
+  }
+  .profile-role {
+    color: var(--muted);
+  }
+  .profile-photo-frame {
+    box-shadow: 3px 3px var(--shadow);
+    border-radius: 5px;
+  }
+  .profile-photo-frame::before,
+  .profile-photo-frame::after {
+    display: none;
+  }
+  .profile-story {
+    font: 16px/1.8 var(--sans);
+    color: var(--muted);
+    gap: 18px;
+  }
+  .profile-text-link {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .profile-contact {
+    margin-top: 35px;
+  }
+  .profile-resume :is(p, li) {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .profile-resume h2 {
+    font-size: 18px;
+  }
+
+  /* Display the same six covers and scenes in a gallery outside the cabinet. */
+  .life-explorer,
+  :is(
+    .cabinet,
+    .shelf,
+    .life-intro,
+    .plate,
+    .art-view,
+    .feature,
+    .caption,
+    .life-folders,
+    .life-folders a
+  ) {
+    background: none;
+    box-shadow: none;
+    border: 0;
+    color: var(--text);
+  }
+  .life-intro {
+    height: auto;
+    padding: 0;
+    margin-bottom: 30px;
+  }
+  .life-intro h1 {
+    position: static;
+    clip-path: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+  }
+  .life-intro span,
+  .life-intro small::before {
+    display: none;
+  }
+  .life-intro small {
+    margin: 0;
+    color: var(--quiet);
+    font: 14px var(--sans);
+    max-width: 55%;
+    line-height: 1.4;
+  }
+  .cabinet {
+    grid-template: auto auto / minmax(0, 1fr);
+    min-height: 0;
+    gap: 36px;
+    padding: 0;
+  }
+  .shelf {
+    container-type: inline-size;
+    padding: 22px 0 0;
+    gap: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .shelf h2 {
+    justify-content: start;
+    color: var(--text);
+    font: 650 21px var(--sans);
+  }
+  .shelf h2 svg {
+    color: var(--accent);
+  }
+  :is(.shelf h2, .rack)::before,
+  :is(.shelf h2, .rack)::after {
+    display: none;
+  }
+  .rack {
+    --item: min(90%, 158px);
+    align-items: start;
+    min-height: 0;
+    gap: clamp(5px, 2vw, 18px);
+    padding: 0;
+  }
+  .plate {
+    height: auto;
+    width: 100%;
+    padding: 0;
+    margin-top: 12px;
+    word-break: normal;
+    font: 600 clamp(12px, 2.6cqw, 16px)/1.4 var(--sans);
+  }
+  .life-entry a[data-selected] .case {
+    outline: 0;
+    filter: none;
+  }
+  .life-entry a:is(:focus-visible, :hover) .plate {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .life-explorer .art-view {
+    scroll-margin-top: 168px;
+  }
+  .art-view .life-folders {
+    padding: 0 0 15px;
+  }
+  .life-folders a {
+    color: var(--accent);
+    font-size: 24px;
+  }
+  .life-folders a:hover {
+    background: var(--sage);
+  }
+  .feature .screen {
+    border-radius: 8px;
+  }
+  .feature .caption :is(header, small, .subtitle) {
+    color: var(--quiet);
+  }
+  .feature .caption h3 {
+    color: var(--text);
+    font-weight: 650;
+  }
+  .feature .caption p {
+    font-size: 16px;
+    line-height: 1.8;
+  }
+}

@@ -1,0 +1,774 @@
+---
+import ShelfPlayer from './ShelfPlayer.astro';
+import ShelfFeature from './ShelfFeature.astro';
+import { lifeCopy, shelves } from '../data/life';
+import { copy, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  arcade: boolean;
+}
+
+const { locale, arcade } = Astro.props;
+const text = lifeCopy[locale];
+const rows = shelves.map((row) => ({
+  id: row.id,
+  title: row[locale].title,
+  slots: row.picks.map((pick, index) => {
+    const number = String(index + 1).padStart(2, '0');
+    return {
+      id: pick.id,
+      pick,
+      cover: `/shelf/${pick.scene}-poster.webp`,
+      cue: row.id === 'films' ? 'projector' : 'insert',
+      backCue: row.id === 'games' ? 'eject' : 'close',
+      type: row.id,
+      title: pick[locale].title,
+      label: row[locale].item + ' ' + number,
+    };
+  }),
+}));
+const gallery = rows.flatMap((row) => row.slots);
+---
+
+<div class="panel-page life-explorer">
+  <header class="life-intro">
+    <h1>{copy[locale].life}</h1>
+    <span>{text.shelf}</span>
+    <small data-selected-title>{gallery[0].title}</small>
+  </header>
+  <div class="cabinet">
+    {rows.map(({ id, title, slots }) => (
+      <section id={id} class="shelf" aria-labelledby={id + '-title'}>
+        <h2 id={id + '-title'}>
+          <svg
+            viewBox="0 0 24 18"
+            width="24"
+            height="18"
+            aria-hidden="true"
+            fill="currentColor"
+            shape-rendering="crispEdges"
+          >
+            {id === 'films' ? (
+              <path
+                fill-rule="evenodd"
+                d="M1 2h22v15H1zM3 4h18v2H3zM6 4v2h2V4zm5 0v2h2V4zm5 0v2h2V4zM3 8v7h18V8zM10 9l5 2.5-5 2.5z"
+              />
+            ) : (
+              <path
+                fill-rule="evenodd"
+                d="M4 3h16v2h2v4h1v7h-5v-2h-2v-2H8v2H6v2H1V9h1V5h2zM6 6v2H4v2h2v2h2v-2h2V8H8V6zm9 3v2h2V9zm3-3v2h2V6z"
+              />
+            )}
+          </svg>
+          {title}
+        </h2>
+        <div class="rack">
+          {slots.map((slot) => (
+            <div class="life-entry">
+              <a
+                href={'#' + slot.id}
+                id={'slot-' + slot.id}
+                aria-label={slot.label + ' · ' + slot.title}
+                data-title={slot.title}
+                data-pc-choice
+                data-selected={slot === gallery[0] || undefined}
+                data-sound-cue={slot.cue}
+              >
+                <span class="cover">
+                  <span class="case" data-case={slot.type}>
+                    <img src={slot.cover} alt={slot.title} />
+                  </span>
+                </span>
+                <span class="plate" aria-hidden="true">
+                  {slot.title}
+                </span>
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  {gallery.map((slot, index) => (
+    <section
+      class="art-view"
+      data-feature={slot.type}
+      id={slot.id}
+      aria-labelledby={'title-' + slot.id}
+      tabindex="-1"
+    >
+      <ShelfFeature pick={slot.pick} locale={locale} type={slot.type} />
+      <nav class="life-folders" aria-label={slot.label}>
+        <a
+          href={'#slot-' + slot.id}
+          data-shelf-return
+          data-sound-cue={slot.backCue}
+          aria-label={text.back}
+          title={text.back}
+        >
+          ←
+        </a>
+        <h2 id={'title-' + slot.id}>{slot.label}</h2>
+        <a
+          href={'#' + gallery.at(index - 1)!.id}
+          data-prev
+          data-sound-cue="page"
+          aria-label={text.previous}
+          title={text.previous}
+        >
+          ‹
+        </a>
+        <a
+          href={'#' + gallery[(index + 1) % gallery.length].id}
+          data-next
+          data-sound-cue="page"
+          aria-label={text.next}
+          title={text.next}
+        >
+          ›
+        </a>
+      </nav>
+    </section>
+  ))}
+  {arcade && <ShelfPlayer locale={locale} />}
+</div>
+
+<script>
+  const language = document.querySelector<HTMLAnchorElement>('.language-link');
+  const racks = Array.from(document.querySelectorAll('.rack'), (rack) => [
+    ...rack.querySelectorAll<HTMLAnchorElement>('.life-entry a'),
+  ]);
+  const slots = racks.flat();
+  const display = document.querySelector('[data-selected-title]')!;
+  let selected = slots[0];
+  function select(item: HTMLAnchorElement) {
+    selected.removeAttribute('data-selected');
+    selected = item;
+    display.textContent = item.dataset.title!;
+    selected.setAttribute('data-selected', '');
+  }
+  for (const item of slots) {
+    item.addEventListener('focus', () => select(item));
+  }
+
+  // Returning to the shelf can put another cover under a stationary pointer.
+  // Only a change in viewport coordinates should take over from the keyboard.
+  let pointerX: number | undefined;
+  let pointerY: number | undefined;
+  document.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    if (pointerX === event.clientX && pointerY === event.clientY) return;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    const item = (event.target as Element).closest<HTMLAnchorElement>(
+      '.life-entry a',
+    );
+    if (item && item !== selected) select(item);
+  });
+
+  function syncCover() {
+    // On a direct link the fragment is known before :target is painted.
+    const current = document.getElementById(location.hash.slice(1));
+    if (current && !current.closest('.life-explorer')) return;
+    if (language) language.hash = current?.id ?? '';
+    if (current instanceof HTMLAnchorElement && slots.includes(current)) {
+      // Fragment focus can precede hashchange. Keep a newer arrow-key selection.
+      if (
+        slots.includes(document.activeElement as HTMLAnchorElement) &&
+        document.activeElement !== current
+      )
+        return;
+      select(current);
+    }
+    current?.focus({ preventScroll: true });
+  }
+  syncCover();
+  window.addEventListener('hashchange', syncCover);
+
+  function move(direction: string) {
+    const view = document.querySelector('.art-view:target');
+    const forward = direction === 'right' || direction === 'down';
+    if (view) {
+      view
+        .querySelector<HTMLAnchorElement>(
+          forward ? '[data-next]' : '[data-prev]',
+        )
+        ?.click();
+      return;
+    }
+    const index = slots.indexOf(selected);
+    let next =
+      slots[(index + (forward ? 1 : -1) + slots.length) % slots.length];
+    if (direction === 'up' || direction === 'down') {
+      const [row, other] = racks[0].includes(selected)
+        ? racks
+        : [racks[1], racks[0]];
+      next = other[row.indexOf(selected)] ?? other.at(-1) ?? selected;
+    }
+    select(next);
+    next.focus();
+  }
+
+  document.addEventListener('pc:move', (event) => {
+    event.preventDefault();
+    move((event as CustomEvent<string>).detail);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (
+      !selected ||
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.isComposing ||
+      document.querySelector('dialog[open]')
+    )
+      return;
+    const view = document.querySelector('.art-view:target');
+    const key = event.key.toLowerCase();
+    if (key.startsWith('arrow')) move(key.slice(5));
+    else if (!view && key === 'a') selected.click();
+    else if (view && (key === 'escape' || key === 'b'))
+      view.querySelector<HTMLAnchorElement>('[data-shelf-return]')?.click();
+    else return;
+    event.preventDefault();
+  });
+</script>
+
+<style>
+  .life-explorer {
+    position: relative;
+    isolation: isolate;
+    --wood: light-dark(#b97948, #80452f);
+    --edge: light-dark(#764830, #3c2525);
+    --glint: light-dark(#ffe09d, #e7a469);
+    --plank: linear-gradient(
+      to bottom,
+      var(--glint) 0 12%,
+      var(--wood) 12% 32%,
+      var(--edge) 32% 41%,
+      var(--wood) 41% 82%,
+      var(--edge) 82%
+    );
+    --felt: light-dark(#829b8b, #244245);
+    --ink: light-dark(#213a34, #ffe7ad);
+    --space: clamp(8px, 1.4vw, 16px);
+    --bar: 38px;
+    background: var(--edge);
+  }
+
+  .life-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--panel-gutter);
+    height: var(--bar);
+    background: var(--panel-bar);
+    color: #ffedc7;
+    font: 600 14px/1 var(--arcade-type);
+    border-bottom: 2px solid #101b26;
+  }
+  .life-intro h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .life-intro small {
+    margin-left: 8px;
+    text-align: right;
+    text-wrap: balance;
+    font: 500 12px/1.15 var(--mono);
+    color: #c6dfde;
+  }
+  .life-intro small::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    vertical-align: 2px;
+    background: #ffca77;
+    box-shadow: 0 0 7px #ffbb5999;
+  }
+
+  .life-intro span {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 320px) {
+    .life-intro {
+      padding-inline: 8px;
+      font-size: 12px;
+    }
+    .life-intro small {
+      font-size: 10px;
+    }
+  }
+  .cabinet {
+    min-height: clamp(450px, 68svh, 680px);
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #ffffff09 0 2px,
+        transparent 2px 6px,
+        #0002 6px 7px,
+        transparent 7px 14px
+      ),
+      var(--wood);
+    padding: var(--space);
+    gap: var(--space);
+    box-shadow:
+      inset 0 2px var(--glint),
+      inset 0 -3px var(--edge);
+  }
+  .cabinet {
+    display: grid;
+    grid-template-rows: 1.15fr 1fr;
+  }
+  :global(html[data-pc-frame]) .cabinet {
+    min-height: calc(100svh - var(--bar));
+  }
+  .shelf {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    align-content: center;
+    isolation: isolate;
+    border: 2px solid var(--edge);
+    background:
+      linear-gradient(
+        180deg,
+        #10151380,
+        transparent 20%,
+        transparent 87%,
+        #10161366
+      ),
+      radial-gradient(ellipse at 50% 0%, #ffdc9463, transparent 70%),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 38px,
+        #0e243027 38px 40px,
+        #ecffdb0c 40px 41px
+      ),
+      var(--felt);
+    box-shadow:
+      inset 4px 0 #0a182840,
+      inset -4px 0 #0a182840,
+      inset 0 5px #18161255,
+      0 2px var(--glint);
+  }
+  .shelf {
+    container-type: size;
+    --gap: clamp(12px, 2.8svh, 30px);
+    grid-template-rows: auto auto;
+    padding-top: clamp(7px, 2svh, 21px);
+    row-gap: var(--gap);
+  }
+  .shelf h2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    font: 600 clamp(14px, 2.4vw, 18px)/1 var(--arcade-type);
+    color: var(--ink);
+  }
+  .shelf h2::before,
+  .shelf h2::after {
+    content: '';
+    width: clamp(24px, 7vw, 80px);
+    height: 3px;
+    border-block: 1px solid currentColor;
+    opacity: 0.55;
+  }
+  .rack {
+    --ledge: 44px;
+    /* Reserve the heading, lift clearance and nameplate before sizing each case. */
+    --room: calc(100cqh - var(--ledge) - var(--gap) - 26px);
+    --item: clamp(
+      40px,
+      min(var(--room) / var(--case-ratio, 1.2), 27cqw),
+      170px
+    );
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    justify-items: center;
+    padding-inline: clamp(5px, 2cqw, 22px);
+  }
+  .rack:lang(zh) {
+    --ledge: 34px;
+  }
+  .rack::before,
+  .rack::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+  }
+  .rack::before {
+    height: var(--ledge);
+    background:
+      radial-gradient(circle at 7px 55%, #432623 0 2px, transparent 2px),
+      radial-gradient(
+        circle at calc(100% - 7px) 55%,
+        #432623 0 2px,
+        transparent 2px
+      ),
+      var(--plank);
+    box-shadow:
+      0 5px 0 #231b2160,
+      0 10px 15px #0b111954;
+  }
+  .rack::after {
+    height: clamp(10px, 1.8vw, 18px);
+    bottom: var(--ledge);
+    background: linear-gradient(#41261966, #ffcd816b), var(--wood);
+    border-top: 2px solid var(--edge);
+    clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+  }
+  .life-entry {
+    width: 100%;
+  }
+  .cover {
+    display: grid;
+    justify-items: center;
+    width: min(96%, var(--item));
+  }
+  .life-entry a {
+    display: grid;
+    justify-items: center;
+    position: relative;
+    color: #ffefb4;
+  }
+  .case {
+    display: grid;
+    width: 100%;
+    position: relative;
+    box-shadow:
+      4px 3px #14121f94,
+      2px 6px 7px #15132060;
+    border: 2px solid #151624;
+    margin-bottom: 4px;
+  }
+  .case img {
+    object-fit: cover;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .case[data-case='films'] {
+    width: 88%;
+    padding: 3% 3% 3% 9%;
+    background: linear-gradient(
+      90deg,
+      #252339 3%,
+      #625770 3% 5%,
+      #1d2030 5% 8%,
+      #393649 8%
+    );
+    box-shadow:
+      inset 0 2px #938598,
+      inset 0 -3px #11121f,
+      4px 3px #14121f94,
+      2px 6px 7px #15132060;
+  }
+  .case[data-case='films'] img {
+    aspect-ratio: 2/3;
+    outline: 1px solid #211f2e;
+  }
+  .case[data-case='films']::before {
+    content: '';
+    position: absolute;
+    inset: 8% auto 8% 2%;
+    width: 4%;
+    background: repeating-linear-gradient(#e3d7be 0 3px, transparent 3px 7px);
+    opacity: 0.72;
+  }
+  .case[data-case='films']::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: linear-gradient(
+      125deg,
+      transparent 25%,
+      #ffffff14 25% 36%,
+      transparent 36% 39%,
+      #ffffff14 39% 42%,
+      transparent 42%
+    );
+  }
+  .case[data-case='games'] {
+    background: linear-gradient(
+      90deg,
+      #67647a 0 5%,
+      #b7bdc5 5% 96%,
+      #69657c 96%
+    );
+    border-radius: 4px 4px 1px 1px;
+    padding: 14% 10% 19%;
+    box-shadow:
+      inset 0 3px #eff3ec,
+      inset 0 -3px #616078,
+      4px 3px #14121f94,
+      2px 6px 7px #15132060;
+  }
+  .case[data-case='games'] img {
+    aspect-ratio: 3/2;
+    box-shadow: 0 2px #eef5ed;
+    outline: 2px solid #3d384e;
+  }
+  .case[data-case='games']::before {
+    content: '';
+    position: absolute;
+    inset: 5% 6% auto;
+    height: 8%;
+    background:
+      linear-gradient(90deg, transparent 23%, #5b5a72 23% 77%, transparent 77%),
+      repeating-linear-gradient(#545268 0 2px, #d7e2e0 2px 4px);
+    border-bottom: 1px solid white;
+  }
+  .case[data-case='games']::after {
+    content: '';
+    position: absolute;
+    inset: auto 18% 0;
+    height: 11%;
+    border: 2px solid #3d384e;
+    border-bottom: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      #573a35 0 2px,
+      #ecb75f 2px 5px
+    );
+    box-shadow: 0 -2px #858697;
+  }
+  .plate {
+    display: grid;
+    place-items: center;
+    width: min(calc(100% - 5px), 224px);
+    height: calc(var(--ledge) - 6px);
+    margin-block: 3px;
+    padding-inline: clamp(3px, 1.1cqw, 10px);
+    background: #402829;
+    color: #ffeac3;
+    box-shadow:
+      0 -1px #211621,
+      0 1px #e2a56c,
+      inset 0 0 0 1px #95573c;
+    text-align: center;
+    text-wrap: balance;
+    font: 650 clamp(10px, 2.65cqw, 14px)/1.12 var(--sans);
+  }
+  .plate:lang(zh) {
+    font-size: clamp(10px, 4cqw, 15px);
+    padding-inline: 1px;
+    word-break: keep-all;
+  }
+  .life-entry a[data-selected] .plate {
+    background: #ffda91;
+    color: #382020;
+    box-shadow:
+      0 -1px #ffefb5,
+      0 1px #472327,
+      inset 0 0 0 1px #bd713c;
+  }
+  @container (max-width: 402px) {
+    #films .rack:lang(en) {
+      --ledge: 49px;
+    }
+    .plate {
+      padding-inline: 2px;
+    }
+  }
+  @container (max-width: 320px) {
+    .rack {
+      padding-inline: 3px;
+      --ledge: 36px;
+    }
+    .rack:lang(zh) {
+      --ledge: 27px;
+    }
+    #films .rack:lang(en) {
+      --ledge: 46px;
+      grid-template-columns: 29fr 39fr 32fr;
+    }
+    #games .rack:lang(en) {
+      grid-template-columns: 32fr 31fr 37fr;
+    }
+    .plate {
+      padding-inline: 1px;
+      letter-spacing: -0.025em;
+      width: calc(100% - 3px);
+    }
+  }
+  @container (max-width: 210px) {
+    #films .rack:lang(en) {
+      --ledge: 56px;
+    }
+    #games .rack:lang(en) {
+      --ledge: 46px;
+    }
+  }
+  .life-entry a[data-selected] {
+    outline: 0;
+  }
+  .life-entry a[data-selected] .case {
+    outline: 2px solid #ffe7a3;
+    outline-offset: 2px;
+    filter: brightness(1.1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .case {
+      transition: translate 0.13s ease-out;
+    }
+    .life-entry a[data-selected] .case {
+      translate: 0 -5px;
+    }
+  }
+  .art-view {
+    display: none;
+    overflow-x: clip;
+    grid-template-rows: auto 1fr;
+    min-height: min(100svh, clamp(450px, 68svh, 680px));
+    background: #111824;
+    outline: 0;
+  }
+  /* Native fragments remain usable before the player starts and without JS. */
+  .life-explorer:not(:has([data-shelf-current])):has(.art-view:target)
+    :is(.life-intro, .cabinet),
+  .life-explorer:not(:has(.cabinet[inert])):has(.art-view[data-shelf-current])
+    :is(.life-intro, .cabinet) {
+    display: none;
+  }
+  .life-explorer:not(:has([data-shelf-current])) .art-view:target,
+  .life-explorer:not(:has(.cabinet[inert])) .art-view[data-shelf-current] {
+    display: grid;
+  }
+  :global(html[data-pc-frame]) .art-view {
+    min-height: 0;
+    height: 100svh;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .art-view[inert] {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    /* The reversed player is opaque from 21% to 72% of the eject animation. */
+    animation: offstage 0.2s step-end forwards;
+  }
+  [data-feature] .life-folders {
+    grid-row: 1;
+    padding: 4px 8px;
+  }
+  [data-feature] .life-folders a {
+    min-height: 30px;
+  }
+  /* Leave the shelf in its original layout until the player covers it. */
+  .cabinet[inert] {
+    animation: offstage 0.37s step-end;
+  }
+  @keyframes offstage {
+    to {
+      visibility: hidden;
+    }
+  }
+  .case[data-lifted] {
+    visibility: hidden;
+  }
+  @media (max-width: 305px) {
+    [data-feature] .life-folders {
+      padding: 3px;
+      gap: 3px;
+    }
+    [data-feature] .life-folders h2 {
+      font-size: 11px;
+    }
+    [data-feature] .life-folders a {
+      min-width: 30px;
+    }
+  }
+  .life-folders {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 5px;
+    color: #ffebc9;
+    background: var(--panel-bar);
+  }
+  .life-folders h2 {
+    margin: 0 auto 0 4px;
+    font: 600 clamp(12px, 2vw, 16px) var(--mono);
+  }
+  .life-folders a {
+    display: grid;
+    place-items: center;
+    background: var(--panel-control);
+    border: 1px solid var(--panel-edge);
+    font: 600 22px/1 var(--sans);
+    min-width: 36px;
+    min-height: 36px;
+  }
+  .life-folders a:is(:focus-visible, :hover) {
+    background: var(--panel-active);
+    color: #1c2536;
+  }
+  #games {
+    --case-ratio: 0.88;
+  }
+  @media (min-width: 760px),
+    (min-width: 390px) and (max-height: 370px) and (min-aspect-ratio: 17/10) {
+    .cabinet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 1fr;
+    }
+    .shelf {
+      --gap: clamp(14px, 6svh, 54px);
+      padding-bottom: 10px;
+    }
+    .rack {
+      /* Match both ledges when the shelves sit side by side. */
+      --case-ratio: 1.2;
+      min-height: calc(1.18 * var(--item) + var(--ledge) + 4px);
+    }
+  }
+  @media (max-height: 350px) {
+    .shelf {
+      --gap: 7px;
+      padding-block: 4px;
+    }
+    .cabinet {
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .life-explorer {
+      --bar: 31px;
+      --space: 6px;
+    }
+  }
+  @media (max-height: 215px) {
+    .life-explorer {
+      --bar: 26px;
+      --space: 5px;
+    }
+    .shelf {
+      --gap: 6px;
+      padding-block: 3px;
+    }
+    .shelf h2 {
+      font-size: 12px;
+      gap: 5px;
+    }
+    .shelf h2::before,
+    .shelf h2::after {
+      width: 15px;
+    }
+  }
+</style>

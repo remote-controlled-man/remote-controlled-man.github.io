@@ -1,0 +1,101 @@
+---
+import { introBeats, terminalCopy } from '../data/terminal';
+import type { Locale } from '../data/site';
+import ArcadeFigure from './ArcadeFigure.astro';
+import ArcadeScenery from './ArcadeScenery.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = terminalCopy[locale];
+---
+
+<section class="terminal-arrival" aria-label={text.intro} data-terminal-entry>
+  <audio
+    data-boot-audio
+    data-desktop-cue="3.6"
+    src="/rcm-startup.wav"
+    preload="none"
+  ></audio>
+  <ArcadeScenery title />
+  <div class="console-welcome">
+    <div class="console-title">
+      <img
+        class="console-title-mark"
+        src="/favicon.svg"
+        width="48"
+        height="48"
+        alt=""
+      />
+      <h2 class="console-wordmark" aria-label={text.name}>
+        <span>Remote</span>
+        <span>Controlled</span>
+        <span>Man</span>
+      </h2>
+      <button class="console-prompt" type="button" data-boot-start-prompt>
+        {locale === 'zh' ? '按 START' : 'Press START'}
+      </button>
+    </div>
+    <div class="console-character" data-character-station>
+      <button
+        class="console-mascot"
+        type="button"
+        data-character-action="wave"
+        data-reply={text.introReply}
+        aria-label={text.introGreeting}
+      >
+        <span class="console-mascot-art" aria-hidden="true">
+          <ArcadeFigure />
+        </span>
+      </button>
+      <p class="console-character-reply" data-character-reply role="status"></p>
+    </div>
+  </div>
+  <div class="boot-sequence" data-boot-sequence hidden>
+    <div class="boot-terminal">
+      <div class="boot-terminal-bar" aria-hidden="true">
+        <span>{text.terminalTitle}</span>
+        <span class="boot-terminal-led">RCM</span>
+      </div>
+      <div class="boot-terminal-body" aria-hidden="true">
+        <ol class="boot-log">
+          {introBeats.map((beat, index) => (
+            <li data-boot-block={beat}>
+              <span class="boot-log-mark">›</span>
+              <span class="boot-log-module">
+                {text.terminalSteps[index][0]}
+              </span>
+              <span class="boot-log-message">
+                {text.terminalSteps[index][1]}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div class="boot-monitor" data-boot-reveal>
+          <div class="boot-emblem">
+            <img src="/favicon.svg" width="64" height="64" alt="" />
+          </div>
+        </div>
+      </div>
+      <div class="boot-terminal-foot">
+        <p class="boot-command" aria-hidden="true">
+          {text.terminalLaunch}
+        </p>
+        <progress
+          data-boot-progress
+          max={introBeats.length}
+          value="0"
+          aria-label={text.introProgress}
+        ></progress>
+      </div>
+    </div>
+  </div>
+  <p
+    class="console-announcement"
+    data-boot-status
+    data-opening={text.opening}
+    role="status"
+  ></p>
+</section>

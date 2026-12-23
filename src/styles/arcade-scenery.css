@@ -1,0 +1,504 @@
+.console-backdrop,
+.arcade-scenery {
+  --scene-x: 66%;
+  --scene-y: 54%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  pointer-events: none;
+}
+
+.arcade-scenery {
+  --scene-x: 55%;
+  --scene-y: 61%;
+  z-index: -2;
+  overflow: clip;
+}
+
+.arcade-scenery .arcade-scene-art {
+  width: max(100cqw, 200cqh);
+  background: #171c2a;
+  aspect-ratio: 2 / 1;
+}
+
+.arcade-scenery .arcade-scene-glass {
+  inset: 10% 2% 42% 30%;
+}
+
+.arcade-harbor-view,
+.arcade-harbor-ripples,
+.arcade-harbor-ripple-art,
+.arcade-scene-outside,
+.arcade-interior-foreground {
+  position: absolute;
+  inset: 0;
+}
+
+.arcade-boat {
+  --arcade-ferry-course-timing: var(--arcade-ferry-duration)
+    var(--arcade-ferry-course) var(--arcade-ferry-delay) infinite both;
+  position: absolute;
+  inset-block: 0;
+  left: 57%;
+  width: 100%;
+}
+
+/* The panorama and the room use separate artwork. The traffic and rain
+   are painted between them and pass behind the room's window hardware. */
+.arcade-harbor-view,
+.arcade-harbor-ripple-art,
+.arcade-interior-foreground {
+  background: var(--arcade-scene-night-art) center / 100% 100%;
+}
+
+.arcade-interior-foreground {
+  z-index: 1;
+}
+
+/* Break up the shifted panorama into thin bands below the shoreline. */
+.arcade-harbor-ripples {
+  display: none;
+  overflow: clip;
+  opacity: 0.58;
+  mask-image:
+    linear-gradient(transparent 42.5%, #000 46%, #000 82%, transparent),
+    repeating-linear-gradient(transparent 0 2px, #000 4px 6px, transparent 8px);
+  mask-composite: intersect;
+}
+
+.console-backdrop .arcade-scene-outside {
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    37.1% 20.4%,
+    53.8% 20.4%,
+    54.8% 22.4%,
+    53.7% 58.1%,
+    52.6% 59.1%,
+    36% 59.1%,
+    35.6% 57.6%,
+    37.1% 20.4%,
+    0 0,
+    57.6% 22.4%,
+    58.7% 20.6%,
+    75.4% 20.6%,
+    76.1% 22.3%,
+    75.6% 58.4%,
+    74.7% 59.1%,
+    57.5% 59.1%,
+    56.7% 57.7%,
+    57.6% 22.4%,
+    0 0,
+    78.8% 22%,
+    79.8% 20.5%,
+    99.5% 20.5%,
+    100% 22%,
+    100% 37%,
+    94% 39.5%,
+    94% 43.6%,
+    90.5% 45.5%,
+    90.4% 58.7%,
+    79.2% 58.7%,
+    78.3% 57%,
+    78.8% 22%,
+    0 0
+  );
+}
+
+@media (max-width: 560px) {
+  .arcade-scenery {
+    --scene-x: 67%;
+    --scene-y: 68%;
+  }
+}
+
+.arcade-scene-art {
+  position: absolute;
+  left: var(--scene-x);
+  top: var(--scene-y);
+  width: max(100cqw, 216cqh);
+  aspect-ratio: 1846 / 852;
+  translate: calc(0% - var(--scene-x)) calc(0% - var(--scene-y));
+  isolation: isolate;
+  background: #171c2a var(--arcade-scene-night-art) center / 100% 100%;
+}
+
+.arcade-scene-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, #1014201e 3px 4px);
+  z-index: 3;
+}
+
+.arcade-scene-day {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: var(--arcade-scene-day-art) center / 100% 100%;
+}
+
+:root[data-theme='light'] .arcade-scene-day {
+  opacity: 1;
+}
+
+.arcade-scene-glass {
+  position: absolute;
+  inset: 20.4% 0 41% 36%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.arcade-scene-rain {
+  position: absolute;
+  inset: 0;
+}
+
+.arcade-scene-rain i {
+  position: absolute;
+  left: var(--drop-x);
+  top: -17%;
+  width: 1px;
+  height: 18%;
+  opacity: 0;
+  background: linear-gradient(transparent, #8ebae9, #d5e7ee);
+}
+
+.arcade-scene-glass::after {
+  content: '';
+  position: absolute;
+  inset: -30% auto 15% -51%;
+  width: 80%;
+  background: radial-gradient(ellipse, #e9f2c642, transparent 67%);
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.arcade-scene-reflection {
+  position: absolute;
+  z-index: 2;
+  inset: 68% 3% 7% 44%;
+  opacity: 0.47;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 58% 43%, #e4a66259, transparent 47%);
+}
+
+.arcade-ferry-hull,
+.arcade-ferry-wake,
+.arcade-ferry-water-reflection,
+.arcade-ferry-reflection {
+  position: absolute;
+  left: 0;
+}
+
+.arcade-ferry-hull,
+.arcade-ferry-water-reflection {
+  width: var(--arcade-ferry-width);
+  translate: -50% 0;
+  background: var(--arcade-boat-art, var(--arcade-scene-night-art)) center /
+    100% 100% no-repeat;
+}
+
+.arcade-ferry-hull {
+  top: calc(var(--arcade-ferry-waterline) - var(--arcade-ferry-height));
+  height: var(--arcade-ferry-height);
+  scale: var(--arcade-boat-heading) 1;
+  filter: brightness(0.82) saturate(0.8);
+}
+
+/* The reflection uses the same sprite and waterline as the boat. */
+.arcade-ferry-water-reflection {
+  top: var(--arcade-ferry-waterline);
+  height: calc(var(--arcade-ferry-height) * 0.56);
+  scale: var(--arcade-boat-heading) -1;
+  filter: blur(0.8px) saturate(0.66);
+  opacity: 0.32;
+  mask-image:
+    linear-gradient(to top, #000, #0008 38%, transparent 93%),
+    repeating-linear-gradient(to top, #000 0 2px, #0005 3px, #000 4px);
+  mask-composite: intersect;
+}
+
+:root[data-theme='light'] .arcade-ferry-water-reflection {
+  opacity: 0.21;
+}
+
+:root[data-theme='light'] .arcade-ferry-hull,
+.arcade-boat--ferry .arcade-ferry-hull {
+  filter: none;
+}
+
+.arcade-ferry-wake {
+  left: var(--arcade-wake-offset);
+  top: calc(var(--arcade-ferry-waterline) - 1%);
+  width: var(--arcade-wake-length);
+  height: 2.3%;
+  translate: var(--arcade-wake-anchor) 0;
+  scale: var(--arcade-boat-heading) 1;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    ellipse 49% 18% at 61% 48%,
+    #c5e3ee77,
+    transparent 100%
+  );
+}
+
+.arcade-ferry-wake::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 11% at 66% 41%, #d1eef2b0, transparent 100%),
+    radial-gradient(ellipse 36% 10% at 58% 64%, #98bcc670, transparent 100%);
+}
+
+.arcade-ferry-reflection {
+  z-index: 2;
+  left: var(--arcade-ferry-cabin-offset);
+  inset-block: 0;
+  width: 23%;
+  translate: -50% 0;
+  opacity: var(--arcade-ferry-glow);
+  mix-blend-mode: screen;
+  filter: saturate(1) opacity(1);
+}
+
+.arcade-ferry-reflection::before,
+.arcade-ferry-reflection::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--arcade-light-y) - 57% * var(--arcade-light-slope));
+  translate: 0 -50%;
+}
+
+.arcade-ferry-reflection::before {
+  --arcade-light-y: 60.8%;
+  --arcade-light-slope: 0.145;
+  height: 3.4%;
+  rotate: -5deg;
+  background: radial-gradient(ellipse 45% 50%, #ffd086a8, transparent 100%);
+}
+
+.arcade-ferry-reflection::after {
+  --arcade-light-y: 90%;
+  --arcade-light-slope: 0.17;
+  height: 22%;
+  background:
+    radial-gradient(ellipse 19% 44% at 49% 48%, #eebb7774, transparent 100%),
+    radial-gradient(ellipse 45% 43% at 49% 47%, #ddad6549, transparent 100%);
+}
+
+:root[data-theme='light'] .arcade-ferry-reflection {
+  filter: saturate(0.54) opacity(0.56);
+}
+
+:root[data-theme='light'] .arcade-scene-rain {
+  opacity: 0;
+}
+
+:root[data-theme='light'] .arcade-scene-glass::after {
+  opacity: 1;
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .console-backdrop {
+    --scene-x: 65%;
+    --scene-y: 54%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-boat:not(.arcade-boat--ferry) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-arcade-theme-blend]
+    :is(.arcade-scene-day, .arcade-scene-rain, .arcade-ferry-water-reflection),
+  :root[data-arcade-theme-blend] .arcade-scene-glass::after {
+    transition: opacity var(--arcade-theme-shift);
+  }
+
+  :root[data-arcade-theme-blend] .arcade-ferry-reflection,
+  :root[data-arcade-theme-blend] .arcade-ferry-hull {
+    transition: filter var(--arcade-theme-shift);
+  }
+
+  .arcade-harbor-ripples {
+    display: block;
+  }
+
+  .arcade-harbor-ripple-art {
+    animation: harbor-water-drift 10s ease-in-out infinite alternate;
+  }
+
+  .arcade-ferry-water-reflection {
+    animation: harbor-water-sway calc(var(--arcade-wake-period) * 2.4)
+      ease-in-out infinite alternate;
+  }
+
+  .arcade-scene-rain i {
+    animation: harbor-rain var(--drop-speed) linear var(--drop-delay) infinite;
+  }
+
+  .console-backdrop .arcade-scene-glass::after {
+    animation: harbor-sunlight 12s ease-in-out infinite alternate;
+  }
+
+  .console-backdrop .arcade-scene-reflection {
+    animation: harbor-reflection 7s ease-in-out infinite alternate;
+  }
+
+  .arcade-boat {
+    animation: harbor-ferry-crossing var(--arcade-ferry-course-timing);
+  }
+
+  .arcade-ferry-reflection {
+    animation: harbor-ferry-transmission var(--arcade-ferry-duration)
+      var(--arcade-ferry-glow-curve) var(--arcade-ferry-delay) infinite both;
+  }
+
+  .arcade-ferry-reflection::before,
+  .arcade-ferry-reflection::after {
+    animation: harbor-light-height var(--arcade-ferry-course-timing);
+  }
+
+  .arcade-ferry-wake {
+    animation: harbor-wake-visibility var(--arcade-ferry-duration)
+      var(--arcade-wake-curve) var(--arcade-ferry-delay) infinite both;
+  }
+
+  .arcade-ferry-wake::after {
+    animation: harbor-wake-ripple var(--arcade-wake-period) ease-out infinite;
+  }
+
+  :is(.arcade-stage[inert], html[data-boarding] .arcade-stage)
+    :is(
+      .arcade-scene-rain i,
+      .arcade-boat,
+      .arcade-ferry-wake,
+      .arcade-ferry-reflection,
+      .arcade-harbor-ripple-art,
+      .arcade-ferry-water-reflection
+    ),
+  :is(.arcade-stage[inert], html[data-boarding] .arcade-stage)
+    .arcade-ferry-wake::after,
+  :is(.arcade-stage[inert], html[data-boarding] .arcade-stage)
+    .arcade-ferry-reflection::before,
+  :is(.arcade-stage[inert], html[data-boarding] .arcade-stage)
+    .arcade-ferry-reflection::after {
+    animation-play-state: paused;
+  }
+
+  @keyframes harbor-water-drift {
+    from {
+      translate: -3px 1px;
+    }
+    to {
+      translate: 4px -1px;
+    }
+  }
+
+  @keyframes harbor-water-sway {
+    from {
+      translate: calc(-50% - 1px) 0;
+      scale: calc(0.98 * var(--arcade-boat-heading)) -1;
+    }
+    to {
+      translate: calc(-50% + 1.2px) 0;
+      scale: calc(1.03 * var(--arcade-boat-heading)) -0.94;
+    }
+  }
+
+  @keyframes harbor-wake-visibility {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes harbor-wake-ripple {
+    0% {
+      opacity: 0;
+    }
+    22% {
+      opacity: 0.66;
+    }
+    100% {
+      translate: -22% 8%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes harbor-rain {
+    0% {
+      transform: skewX(-15deg);
+      opacity: 0;
+    }
+    16%,
+    81% {
+      opacity: 0.52;
+    }
+    100% {
+      transform: translate(-29cqh, 116cqh) skewX(-15deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes harbor-sunlight {
+    to {
+      translate: 132% 13%;
+    }
+  }
+
+  @keyframes harbor-reflection {
+    from {
+      opacity: 0.4;
+      transform: translateX(-2%);
+    }
+    to {
+      opacity: 0.78;
+      transform: translateX(3%);
+    }
+  }
+
+  /* Keep the pieces on one track without a transform stacking context. */
+  @keyframes harbor-ferry-crossing {
+    from {
+      left: var(--arcade-ferry-from);
+    }
+    to {
+      left: var(--arcade-ferry-to);
+    }
+  }
+
+  @keyframes harbor-light-height {
+    from {
+      top: calc(
+        var(--arcade-light-y) - var(--arcade-ferry-from) *
+          var(--arcade-light-slope)
+      );
+    }
+    to {
+      top: calc(
+        var(--arcade-light-y) - var(--arcade-ferry-to) *
+          var(--arcade-light-slope)
+      );
+    }
+  }
+
+  @keyframes harbor-ferry-transmission {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: var(--arcade-ferry-glow);
+    }
+  }
+}
