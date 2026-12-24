@@ -10,6 +10,7 @@ test('the homepage links straight to a post or the complete arcade in either lan
   ]) {
     await page.goto(root);
     await expect(page.locator('h1')).toHaveText('Steven Huang');
+    await expect(page.locator('[data-local-time]')).toHaveText(/^\d{2}:\d{2}$/);
     await expect(page.locator('[data-pc-desktop]')).toHaveCount(0);
     const first = page
       .locator('.home-writing a[href*="/blog/"] strong')

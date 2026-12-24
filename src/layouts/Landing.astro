@@ -1,0 +1,59 @@
+---
+import Home from '../components/Home.astro';
+import HomeScripts from '../components/HomeScripts.astro';
+import { copy, type Locale } from '../data/site';
+import homeStyles from '../styles/home.css?inline';
+import themeScript from '../../public/theme.js?raw';
+import PageMeta from './PageMeta.astro';
+import Personal from './Personal.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<!doctype html>
+<html lang={locale === 'en' ? 'en' : 'zh-CN'}>
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // A browser can scan ahead of location.replace() and fetch static links.
+      const params = new URLSearchParams(location.search);
+      if (
+        location.hash === '#signal' ||
+        params.has('boot') ||
+        params.has('resume') ||
+        params.has('panel')
+      ) {
+        document.documentElement.hidden = true;
+        location.replace('arcade/' + location.search + location.hash);
+      } else {
+        document.addEventListener('DOMContentLoaded', () => {
+          const scripts = document.querySelector('#home-scripts');
+          scripts.replaceWith(document.importNode(scripts.content, true));
+        });
+      }
+    </script>
+    <PageMeta
+      {locale}
+      view="home"
+      pageTitle="Steven Huang"
+      description={t.intro}
+    />
+    <style is:inline set:html={homeStyles}></style>
+    <script is:inline set:html={themeScript}></script>
+  </head>
+  <body data-desktop-view="landing">
+    <a class="skip-link" href="#main">
+      {t.skip}
+    </a>
+    <Personal {locale} view="home" section="home">
+      <Home {locale} />
+    </Personal>
+    <template id="home-scripts">
+      <HomeScripts />
+    </template>
+  </body>
+</html>

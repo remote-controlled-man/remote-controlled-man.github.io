@@ -74,14 +74,14 @@ body:not([data-desktop-view='home'])::before {
     linear-gradient(#1009236e, #100923a1), url('/arcade-harbor-night.webp');
 }
 
-:root[data-theme='light'] {
+:root[data-arcade-scene='light'] {
   --arcade-sprite-tone: brightness(1) saturate(0.94) sepia(0.12);
   --arcade-rim-light: #ffe4ad76;
   --arcade-foot-shadow: #32243bbf;
   --arcade-cast-shadow: #46324f8b;
 }
 
-:root[data-theme='light']:not([data-arcade-theme-blend])
+:root[data-arcade-scene='light']:not([data-arcade-theme-blend])
   body[data-desktop-view='home']::before {
   background-image: none;
 }
@@ -94,14 +94,14 @@ body[data-desktop-view='home']::after {
   pointer-events: none;
 }
 
-:root:is([data-theme='light'], [data-arcade-theme-blend])
+:root:is([data-arcade-scene='light'], [data-arcade-theme-blend])
   body[data-desktop-view='home']::after {
   background-image:
     linear-gradient(0deg, #17202087, #26333090 64%, #18242067),
     var(--arcade-scene-day-art);
 }
 
-:root[data-theme='light'] body[data-desktop-view='home']::after {
+:root[data-arcade-scene='light'] body[data-desktop-view='home']::after {
   opacity: 1;
 }
 

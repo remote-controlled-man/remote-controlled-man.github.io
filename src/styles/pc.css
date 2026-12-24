@@ -171,11 +171,11 @@ html[data-boarding='waiting'] [data-standby-reveal] .pc-workspace {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-arcade-theme-blend] .pc-bezel-title h1 {
+  :root[data-arcade-scene] .pc-bezel-title h1 {
     transition: color 0s linear calc(var(--arcade-theme-time) * 0.43);
   }
 
-  :root[data-arcade-theme-blend]
+  :root[data-arcade-scene]
     :is(.pc-cabinet, .pc-monitor, .pc-taskbar, .pc-controller) {
     transition:
       background-color var(--arcade-theme-shift),

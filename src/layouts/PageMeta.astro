@@ -1,0 +1,52 @@
+---
+import { pathFor, type Locale, type View } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  view: View;
+  pageTitle: string;
+  description: string;
+  noindex?: boolean;
+  arcade?: boolean;
+}
+const { locale, view, pageTitle, description, noindex, arcade } = Astro.props;
+const canonical = new URL(pathFor(view, locale), Astro.site);
+---
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content={description} />
+<meta name="theme-color" content="#eeeaf9" />
+<title>{pageTitle}</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+{noindex ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <>
+    {arcade && view !== 'arcade' && (
+      <meta name="robots" content="noindex, follow" />
+    )}
+    <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href={new URL(pathFor(view, 'en'), Astro.site)}
+    />
+    <link
+      rel="alternate"
+      hreflang="zh-CN"
+      href={new URL(pathFor(view, 'zh'), Astro.site)}
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(pathFor(view, 'en'), Astro.site)}
+    />
+  </>
+)}
+<meta property="og:type" content="website" />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={locale === 'en' ? 'en_US' : 'zh_CN'} />
+<meta name="twitter:card" content="summary" />

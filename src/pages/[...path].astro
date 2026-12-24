@@ -4,8 +4,10 @@ import { pathFor, routes, type Locale, type View } from '../data/site';
 export function getStaticPaths() {
   return (['en', 'zh'] as const).flatMap((locale) =>
     (Object.keys(routes) as View[]).flatMap((view) => {
+      // The two homepages have separate entry points to keep section CSS out.
+      if (view === 'home') return [];
       const modes =
-        view === 'home' || view === 'workbench'
+        view === 'workbench'
           ? [false]
           : view === 'arcade'
             ? [true]

@@ -245,7 +245,7 @@ html[data-boarding] .terminal-arrival {
   display: none;
 }
 
-:root[data-theme='light'] .boot-sequence {
+:root[data-arcade-scene='light'] .boot-sequence {
   color: #2e233cb0;
 }
 

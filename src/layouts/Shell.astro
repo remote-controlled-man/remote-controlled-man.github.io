@@ -1,5 +1,7 @@
 ---
 import Personal from './Personal.astro';
+import PageMeta from './PageMeta.astro';
+import themeScript from '../../public/theme.js?raw';
 import pageStyles from '../styles/pages.css?url';
 import homeStyles from '../styles/home.css?url';
 import siteStyles from '../styles/site-shell.css?url';
@@ -33,7 +35,6 @@ const {
 } = Astro.props;
 const t = copy[locale];
 const terminal = terminalCopy[locale];
-const canonical = new URL(pathFor(view, locale), Astro.site);
 const apps = [
   { view: 'arcade', name: t.desktop, icon: 'desktop' },
   { view: 'about', name: t.about, icon: 'about' },
@@ -53,13 +54,8 @@ const documentTitle =
   active === 'blog' || active === 'projects'
     ? apps.find((app) => app.view === active)!.name
     : title;
-const landing = !noindex && view === 'home';
 const arrival = arcade && view === 'arcade';
-const pageTitle = landing
-  ? title
-  : arrival
-    ? `${terminal.name}`
-    : `${title} — Steven Huang`;
+const pageTitle = arrival ? terminal.name : `${title} — Steven Huang`;
 ---
 
 <!doctype html>
@@ -70,76 +66,34 @@ const pageTitle = landing
 >
   <head>
     <meta charset="utf-8" />
-    {landing && <script is:inline>
-      // Resolve old arcade bookmarks before home styles or scripts can block navigation.
-      const params = new URLSearchParams(location.search);
-      if (
-        location.hash === '#signal' ||
-        params.has('boot') ||
-        params.has('resume') ||
-        params.has('panel')
-      ) {
-        location.replace('arcade/' + location.search + location.hash);
-      }
-    </script>}
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#eeeaf9" />
+    <PageMeta {locale} {view} {pageTitle} {description} {noindex} {arcade} />
     <link rel="stylesheet" href={arcade ? siteStyles : homeStyles} />
-    {!arcade && !landing && <link rel="stylesheet" href={pageStyles} />}
+    {!arcade && <link rel="stylesheet" href={pageStyles} />}
     {arrival && <link rel="stylesheet" href={arcadeStyles} />}
     {arcade && <link rel="stylesheet" href={readerStyles} />}
     <script is:inline>
       if (window.frameElement?.hasAttribute('data-pc-frame'))
         document.documentElement.setAttribute('data-pc-frame', '');
     </script>
-    <script
-      is:inline
-      src="/theme.js"
-      data-arcade-light={arrival ? scenePreload('light') : undefined}
-      data-arcade-dark={arrival ? scenePreload('dark') : undefined}
-    ></script>
+    {arrival ? (
+      <script
+        is:inline
+        data-arcade-light={scenePreload('light')}
+        data-arcade-dark={scenePreload('dark')}
+        set:html={themeScript}
+      ></script>
+    ) : (
+      <script is:inline src="/theme.js"></script>
+    )}
     {arcade && <script is:inline src="/terminal-audio.js" defer></script>}
     {arcade && !arrival && (
       <script is:inline src="/reader-navigation.js"></script>
     )}
-    {!landing && <script is:inline src="/language.js"></script>}
+    <script is:inline src="/language.js"></script>
     {arrival && <script is:inline src="/arrival.js"></script>}
-    <title>{pageTitle}</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {noindex ? (
-      <meta name="robots" content="noindex" />
-    ) : (
-      <>
-        {arcade && !arrival && <meta name="robots" content="noindex, follow" />}
-        <link rel="canonical" href={canonical} />
-        <link
-          rel="alternate"
-          hreflang="en"
-          href={new URL(pathFor(view, 'en'), Astro.site)}
-        />
-        <link
-          rel="alternate"
-          hreflang="zh-CN"
-          href={new URL(pathFor(view, 'zh'), Astro.site)}
-        />
-        <link
-          rel="alternate"
-          hreflang="x-default"
-          href={new URL(pathFor(view, 'en'), Astro.site)}
-        />
-      </>
-    )}
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'zh_CN'} />
-    <meta name="twitter:card" content="summary" />
   </head>
   <body
-    data-desktop-view={arrival ? 'home' : landing ? 'landing' : view}
+    data-desktop-view={arrival ? 'home' : view}
     style={arcade ? sceneStyle(arcadeArt.title) : undefined}
   >
     <a class="skip-link" href="#main">

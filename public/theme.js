@@ -18,6 +18,8 @@
     dark: sceneData?.arcadeDark?.split(' ') ?? [],
   };
   const sceneReady = new Map();
+  let scene = sceneData?.arcadeLight ? theme : null;
+  if (scene) root.setAttribute('data-arcade-scene', scene);
   const apply = (value) => {
     theme = value;
     root.setAttribute('data-theme', theme);
@@ -42,11 +44,8 @@
 
   const sceneWaitMs = 1500;
 
-  async function preloadScene(value) {
-    let timer;
-    const deadline = new Promise((resolve) => {
-      timer = window.setTimeout(() => resolve(false), sceneWaitMs);
-    });
+  function preloadScene(value) {
+    if (sceneReady.has(value)) return sceneReady.get(value);
     const artwork = sceneAssets[value].map(async (src) => {
       const image = new Image();
       image.src = src;
@@ -54,32 +53,39 @@
     });
     const decoded = Promise.all(artwork).then(
       () => true,
-      () => false,
+      () => {
+        sceneReady.delete(value);
+        return false;
+      },
     );
-    try {
-      return await Promise.race([decoded, deadline]);
-    } finally {
-      window.clearTimeout(timer);
-    }
+    sceneReady.set(value, decoded);
+    return decoded;
   }
 
-  function change(value) {
+  async function change(value) {
     requested = value;
     if (value === theme) return;
-    if (document.body?.dataset.desktopView !== 'home') {
+    if (!scene || value === scene) {
       apply(value);
       return;
     }
 
-    // Hold the current lighting briefly while the new scene loads.
-    if (!sceneReady.has(value)) sceneReady.set(value, preloadScene(value));
-    const pending = sceneReady.get(value);
-    return pending.then((ready) => {
-      if (!ready && sceneReady.get(value) === pending) sceneReady.delete(value);
-      if (requested !== value) return;
-      root.toggleAttribute('data-arcade-theme-blend', ready);
-      apply(value);
+    // Keep the last complete scene visible until all new layers can fade together.
+    const pending = preloadScene(value).then((ready) => {
+      if (!ready || requested !== value) return;
+      scene = value;
+      root.toggleAttribute('data-arcade-theme-blend', true);
+      root.setAttribute('data-arcade-scene', value);
     });
+
+    // The controls can change even while the images are still arriving.
+    let timer;
+    const deadline = new Promise((resolve) => {
+      timer = window.setTimeout(resolve, sceneWaitMs);
+    });
+    await Promise.race([pending, deadline]);
+    window.clearTimeout(timer);
+    if (value === requested) apply(value);
   }
 
   const connect = () => {

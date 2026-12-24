@@ -21,7 +21,13 @@ const nav = [
 <div class="home-shell">
   <header class="home-nav">
     <a class="home-brand" href={pathFor('home', locale)} aria-label={t.home}>
-      <img src="/favicon.svg" width="34" height="34" alt="" />
+      <img
+        src="/favicon.svg"
+        width="34"
+        height="34"
+        alt=""
+        loading={view === 'home' ? 'lazy' : undefined}
+      />
       RCM
     </a>
     <nav>

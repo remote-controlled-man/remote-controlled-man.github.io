@@ -140,20 +140,21 @@
   background: var(--arcade-scene-day-art) center / 100% 100%;
 }
 
-:root[data-theme='light'] .arcade-scene-day {
+:root[data-arcade-scene='light'] .arcade-scene-day {
   opacity: 1;
 }
 
 /* The theme switch preloads the new art before fading. Keep the translucent
    ferry's backing sprite, but skip the hidden panoramas on first paint. */
-:root[data-theme='light']:not([data-arcade-theme-blend])
+:root[data-arcade-scene='light']:not([data-arcade-theme-blend])
   :is(
     .arcade-scene-art,
     .arcade-harbor-view,
     .arcade-harbor-ripple-art,
     .arcade-interior-foreground
   ),
-:root[data-theme='dark']:not([data-arcade-theme-blend]) .arcade-scene-day {
+:root[data-arcade-scene='dark']:not([data-arcade-theme-blend])
+  .arcade-scene-day {
   background-image: none;
 }
 
@@ -234,11 +235,11 @@
   mask-composite: intersect;
 }
 
-:root[data-theme='light'] .arcade-ferry-water-reflection {
+:root[data-arcade-scene='light'] .arcade-ferry-water-reflection {
   opacity: 0.21;
 }
 
-:root[data-theme='light'] .arcade-ferry-hull,
+:root[data-arcade-scene='light'] .arcade-ferry-hull,
 .arcade-boat--ferry .arcade-ferry-hull {
   filter: none;
 }
@@ -304,15 +305,15 @@
     radial-gradient(ellipse 45% 43% at 49% 47%, #ddad6549, transparent 100%);
 }
 
-:root[data-theme='light'] .arcade-ferry-reflection {
+:root[data-arcade-scene='light'] .arcade-ferry-reflection {
   filter: saturate(0.54) opacity(0.56);
 }
 
-:root[data-theme='light'] .arcade-scene-rain {
+:root[data-arcade-scene='light'] .arcade-scene-rain {
   opacity: 0;
 }
 
-:root[data-theme='light'] .arcade-scene-glass::after {
+:root[data-arcade-scene='light'] .arcade-scene-glass::after {
   opacity: 1;
 }
 

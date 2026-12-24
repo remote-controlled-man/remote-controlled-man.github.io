@@ -28,7 +28,6 @@ async function browser({
     },
   };
   const document = {
-    body: { dataset: { desktopView: cabinet ? 'home' : 'about' } },
     documentElement: {
       lang,
       setAttribute: (key, value) => attributes.set(key, value),
@@ -36,12 +35,14 @@ async function browser({
         present ? attributes.set(key, '') : attributes.delete(key),
     },
     currentScript: {
-      dataset: {
-        arcadeLight:
-          '/signal-room-day.jpg /arcade-waterfront-day.webp /arcade-room-foreground-day.webp /arcade-passenger-ferry-day.webp',
-        arcadeDark:
-          '/signal-room-dusk.jpg /arcade-waterfront-night.webp /arcade-room-foreground-night.webp /arcade-passenger-ferry-night.webp',
-      },
+      dataset: cabinet
+        ? {
+            arcadeLight:
+              '/signal-room-day.jpg /arcade-waterfront-day.webp /arcade-room-foreground-day.webp /arcade-passenger-ferry-day.webp',
+            arcadeDark:
+              '/signal-room-dusk.jpg /arcade-waterfront-night.webp /arcade-room-foreground-night.webp /arcade-passenger-ferry-night.webp',
+          }
+        : {},
     },
     readyState: 'complete',
     querySelector: (selector) =>
@@ -65,8 +66,8 @@ async function browser({
     document,
     Image: class {
       decode() {
-        return new Promise((resolve) => {
-          artRequests.push({ src: this.src, resolve });
+        return new Promise((resolve, reject) => {
+          artRequests.push({ src: this.src, resolve, reject });
         });
       }
     },
@@ -182,4 +183,38 @@ test('the cabinet can switch themes when artwork requests stall', async () => {
   assert.equal(page.attributes.has('data-arcade-theme-blend'), false);
   assert.equal(page.timers.size, 0);
   assert.equal(page.stored(), 'dark');
+  assert.equal(page.attributes.get('data-arcade-scene'), 'light');
+  for (const { resolve } of page.artRequests) resolve();
+  await new Promise(setImmediate);
+  assert.equal(page.attributes.get('data-arcade-scene'), 'dark');
+  assert.equal(page.attributes.has('data-arcade-theme-blend'), true);
+});
+
+test('late artwork cannot override a newer choice after the controls switched', async () => {
+  const page = await browser({ cabinet: true, saved: 'light' });
+  const switching = page.events.click();
+  for (const deadline of page.timers) deadline();
+  await switching;
+  await page.events.click();
+  for (const { resolve } of page.artRequests) resolve();
+  await new Promise(setImmediate);
+  assert.equal(page.attributes.get('data-theme'), 'light');
+  assert.equal(page.attributes.get('data-arcade-scene'), 'light');
+  assert.equal(page.attributes.has('data-arcade-theme-blend'), false);
+});
+
+test('a failed layer leaves the old scene intact and can be retried', async () => {
+  const page = await browser({ cabinet: true, saved: 'light' });
+  const switching = page.events.click();
+  page.artRequests[0].reject(new Error('Image unavailable'));
+  await switching;
+  assert.equal(page.attributes.get('data-arcade-scene'), 'light');
+  assert.equal(page.attributes.has('data-arcade-theme-blend'), false);
+  await page.events.click();
+  const retry = page.events.click();
+  assert.equal(page.artRequests.length, 8);
+  for (const { resolve } of page.artRequests) resolve();
+  await retry;
+  assert.equal(page.attributes.get('data-arcade-scene'), 'dark');
+  assert.equal(page.attributes.has('data-arcade-theme-blend'), true);
 });

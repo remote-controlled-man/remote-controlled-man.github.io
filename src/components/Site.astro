@@ -1,6 +1,5 @@
 ---
 import { render } from 'astro:content';
-import Home from './Home.astro';
 import Shell from '../layouts/Shell.astro';
 import Journal from './Journal.astro';
 import ReaderBar from './ReaderBar.astro';
@@ -41,7 +40,6 @@ const post = entry?.data;
 const MarkdownArticle = entry && (await render(entry)).Content;
 const sectionMeta = {
   arcade: { title: t.desktop, summary: t.intro },
-  home: { title: 'Steven Huang', summary: t.intro },
   projects: { title: t.work, summary: t.projectsIntro },
   blog: { title: t.blog, summary: t.blogIntro },
   articles: { title: t.articles, summary: t.blogIntro },
@@ -62,7 +60,6 @@ const { title, summary: description } =
   title={title}
   description={description}
 >
-  {view === 'home' && <Home locale={locale} />}
   {view === 'life' && <Life locale={locale} arcade={arcade} />}
   {(view === 'blog' || view === 'articles' || view === 'journal') && (
     <Journal arcade={arcade} locale={locale} filter={view} />

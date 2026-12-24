@@ -6,12 +6,29 @@ for (const [root, menu, blog] of [
 ]) {
   test(`the old ${root}?resume=1 bookmark opens a usable arcade without START`, async ({
     page,
+    baseURL,
   }) => {
-    // The old page replaces itself before load. The arcade removes resume at DOMContentLoaded.
-    await page.goto(root + '?resume=1', { waitUntil: 'commit' });
-    await page.waitForURL(root + 'arcade/', { waitUntil: 'domcontentloaded' });
+    // Firefox can abort the old document mid-stream when location.replace wins.
+    // Check both requests and the final menu without waiting for that document.
+    const bookmark = new URL(root + '?resume=1', baseURL).href;
+    const documents = [];
+    const homeRequests = [];
+    page.on('request', (request) => {
+      if (request.isNavigationRequest()) documents.push(request.url());
+      else if (documents.length === 1 || request.headers().referer === bookmark)
+        homeRequests.push(request.url());
+    });
+    await page.setContent(`<a href="${bookmark}">Bookmark</a>`);
+    await page
+      .getByRole('link', { name: 'Bookmark' })
+      .click({ noWaitAfter: true });
     const shortcuts = page.getByRole('navigation', { name: menu, exact: true });
     await expect(shortcuts).toBeVisible();
+    await expect(page).toHaveURL(root + 'arcade/');
+    expect(documents).toEqual([
+      bookmark,
+      new URL(root + 'arcade/?resume=1', baseURL).href,
+    ]);
     // Blog renders in the reader and should never create a temporary subframe.
     const frames = [];
     page.on('frameattached', (frame) => frames.push(frame.url()));
@@ -20,6 +37,7 @@ for (const [root, menu, blog] of [
       page.locator('.pc-window [data-reader-viewport] h1'),
     ).toHaveText(blog);
     expect(frames).toEqual([]);
+    expect(homeRequests).toEqual([]);
   });
 }
 
@@ -245,20 +263,38 @@ test('ordinary anchors and explicit standby use the startup screen', async ({
 test('the theme button completes when new harbor art is still loading', async ({
   page,
 }) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.route(
-    /\/(?:signal-room-day\.jpg|arcade-(?:waterfront|room-foreground|passenger-ferry)-day\.webp)$/,
-    () => {},
-  );
-  await page.goto('/zh/arcade/?resume=1', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: '切换到浅色主题' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', {
-    timeout: 2500,
+  await page.emulateMedia({
+    colorScheme: 'dark',
+    reducedMotion: 'no-preference',
   });
-  await expect(page.locator('html')).not.toHaveAttribute(
-    'data-arcade-theme-blend',
-    /.*/,
-  );
+  const art = Promise.withResolvers();
+  await page.route('**/arcade-room-foreground-day.webp', async (route) => {
+    await art.promise;
+    await route.continue();
+  });
+  await page.goto('/zh/arcade/?resume=1', { waitUntil: 'domcontentloaded' });
+  const sky = page.locator('.arcade-harbor-view > .arcade-scene-day');
+  try {
+    await page.getByRole('button', { name: '切换到浅色主题' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light', {
+      timeout: 2500,
+    });
+    await expect(page.locator('html')).not.toHaveAttribute(
+      'data-arcade-theme-blend',
+      /.*/,
+    );
+    await expect(sky).toHaveCSS('opacity', '0');
+    await sky.evaluate((layer) => {
+      layer.addEventListener('transitionend', (event) => {
+        if (event.propertyName === 'opacity' && event.target === layer)
+          layer.dataset.faded = 'yes';
+      });
+    });
+  } finally {
+    art.resolve();
+  }
+  await expect(sky).toHaveAttribute('data-faded', 'yes');
+  await expect(sky).toHaveCSS('opacity', '1');
 });
 
 test('Signal Relay can finish all three stages and start again', async ({
