@@ -94,6 +94,58 @@ test('full checks run each browser shard once on the Pages artifact', () => {
   ]);
 });
 
+test('WebKit shards share only package downloads and always install dependencies', () => {
+  const { steps } = workflow.jobs.browser;
+  const restore = steps.find((step) =>
+    step.uses?.startsWith('actions/cache/restore@'),
+  );
+  const save = steps.find((step) =>
+    step.uses?.startsWith('actions/cache/save@'),
+  );
+  const verify = steps.find((step) =>
+    step.run?.includes('restore-webkit-debs.sh'),
+  );
+  const collect = steps.find((step) =>
+    step.run?.includes('cp /var/cache/apt/archives/'),
+  );
+  const install = steps.find((step) =>
+    step.run?.includes('playwright install'),
+  );
+  const run = steps.find((step) => step.run?.includes('npm run test:browser'));
+  assert.ok(restore && save && verify && collect && install && run);
+  assert.equal(restore.if, "steps.webkit.outputs.key != ''");
+  assert.equal(restore.with.key, '${{ steps.webkit.outputs.key }}');
+  const key = steps.find((step) => step.id === 'webkit');
+  assert.equal(key.if, "matrix.engine == 'webkit'");
+  assert.match(key.run, /playwright-core\/package.json/);
+  assert.match(key.run, /\$ImageOS-\$RUNNER_ARCH-\$ImageVersion-\$version/);
+  assert.equal(restore.with.path, '${{ runner.temp }}/webkit-debs/*.deb');
+  assert.equal(save.with.path, restore.with.path);
+  assert.equal(save.with.key, restore.with.key);
+  assert.match(
+    collect.if,
+    /matrix.project == 'webkit' && matrix.shard == '1\/2'/,
+  );
+  assert.match(collect.if, /github.ref == 'refs\/heads\/main'/);
+  assert.match(collect.if, /github.event_name != 'pull_request'/);
+  assert.match(collect.if, /cache-hit != 'true'/);
+  assert.equal(save.if, `steps.${collect.id}.outcome == 'success'`);
+  assert.equal(verify.if, `steps.${restore.id}.outputs.cache-hit == 'true'`);
+  assert.match(verify.run, /apt-get update .*--error-on=any/);
+  for (const step of [key, restore, verify, collect, save])
+    assert.equal(step['continue-on-error'], true);
+  assert.ok(steps.indexOf(restore) < steps.indexOf(verify));
+  assert.ok(steps.indexOf(verify) < steps.indexOf(install));
+  assert.ok(steps.indexOf(install) < steps.indexOf(collect));
+  assert.ok(steps.indexOf(collect) < steps.indexOf(save));
+  assert.ok(steps.indexOf(install) < steps.indexOf(run));
+  assert.match(install.run, /playwright install --with-deps --only-shell/);
+  for (const step of [install, run]) {
+    assert.equal(step.if, undefined);
+    assert.equal(step['continue-on-error'], undefined);
+  }
+});
+
 test('a full deployment requires a successful browser matrix and content may skip it', () => {
   const { deploy } = workflow.jobs;
   assert.deepEqual(deploy.needs, ['build', 'browser']);

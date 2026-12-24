@@ -98,7 +98,46 @@ jobs:
         run: |
           mkdir dist
           tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
+      # Share downloads across all four WebKit shards, never installed libraries.
+      - id: webkit
+        if: matrix.engine == 'webkit'
+        continue-on-error: true
+        run: |
+          set -u
+          version=$(node -p "require('playwright-core/package.json').version")
+          echo "key=webkit-apt-v1-$ImageOS-$RUNNER_ARCH-$ImageVersion-$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        id: debs
+        if: steps.webkit.outputs.key != ''
+        continue-on-error: true
+        env:
+          SEGMENT_DOWNLOAD_TIMEOUT_MINS: '1'
+        with:
+          path: ${{ runner.temp }}/webkit-debs/*.deb
+          key: ${{ steps.webkit.outputs.key }}
+      - name: Reuse packages matching the current Ubuntu index
+        if: steps.debs.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq --error-on=any
+          bash scripts/restore-webkit-debs.sh "$RUNNER_TEMP/webkit-debs"
       - run: npx playwright install --with-deps --only-shell ${{ matrix.engine }}
+      - name: Collect WebKit packages on one main-branch runner
+        id: collect
+        if: >-
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+          matrix.project == 'webkit' && matrix.shard == '1/2' &&
+          steps.webkit.outputs.key != '' && steps.debs.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/webkit-debs"
+          cp /var/cache/apt/archives/*.deb "$RUNNER_TEMP/webkit-debs/"
+      - uses: actions/cache/save@v6
+        if: steps.collect.outcome == 'success'
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/webkit-debs/*.deb
+          key: ${{ steps.webkit.outputs.key }}
       # Linux WebKit can spend seconds painting through software OpenGL.
       # Use Skia's CPU rasterizer on these runners without disabling animations.
       - env:
