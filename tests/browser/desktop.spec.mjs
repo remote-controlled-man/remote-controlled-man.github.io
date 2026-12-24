@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
 
+// WebKit can defer iframe layout until paint. The assertions inspect the DOM,
+// so a one-pixel capture is enough to flush the paint without encoding the full screen.
+function waitForShelfPaint(page) {
+  return page.screenshot({ clip: { x: 0, y: 0, width: 1, height: 1 } });
+}
+
 async function reloadHistoryEntry(page) {
   // The Firefox automation command can navigate instead of reloading the entry.
   await Promise.all([
@@ -320,8 +326,7 @@ test('the complete shelf fits the arcade and returns focus from a cover', async 
     [1280, 820],
   ]) {
     await page.setViewportSize({ width, height });
-    // WebKit defers applying orientation styles in a nested page until paint.
-    await page.screenshot();
+    await waitForShelfPaint(page);
     await expect(
       page.locator('.pc-window:not([hidden]) iframe'),
     ).toBeInViewport({ ratio: 0.99 });
@@ -738,7 +743,7 @@ for (let slot = 0; slot < 6; slot++) {
       [812, 620],
     ]) {
       await page.setViewportSize({ width, height });
-      await page.screenshot();
+      await waitForShelfPaint(page);
       const sample = life.getByRole('article');
       await expect(sample.locator('p')).toBeInViewport({ ratio: 0.99 });
       await expect(sample.getByRole('img')).toBeInViewport({ ratio: 0.42 });
@@ -871,12 +876,12 @@ test('turning an open cover keeps the player out of the way, even across shelves
   await expect(player).toBeHidden();
   await life.getByRole('link', { name: 'Next cover' }).click();
   await expect(life.getByRole('article')).toContainText('Lock, Stock');
-  await page.screenshot();
+  await waitForShelfPaint(page);
   expect(await player.isVisible()).toBe(false);
   await page.keyboard.press('ArrowRight');
   await page.locator('[data-pc-direction=right]').click();
   await expect(life.getByRole('article')).toContainText('Dave the Diver');
-  await page.screenshot();
+  await waitForShelfPaint(page);
   expect(await player.isVisible()).toBe(false);
   await life.getByRole('link', { name: 'Previous cover' }).click();
   await expect(life.getByRole('article')).toContainText(
@@ -918,7 +923,7 @@ test('all six shelf labels fit under their covers at phone and desktop sizes', a
       [1280, 820],
     ]) {
       await page.setViewportSize({ width, height });
-      await page.screenshot();
+      await waitForShelfPaint(page);
       const issues = await covers.evaluateAll(async (links) => {
         await document.fonts.ready;
         return links.flatMap((link) => {

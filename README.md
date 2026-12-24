@@ -94,7 +94,13 @@ The [Pages workflow](.github/workflows/pages.yml) uses the [changed files](scrip
 | Articles, notes or supported article assets, optionally with either root document | `npm run check:content`                                          | Yes              |
 | Any other file, unknown comparison base or manual run                             | `npm run verify` and `npm run test:browser`                      | Yes              |
 
-The documentation exception covers only those two exact paths. Files under `public/` ship with the site. Pull requests never deploy. A documentation-only push leaves any ongoing release alone, so the last Pages deployment can be older than the latest Git commit. To restore a previous site version, revert the relevant source commit and let the workflow redeploy it.
+The documentation exception covers only those two exact paths. Files under `public/` ship with the site. A documentation-only push leaves any ongoing release alone, so the last Pages deployment can be older than the latest Git commit.
+
+For a content push, CI also compares the current tree with the last successful Pages push to `main`. If a previous code change failed or was cancelled and is still pending, the new push runs the full suite. A missing baseline also triggers full checks.
+
+Full checks build the site once. Four parallel jobs unpack the same Pages artifact and run Chromium, Firefox, desktop WebKit and mobile WebKit with two workers each. All four must pass before deployment. Each job logs individual test durations. To reproduce a single job locally after `npm run verify`, run `npm run test:browser -- --project=mobile-webkit --workers=2 --fully-parallel --forbid-only --reporter=list` with the relevant project name.
+
+Pull requests never deploy. To restore a previous site version, revert the relevant source commit and let the workflow redeploy it.
 
 This repository is separate from the profile README repository. It does not change the existing `agent-context-memory-guide` project site. If a custom domain is added later, recheck that project's inherited domain and resource paths.
 

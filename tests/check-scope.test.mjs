@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from 'yaml';
+import playwright from '../playwright.config.mjs';
 import { checkScope } from '../scripts/check-scope.mjs';
 
 const workflow = parse(
@@ -34,21 +35,69 @@ test('a documentation PR reports a check without installing dependencies or prod
   assert.ok(scope && install && upload);
   assert.ok(build.steps.indexOf(scope) < build.steps.indexOf(install));
   const output = `steps.${scope.id}.outputs.scope`;
-  for (const step of [install, upload])
-    assert.equal(step.if, `${output} != 'docs'`);
+  assert.equal(install.if, `${output} != 'docs'`);
+  // Full PRs consume the archive in the browser jobs. A content PR has no consumer.
+  assert.equal(
+    upload.if,
+    `${output} == 'full' || (github.event_name == 'push' && ${output} == 'content')`,
+  );
   const gate = (command) =>
     build.steps.find((step) => step.run === command)?.if;
   assert.equal(gate('npm run check:content'), `${output} == 'content'`);
   assert.equal(gate('npm run verify'), `${output} == 'full'`);
-  assert.equal(
-    build.steps.find((step) => step.run?.startsWith('npx playwright install'))
-      ?.if,
-    `${output} == 'full'`,
-  );
-  assert.equal(gate('npm run test:browser'), `${output} == 'full'`);
   assert.equal(build.outputs.scope, '${{ ' + output + ' }}');
-  assert.match(deploy.if, /needs\.build\.outputs\.scope != 'docs'/);
   assert.match(deploy.if, /github\.event_name != 'pull_request'/);
+});
+
+test('full checks run every configured browser project once on the Pages artifact', () => {
+  const { build, browser } = workflow.jobs;
+  assert.equal(browser.needs, 'build');
+  assert.equal(browser.if, "needs.build.outputs.scope == 'full'");
+  assert.equal(browser.strategy['fail-fast'], false);
+  const projects = playwright.projects.map(({ name, use }) => ({
+    project: name,
+    engine: use.browserName ?? use.defaultBrowserType,
+  }));
+  assert.deepEqual(browser.strategy.matrix.include, projects);
+  const download = browser.steps.find((step) =>
+    step.uses?.startsWith('actions/download-artifact@'),
+  );
+  assert.equal(download.with.name, 'github-pages');
+  const commands = browser.steps.map((step) => step.run).filter(Boolean);
+  assert.ok(commands.some((cmd) => cmd.includes('artifact.tar')));
+  assert.ok(
+    commands.some(
+      (cmd) =>
+        cmd.includes('playwright install') &&
+        cmd.includes('${{ matrix.engine }}'),
+    ),
+  );
+  const runs = (steps) =>
+    steps.filter((step) => step.run?.includes('npm run test:browser'));
+  assert.equal(runs(build.steps).length, 0);
+  assert.equal(runs(browser.steps).length, 1);
+  assert.ok(
+    runs(browser.steps)[0].run.includes('--project=${{ matrix.project }}'),
+  );
+});
+
+test('a full deployment requires a successful browser matrix and content may skip it', () => {
+  const { deploy } = workflow.jobs;
+  assert.deepEqual(deploy.needs, ['build', 'browser']);
+  const gate = deploy.if.replace(/\s+/g, ' ');
+  assert.ok(gate.includes('!cancelled()'));
+  assert.ok(gate.includes("github.ref == 'refs/heads/main'"));
+  assert.ok(gate.includes("needs.build.result == 'success'"));
+  assert.ok(
+    gate.includes(
+      "needs.build.outputs.scope == 'full' && needs.browser.result == 'success'",
+    ),
+  );
+  assert.ok(
+    gate.includes(
+      "github.event_name == 'push' && needs.build.outputs.scope == 'content' && needs.browser.result == 'skipped'",
+    ),
+  );
 });
 
 test('manual runs and first pushes default to full verification', () => {
@@ -60,6 +109,24 @@ test('manual runs and first pushes default to full verification', () => {
     });
     assert.equal(result.trim(), 'scope=full');
   }
+});
+
+test('content cannot bypass code from a cancelled or failed push', () => {
+  const { steps } = workflow.jobs.build;
+  const published = steps.find((step) => step.id === 'published');
+  const changes = steps.find((step) => step.id === 'changes');
+  assert.equal(published.if, "github.event_name == 'push'");
+  assert.match(published.run, /branch=main&event=push&status=success/);
+  assert.equal(
+    changes.env.LAST_SUCCESS_SHA,
+    '${{ steps.published.outputs.sha }}',
+  );
+  const note = 'src/content/notes/hello.md';
+  const code = 'src/components/Journal.astro';
+  assert.equal(checkScope([note], [note, code]), 'full');
+  assert.equal(checkScope([note], []), 'full');
+  assert.equal(checkScope([note], ['README.md', note]), 'content');
+  assert.equal(checkScope([note, code], [note]), 'full');
 });
 
 test('documentation alone needs no build, but a documentation file under public is published', () => {

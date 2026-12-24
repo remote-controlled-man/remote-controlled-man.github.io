@@ -20,8 +20,10 @@ env:
 
 jobs:
   build:
-    # Playwright 1.57 has no browser builds for Ubuntu 26.04.
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       scope: ${{ steps.changes.outputs.scope }}
     steps:
@@ -32,10 +34,25 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: Find the last successful Pages push
+        id: published
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # No trustworthy baseline means full checks, even for a single new post.
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs"
+          sha=$(timeout 10s gh api "$runs?branch=main&event=push&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty') || sha=''
+          if [[ -z "$sha" ]]; then
+            echo "::warning::No successful push found. Running all checks."
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Classify changed files
         id: changes
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          LAST_SUCCESS_SHA: ${{ steps.published.outputs.sha }}
         run: node scripts/check-scope.mjs >> "$GITHUB_OUTPUT"
       - if: steps.changes.outputs.scope != 'docs'
         run: npm ci
@@ -43,21 +60,58 @@ jobs:
         run: npm run check:content
       - if: steps.changes.outputs.scope == 'full'
         run: npm run verify
-      - if: steps.changes.outputs.scope == 'full'
-        run: npx playwright install --with-deps chromium firefox webkit
-      - if: steps.changes.outputs.scope == 'full'
-        run: npm run test:browser
-      - if: steps.changes.outputs.scope != 'docs'
+      - if: >-
+          steps.changes.outputs.scope == 'full' ||
+          (github.event_name == 'push' && steps.changes.outputs.scope == 'content')
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
-  deploy:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      github.event_name != 'pull_request' &&
-      needs.build.outputs.scope != 'docs'
+  browser:
     needs: build
+    if: needs.build.outputs.scope == 'full'
+    # Playwright 1.57 has no browser builds for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, engine: chromium }
+          - { project: firefox, engine: firefox }
+          - { project: webkit, engine: webkit }
+          - { project: mobile-webkit, engine: webkit }
+    name: Browser / ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Unpack the exact site that Pages will deploy
+        run: |
+          mkdir dist
+          tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.engine }}
+      - run: >-
+          npm run test:browser -- --project=${{ matrix.project }}
+          --workers=2 --fully-parallel --forbid-only --reporter=list
+
+  deploy:
+    needs: [build, browser]
+    # A skipped browser job is expected only for a verified content change.
+    if: >-
+      ${{
+        !cancelled() && github.ref == 'refs/heads/main' &&
+        github.event_name != 'pull_request' && needs.build.result == 'success' &&
+        ((github.event_name == 'push' && needs.build.outputs.scope == 'content' &&
+          needs.browser.result == 'skipped') ||
+         (needs.build.outputs.scope == 'full' && needs.browser.result == 'success'))
+      }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

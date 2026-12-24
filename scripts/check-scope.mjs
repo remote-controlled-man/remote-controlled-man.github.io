@@ -8,13 +8,20 @@ const articleAsset =
 
 const repositoryDocs = new Set(['AGENTS.md', 'README.md']);
 
-export function checkScope(paths) {
+function fileScope(paths) {
   if (!paths.length) return 'full';
   const site = paths.filter((path) => !repositoryDocs.has(path));
   if (!site.length) return 'docs';
   return site.every((path) => manuscript.test(path) || articleAsset.test(path))
     ? 'content'
     : 'full';
+}
+
+export function checkScope(paths, sinceLastSuccess) {
+  const scope = fileScope(paths);
+  if (scope !== 'content' || sinceLastSuccess === undefined) return scope;
+  // A later push can cancel the previous one before its browser checks finish.
+  return fileScope(sinceLastSuccess) === 'content' ? 'content' : 'full';
 }
 
 function changedFiles(base) {
@@ -33,5 +40,13 @@ function changedFiles(base) {
     return [];
   }
 }
-if (import.meta.main)
-  console.log('scope=' + checkScope(changedFiles(process.env.BASE_SHA)));
+
+if (import.meta.main) {
+  const { BASE_SHA, GITHUB_EVENT_NAME, LAST_SUCCESS_SHA } = process.env;
+  const paths = changedFiles(BASE_SHA);
+  const pending =
+    GITHUB_EVENT_NAME === 'push' && LAST_SUCCESS_SHA !== BASE_SHA
+      ? changedFiles(LAST_SUCCESS_SHA)
+      : undefined;
+  console.log('scope=' + checkScope(paths, pending));
+}
