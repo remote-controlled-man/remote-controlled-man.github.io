@@ -67,13 +67,30 @@ export function mountReader(
   // A full article and a note in the same feed can link to the same URL.
   const history: { url: URL; noteId?: string }[] = [];
   let pending:
-    { controller: AbortController; opener?: HTMLAnchorElement } | undefined;
+    | { controller: AbortController; opener?: HTMLAnchorElement; url: URL }
+    | undefined;
   let current: URL | undefined;
   let directory: URL | undefined;
   let hud: ReturnType<typeof mountReadingHud>;
 
   const rowSelector = '.reader-directory a[href]';
   let selected: HTMLAnchorElement | undefined;
+
+  function setPending(request?: typeof pending) {
+    pending = request;
+    if (request) viewport.setAttribute('aria-busy', 'true');
+    else viewport.removeAttribute('aria-busy');
+
+    // The previous toolbar remains clickable while the next page is loading.
+    const link = viewport.querySelector<HTMLAnchorElement>(
+      '[data-reader-direct]',
+    );
+    const target = request?.url ?? current;
+    if (link && target) {
+      link.href = target.href;
+      link.hidden = false;
+    }
+  }
 
   function select(row?: HTMLAnchorElement) {
     if (selected === row) return;
@@ -146,14 +163,13 @@ export function mountReader(
     if (current) positions.set(current.href, viewport.scrollTop);
     pending?.controller.abort();
     const controller = new AbortController();
-    const request = { controller, opener };
-    pending = request;
+    const request = { controller, opener, url };
+    setPending(request);
     const key = pageKey(url);
     const initialPosition = direction === 'initial' && restoration;
     status.hidden = false;
     status.textContent = host.dataset.loading!;
     fallback.hidden = true;
-    viewport.setAttribute('aria-busy', 'true');
     const showFailure = () => {
       if (pending !== request) return;
       status.textContent = host.dataset.unavailable!;
@@ -188,11 +204,6 @@ export function mountReader(
         'data-reader-paint',
         !initialPosition && direction !== 'filter',
       );
-      const separate = page.querySelector<HTMLAnchorElement>(
-        'a[data-reader-direct]',
-      )!;
-      separate.href = url.href;
-      separate.hidden = false;
       const heading = page.querySelector<HTMLElement>(
         '.reader-paper h1, .reader-heading h1',
       );
@@ -259,10 +270,7 @@ export function mountReader(
       if (!controller.signal.aborted) showFailure();
     } finally {
       window.clearTimeout(deadline);
-      if (pending === request) {
-        pending = undefined;
-        viewport.removeAttribute('aria-busy');
-      }
+      if (pending === request) setPending();
     }
   }
 
@@ -331,8 +339,7 @@ export function mountReader(
       if (pending && current) {
         const { controller, opener } = pending;
         controller.abort();
-        pending = undefined;
-        viewport.removeAttribute('aria-busy');
+        setPending();
         status.hidden = true;
         opener?.focus({ preventScroll: true });
         return true;

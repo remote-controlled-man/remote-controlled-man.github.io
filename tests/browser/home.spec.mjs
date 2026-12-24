@@ -114,6 +114,42 @@ test('project detail, translation, reload and return respect the entrance', asyn
   }
 });
 
+test('a phone can switch article language before the reader module arrives', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const release = Promise.withResolvers();
+  const readerModule = '**/_astro/ReaderBar.*.js';
+  await page.route(
+    readerModule,
+    async (route) => {
+      await release.promise;
+      await route.continue().catch(() => {});
+    },
+    { times: 1 },
+  );
+  try {
+    const requested = page.waitForRequest(readerModule);
+    await page.goto('/blog/agent-rsi/', { waitUntil: 'commit' });
+    await requested;
+    const section = page.locator('.post-body h2').nth(1);
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toBeInViewport();
+    const translation = page.waitForRequest(
+      (request) =>
+        request.isNavigationRequest() &&
+        new URL(request.url()).pathname === '/zh/blog/agent-rsi/',
+    );
+    await page.locator('.reader-language').click({ noWaitAfter: true });
+    const url = new URL((await translation).url());
+    expect(url.searchParams.get('spot')).toBeTruthy();
+    await expect(page).toHaveURL('/zh/blog/agent-rsi/');
+    await expect(section).toBeInViewport();
+  } finally {
+    release.resolve();
+  }
+});
+
 test('profile, gallery and article keep a plain reading layout at phone width', async ({
   page,
 }) => {

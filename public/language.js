@@ -70,6 +70,23 @@
     if (leaving) return;
     leaving = true;
 
+    // The article link can be clicked before ReaderBar attaches a paragraph
+    // position. The reader also understands a plain fraction of the page.
+    if (
+      !destination.searchParams.has('spot') &&
+      link.matches('.reader-language')
+    ) {
+      const scroller = document.scrollingElement;
+      if (scroller && scroller.scrollTop > 0) {
+        const travel = scroller.scrollHeight - scroller.clientHeight;
+        if (travel > 0)
+          destination.searchParams.set(
+            'spot',
+            String(scroller.scrollTop / travel),
+          );
+      }
+    }
+
     if (['blog', 'journal'].includes(document.body.dataset.desktopView)) {
       const hash = new URL(location.href).hash;
       if (

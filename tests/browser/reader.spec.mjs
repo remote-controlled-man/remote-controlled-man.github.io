@@ -1,5 +1,38 @@
 import { expect, test } from '@playwright/test';
 
+test('expanding a pending project opens the selected detail, not the directory', async ({
+  page,
+}) => {
+  const detail = '/arcade/projects/skillfit/';
+  const blocked = Promise.withResolvers();
+  await page.route(
+    '**' + detail,
+    async (route) => {
+      await blocked.promise;
+      await route.abort().catch(() => {});
+    },
+    { times: 1 },
+  );
+  try {
+    await page.goto('/arcade/?resume=1');
+    await page.getByRole('link', { name: 'Projects', exact: true }).click();
+    const reader = page.locator('[data-reader-viewport]');
+    const pending = page.waitForRequest('**' + detail);
+    await reader.locator(`.reader-row[href="${detail}"]`).click();
+    await pending;
+    await expect(reader).toHaveAttribute('aria-busy', 'true');
+    const navigation = page.waitForRequest((request) =>
+      request.isNavigationRequest(),
+    );
+    await reader.locator('[data-reader-direct]').click();
+    expect(new URL((await navigation).url()).pathname).toBe(detail);
+    await expect(page).toHaveURL(detail);
+    await expect(page.locator('.project-detail h1')).toHaveText('skillfit');
+  } finally {
+    blocked.resolve();
+  }
+});
+
 test('a stalled reader request offers the direct page after a deadline', async ({
   page,
 }) => {
@@ -53,6 +86,14 @@ test('a malformed article response leaves the archive usable and can be retried'
   await entry.click();
   await expect(reader.getByRole('status')).toHaveText('档案暂时读不到。');
   await expect(entry).toBeVisible();
+  await expect(reader.locator('[data-reader-direct]')).toHaveAttribute(
+    'href',
+    /\/zh\/arcade\/blog\/$/,
+  );
+  await expect(reader.locator('[data-reader-fallback]')).toHaveAttribute(
+    'href',
+    /\/tools-an-agent-can-read\/$/,
+  );
 
   await entry.click();
   await expect(
@@ -92,6 +133,10 @@ test('B cancels a pending article and returns keyboard focus to its archive entr
 
     await expect(reader.getByRole('status')).toBeHidden();
     await expect(entry).toBeFocused({ timeout: 1_200 });
+    await expect(reader.locator('[data-reader-direct]')).toHaveAttribute(
+      'href',
+      /\/zh\/arcade\/blog\/$/,
+    );
     blocked.resolve();
     await released.promise;
     await expect(entry).toBeVisible();
