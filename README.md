@@ -108,7 +108,7 @@ After `npm run verify`, use the project and shard from the job name to reproduce
 npm run test:browser -- --project=mobile-webkit --shard=1/2 --workers=2 --fully-parallel --forbid-only
 ```
 
-Omit `--shard` to run the whole browser project.
+Omit `--shard` to run the whole browser project. To match the WebKit jobs on a Linux machine without a GPU, prefix the command with `WEBKIT_SKIA_ENABLE_CPU_RENDERING=1`. This lets Skia paint directly on the CPU and avoids the overhead of software OpenGL. Leave it unset to compare with the default renderer.
 
 Pull requests never deploy. To restore a previous site version, revert the relevant source commit and let the workflow redeploy it.
 

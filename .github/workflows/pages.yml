@@ -99,7 +99,11 @@ jobs:
           mkdir dist
           tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C dist
       - run: npx playwright install --with-deps --only-shell ${{ matrix.engine }}
-      - run: >-
+      # Linux WebKit can spend seconds painting through software OpenGL.
+      # Use Skia's CPU rasterizer on these runners without disabling animations.
+      - env:
+          WEBKIT_SKIA_ENABLE_CPU_RENDERING: ${{ matrix.engine == 'webkit' && '1' || '' }}
+        run: >-
           npm run test:browser -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}
           --workers=2 --fully-parallel --forbid-only
 

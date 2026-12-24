@@ -241,6 +241,17 @@ test('the two comparisons appear inside the manuscripts in both layouts', async 
   }
 });
 
+test('old arcade bookmarks redirect before home styles or external scripts can block them', async () => {
+  for (const prefix of ['', 'zh/']) {
+    const home = await readPage(prefix);
+    const redirect = home.indexOf('location.replace(');
+    const firstResource = home.search(
+      /<link[^>]*stylesheet|<script[^>]*\bsrc=/,
+    );
+    assert.ok(redirect >= 0 && redirect < firstResource, '/' + prefix);
+  }
+});
+
 test('the arcade map leads to each location and the character leads to a bilingual profile and résumé', async () => {
   for (const prefix of ['', 'zh/']) {
     const home = await readPage(prefix + 'arcade/');

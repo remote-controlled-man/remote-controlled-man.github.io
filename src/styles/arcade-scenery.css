@@ -144,6 +144,19 @@
   opacity: 1;
 }
 
+/* The theme switch preloads the new art before fading. Keep the translucent
+   ferry's backing sprite, but skip the hidden panoramas on first paint. */
+:root[data-theme='light']:not([data-arcade-theme-blend])
+  :is(
+    .arcade-scene-art,
+    .arcade-harbor-view,
+    .arcade-harbor-ripple-art,
+    .arcade-interior-foreground
+  ),
+:root[data-theme='dark']:not([data-arcade-theme-blend]) .arcade-scene-day {
+  background-image: none;
+}
+
 .arcade-scene-glass {
   position: absolute;
   inset: 20.4% 0 41% 36%;

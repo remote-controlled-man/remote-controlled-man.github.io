@@ -250,16 +250,18 @@ export function mountDesktop(root: HTMLElement) {
       .setAttribute('data-app', link.dataset.pcIcon!);
     node.querySelector('[data-pc-close]')!.addEventListener('click', goBack);
     stage.inert = true;
-    panels.append(node);
 
+    // Remove or configure the iframe before connecting it to avoid an about:blank load.
     if (id === 'signal') {
       frame.remove();
       reader.remove();
+      panels.append(node);
       app.signal = mountSignal(signal, sound);
       app.dispose = app.signal.dispose;
     } else if (isReaderPage(url)) {
       signal.remove();
       frame.remove();
+      panels.append(node);
       app.reader = mountReader(
         reader,
         url,
@@ -292,6 +294,7 @@ export function mountDesktop(root: HTMLElement) {
         openIndex: () => indexButton.click(),
         turnPage: (cue = 'page') => sound(cue),
       });
+      panels.append(node);
       app.dispose = app.frame.dispose;
     }
     syncControls();

@@ -325,6 +325,10 @@ test('both shelves show the six picks without old previews or training tools', a
 test('the complete shelf fits the arcade and returns focus from a cover', async ({
   page,
 }) => {
+  const scenes = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('-scene.webp')) scenes.push(request.url());
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/zh/arcade/?resume=1');
   await page.getByRole('link', { name: '生活', exact: true }).click();
@@ -348,6 +352,7 @@ test('the complete shelf fits the arcade and returns focus from a cover', async 
       active.getByRole('link', { name: '游戏卡带 03' }),
     ).toBeInViewport({ ratio: 0.99 });
   }
+  expect(scenes).toEqual([]);
   await active.getByRole('link', { name: '电影封套 03' }).click();
   await active.getByRole('link', { name: '下一张' }).click();
   await expect(

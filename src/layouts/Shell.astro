@@ -70,6 +70,18 @@ const pageTitle = landing
 >
   <head>
     <meta charset="utf-8" />
+    {landing && <script is:inline>
+      // Resolve old arcade bookmarks before home styles or scripts can block navigation.
+      const params = new URLSearchParams(location.search);
+      if (
+        location.hash === '#signal' ||
+        params.has('boot') ||
+        params.has('resume') ||
+        params.has('panel')
+      ) {
+        location.replace('arcade/' + location.search + location.hash);
+      }
+    </script>}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
@@ -89,18 +101,6 @@ const pageTitle = landing
       data-arcade-dark={arrival ? scenePreload('dark') : undefined}
     ></script>
     {arcade && <script is:inline src="/terminal-audio.js" defer></script>}
-    {landing && <script is:inline>
-      // Keep old bookmarks for startup, resume and Signal Relay.
-      const params = new URLSearchParams(location.search);
-      if (
-        location.hash === '#signal' ||
-        params.has('boot') ||
-        params.has('resume') ||
-        params.has('panel')
-      ) {
-        location.replace('arcade/' + location.search + location.hash);
-      }
-    </script>}
     {arcade && !arrival && (
       <script is:inline src="/reader-navigation.js"></script>
     )}

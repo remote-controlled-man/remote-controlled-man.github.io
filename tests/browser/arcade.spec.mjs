@@ -12,10 +12,14 @@ for (const [root, menu, blog] of [
     await page.waitForURL(root + 'arcade/', { waitUntil: 'domcontentloaded' });
     const shortcuts = page.getByRole('navigation', { name: menu, exact: true });
     await expect(shortcuts).toBeVisible();
+    // Blog renders in the reader and should never create a temporary subframe.
+    const frames = [];
+    page.on('frameattached', (frame) => frames.push(frame.url()));
     await shortcuts.getByRole('link', { name: blog, exact: true }).click();
     await expect(
       page.locator('.pc-window [data-reader-viewport] h1'),
     ).toHaveText(blog);
+    expect(frames).toEqual([]);
   });
 }
 
@@ -147,13 +151,25 @@ test('the harbor renders both headings with aligned wakes and reflections in day
   const rightbound = ['launch', 'coaster', 'ferry'];
   const leftbound = ['tug', 'junk'];
 
+  const scenery = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (/^\/arcade-(waterfront|room-foreground)-/.test(path))
+      scenery.push(path);
+  });
   for (const theme of ['light', 'dark']) {
+    scenery.length = 0;
     await page.emulateMedia({
       colorScheme: theme,
       reducedMotion: 'no-preference',
     });
     await page.goto('/zh/arcade/?resume=1');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const variant = theme === 'light' ? 'day' : 'night';
+    expect([...new Set(scenery)].sort()).toEqual([
+      `/arcade-room-foreground-${variant}.webp`,
+      `/arcade-waterfront-${variant}.webp`,
+    ]);
 
     const boats = await page.locator('.arcade-boat').evaluateAll((elements) => {
       const center = (element) => {

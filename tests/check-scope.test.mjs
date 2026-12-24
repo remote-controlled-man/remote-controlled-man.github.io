@@ -78,7 +78,11 @@ test('full checks run each browser shard once on the Pages artifact', () => {
     steps.filter((step) => step.run?.includes('npm run test:browser'));
   assert.equal(runs(build.steps).length, 0);
   assert.equal(runs(browser.steps).length, 1);
-  const command = runs(browser.steps)[0].run;
+  const { run: command, env } = runs(browser.steps)[0];
+  assert.equal(
+    env?.WEBKIT_SKIA_ENABLE_CPU_RENDERING,
+    "${{ matrix.engine == 'webkit' && '1' || '' }}",
+  );
   assert.ok(command.includes('--project=${{ matrix.project }}'));
   assert.ok(command.includes('--shard=${{ matrix.shard }}'));
   assert.ok(command.includes('--fully-parallel'));

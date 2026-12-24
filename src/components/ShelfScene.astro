@@ -11,7 +11,7 @@ const { scene, description } = Astro.props;
     src={`/shelf/${scene}-scene.webp`}
     width="960"
     height="640"
-    fetchpriority="low"
+    loading="lazy"
     alt={description}
   />
   <!-- All effects use the same coordinate system as the art, including when cropped. -->
