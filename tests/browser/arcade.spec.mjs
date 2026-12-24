@@ -8,16 +8,22 @@ for (const [root, menu, blog] of [
     page,
     baseURL,
   }) => {
-    // Firefox can abort the old document mid-stream when location.replace wins.
-    // Check both requests and the final menu without waiting for that document.
     const bookmark = new URL(root + '?resume=1', baseURL).href;
+    const arcade = new URL(root + 'arcade/?resume=1', baseURL).href;
     const documents = [];
-    const homeRequests = [];
+    const earlyRequests = [];
+    // WebKit can keep the bookmark's Referer on assets loaded by the arcade.
+    // Use the start of the arcade document response as the boundary instead.
+    let arcadeResponded = false;
+    page.on('response', (response) => {
+      if (response.url() === arcade && response.request().isNavigationRequest())
+        arcadeResponded = true;
+    });
     page.on('request', (request) => {
       if (request.isNavigationRequest()) documents.push(request.url());
-      else if (documents.length === 1 || request.headers().referer === bookmark)
-        homeRequests.push(request.url());
+      else if (!arcadeResponded) earlyRequests.push(request.url());
     });
+    // Firefox can abort the old document mid-stream when location.replace wins.
     await page.setContent(`<a href="${bookmark}">Bookmark</a>`);
     await page
       .getByRole('link', { name: 'Bookmark' })
@@ -25,10 +31,19 @@ for (const [root, menu, blog] of [
     const shortcuts = page.getByRole('navigation', { name: menu, exact: true });
     await expect(shortcuts).toBeVisible();
     await expect(page).toHaveURL(root + 'arcade/');
-    expect(documents).toEqual([
-      bookmark,
-      new URL(root + 'arcade/?resume=1', baseURL).href,
-    ]);
+    await page.waitForLoadState('load');
+    expect(documents).toEqual([bookmark, arcade]);
+    expect(arcadeResponded).toBe(true);
+    expect(earlyRequests).toEqual([]);
+    // Firefox also uses the logo as a tab icon. Cache hits transfer no bytes.
+    const transferred = await page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .filter((entry) => entry.transferSize > 0)
+        .map((entry) => entry.name),
+    );
+    expect(transferred).toEqual([...new Set(transferred)]);
+
     // Blog renders in the reader and should never create a temporary subframe.
     const frames = [];
     page.on('frameattached', (frame) => frames.push(frame.url()));
@@ -37,7 +52,6 @@ for (const [root, menu, blog] of [
       page.locator('.pc-window [data-reader-viewport] h1'),
     ).toHaveText(blog);
     expect(frames).toEqual([]);
-    expect(homeRequests).toEqual([]);
   });
 }
 
