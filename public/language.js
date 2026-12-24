@@ -87,15 +87,18 @@
       }
     }
 
-    if (['blog', 'journal'].includes(document.body.dataset.desktopView)) {
-      const hash = new URL(location.href).hash;
-      if (
-        document
-          .getElementById(hash.slice(1))
-          ?.hasAttribute('data-note-document')
+    // The other page scripts may not have updated the language link yet.
+    // Only carry fragments shared by both translations, not heading slugs.
+    if (root.dataset.boarding) destination.searchParams.set('boot', '1');
+    const { hash } = new URL(location.href);
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (
+      hash === root.dataset.arcadeSignal ||
+      target?.matches(
+        '[data-note-document], [data-profile-sheet] #resume, .life-explorer [data-feature], .life-explorer [data-pc-choice]',
       )
-        destination.hash = hash;
-    }
+    )
+      destination.hash = hash;
     const returnDepth = window.history?.state?.arcadeReturn;
     if (returnDepth)
       destination.searchParams.set('arcadeReturn', String(returnDepth));

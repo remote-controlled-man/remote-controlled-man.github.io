@@ -24,9 +24,33 @@
   )
     page.dataset.boarding = 'waiting';
 
+  // Controls can be painted before the deferred cabinet scripts are ready.
+  // Keep only the latest action, then use the regular handlers once.
+  let queued;
+  function queueClick(event) {
+    if (
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    queued?.removeAttribute('aria-busy');
+    queued = event.target.closest(
+      '[data-boot-start-prompt], [data-board], [data-pc-shortcut], [data-pc-action], [data-pc-direction], [data-character-action]',
+    );
+    if (!queued) return;
+    event.preventDefault();
+    event.stopPropagation();
+    queued.setAttribute('aria-busy', 'true');
+  }
+  document.addEventListener('click', queueClick, true);
+
   document.addEventListener(
     'DOMContentLoaded',
     () => {
+      document.removeEventListener('click', queueClick, true);
       const entry = document.querySelector('[data-terminal-entry]');
       const main = document.querySelector('#main');
       const board = document.querySelector('[data-board]');
@@ -242,6 +266,11 @@
         if (motion.matches) enterStandby();
         else timer = window.setTimeout(enterStandby, shutdownDuration);
       });
+
+      if (queued) {
+        queued.removeAttribute('aria-busy');
+        if (!queued.closest('[inert]')) queued.click();
+      }
     },
     { once: true },
   );

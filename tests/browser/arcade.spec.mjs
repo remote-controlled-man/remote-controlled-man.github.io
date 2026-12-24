@@ -1,4 +1,65 @@
 import { expect, test } from '@playwright/test';
+import { withPendingRequest } from './pending-request.mjs';
+
+for (const boot of [true, false]) {
+  test(`a slow arcade script keeps the first ${boot ? 'START' : 'menu'} click`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await withPendingRequest(
+      page,
+      '/_astro/PcDesktop.*.js',
+      async (requested) => {
+        await page.goto(boot ? '/arcade/?boot=1' : '/arcade/?resume=1', {
+          waitUntil: 'commit',
+        });
+        await requested;
+        const button = boot
+          ? page.getByRole('button', { name: 'Press START' })
+          : page.getByRole('link', { name: 'Blog', exact: true });
+        await button.click({ noWaitAfter: true });
+      },
+    );
+    await expect(page).toHaveURL('/arcade/');
+    if (boot) {
+      await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+      await expect(page.locator('[data-terminal-entry]')).toBeHidden();
+    } else {
+      await expect(page.locator('[data-reader-viewport] h1')).toHaveText(
+        'Blog',
+      );
+    }
+  });
+}
+
+for (const [path, target] of [
+  ['?boot=1#signal', '[data-boot-start-prompt]'],
+  ['#signal', '.pc-window[data-app-id="signal"]'],
+  ['about/#resume', '.profile-resume'],
+  ['life/#ruins', '#ruins.art-view'],
+]) {
+  test(`early language switch preserves the arcade view ${path}`, async ({
+    page,
+  }) => {
+    // A deferred resource can delay the page scripts after the link is visible.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await withPendingRequest(page, '/terminal-audio.js', async (requested) => {
+      await page.goto('/arcade/' + path, { waitUntil: 'commit' });
+      await requested;
+      await page
+        .getByRole('link', { name: /Read this page in Chinese/ })
+        .click({ noWaitAfter: true });
+      await expect(page).toHaveURL('/zh/arcade/' + path);
+      await expect(page.locator(target)).toBeVisible();
+      if (path.startsWith('?boot')) {
+        await page.locator(target).click();
+        await expect(
+          page.getByRole('region', { name: '短波接力', exact: true }),
+        ).toBeVisible();
+      }
+    });
+  });
+}
 
 for (const [root, menu, blog] of [
   ['/', 'Main menu', 'Blog'],

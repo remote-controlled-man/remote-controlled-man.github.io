@@ -1,23 +1,87 @@
 import { expect, test } from '@playwright/test';
+import { withPendingRequest } from './pending-request.mjs';
+
+test('blog filters follow the latest click and consecutive arrow presses during loading', async ({
+  page,
+}) => {
+  await page.goto('/arcade/?resume=1');
+  await page.getByRole('link', { name: 'Blog', exact: true }).click();
+  const reader = page.locator('[data-reader-viewport]');
+  const articles = reader.getByRole('link', { name: 'Articles', exact: true });
+  const active = reader.locator('[data-reader-filter][aria-current]');
+  const path = '/arcade/blog/articles/';
+  await expect(active).toHaveText('All');
+  await withPendingRequest(page, path, async (requested) => {
+    await articles.click();
+    await requested;
+    await reader.getByRole('link', { name: 'All', exact: true }).click();
+    await expect(reader).not.toHaveAttribute('aria-busy', 'true');
+    await expect(active).toHaveText('All');
+    await expect(reader.locator('[data-reader-direct]')).toHaveAttribute(
+      'href',
+      /\/arcade\/blog\/$/,
+    );
+  });
+  await withPendingRequest(page, path, async (requested) => {
+    await page.keyboard.press('ArrowRight');
+    await requested;
+    await page.keyboard.press('ArrowRight');
+    await expect(active).toHaveText('Notes');
+    await expect(reader.locator('.reader-row')).toHaveCount(0);
+  });
+});
+
+test('switching language follows the pending article instead of the visible archive', async ({
+  page,
+}) => {
+  const path = '/arcade/blog/agent-rsi/';
+  await page.goto('/arcade/?resume=1');
+  await page.getByRole('link', { name: 'Blog', exact: true }).click();
+  const reader = page.locator('[data-reader-viewport]');
+  await withPendingRequest(page, path, async (requested) => {
+    await reader.locator(`.reader-row[href="${path}"]`).click();
+    await requested;
+    await page.getByRole('link', { name: /Read this page in Chinese/ }).click();
+    await expect(page).toHaveURL('/zh/arcade/');
+    await expect(reader.locator('h1')).toContainText('复盘');
+    await expect(reader.locator('[data-reader-direct]')).toHaveAttribute(
+      'href',
+      /\/zh\/arcade\/blog\/agent-rsi\/$/,
+    );
+  });
+  await page.keyboard.press('b');
+  await expect(reader.locator('h1')).toHaveText('博客');
+});
+
+test('a double click on a slow project opens it once without restarting the request', async ({
+  page,
+}) => {
+  const path = '/arcade/projects/skillfit/';
+  await page.goto('/arcade/?resume=1');
+  await page.getByRole('link', { name: 'Projects', exact: true }).click();
+  const reader = page.locator('[data-reader-viewport]');
+  let requests = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === path) requests++;
+  });
+  await withPendingRequest(page, path, async (requested) => {
+    await reader.locator(`.reader-row[href="${path}"]`).dblclick();
+    await requested;
+  });
+  await expect(reader.locator('.project-detail h1')).toHaveText('skillfit');
+  expect(requests).toBe(1);
+  await page.keyboard.press('b');
+  await expect(reader.locator('h1')).toHaveText('Projects');
+});
 
 test('expanding a pending project opens the selected detail, not the directory', async ({
   page,
 }) => {
   const detail = '/arcade/projects/skillfit/';
-  const blocked = Promise.withResolvers();
-  await page.route(
-    '**' + detail,
-    async (route) => {
-      await blocked.promise;
-      await route.abort().catch(() => {});
-    },
-    { times: 1 },
-  );
-  try {
+  await withPendingRequest(page, detail, async (pending) => {
     await page.goto('/arcade/?resume=1');
     await page.getByRole('link', { name: 'Projects', exact: true }).click();
     const reader = page.locator('[data-reader-viewport]');
-    const pending = page.waitForRequest('**' + detail);
     await reader.locator(`.reader-row[href="${detail}"]`).click();
     await pending;
     await expect(reader).toHaveAttribute('aria-busy', 'true');
@@ -28,9 +92,7 @@ test('expanding a pending project opens the selected detail, not the directory',
     expect(new URL((await navigation).url()).pathname).toBe(detail);
     await expect(page).toHaveURL(detail);
     await expect(page.locator('.project-detail h1')).toHaveText('skillfit');
-  } finally {
-    blocked.resolve();
-  }
+  });
 });
 
 test('a stalled reader request offers the direct page after a deadline', async ({

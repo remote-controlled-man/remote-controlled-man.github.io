@@ -92,6 +92,13 @@ export function mountReader(
     }
   }
 
+  function cancelPending(focus?: HTMLAnchorElement) {
+    pending?.controller.abort();
+    setPending();
+    status.hidden = true;
+    focus?.focus({ preventScroll: true });
+  }
+
   function select(row?: HTMLAnchorElement) {
     if (selected === row) return;
     selected?.removeAttribute('data-selected');
@@ -129,9 +136,10 @@ export function mountReader(
       const filters = [
         ...viewport.querySelectorAll<HTMLAnchorElement>('[data-reader-filter]'),
       ];
-      const index = filters.findIndex((item) =>
-        item.hasAttribute('aria-current'),
-      );
+      // Keep moving from the last choice even while the old list is visible.
+      const index = pending?.opener?.hasAttribute('data-reader-filter')
+        ? filters.indexOf(pending.opener)
+        : filters.findIndex((item) => item.hasAttribute('aria-current'));
       if (index >= 0) filters[index + step]?.click();
       return;
     }
@@ -292,8 +300,11 @@ export function mountReader(
     if (link.target === '_blank') return;
     if (isReaderPage(url)) {
       event.preventDefault();
+      if (pending?.url.href === url.href) return;
       if (link.hasAttribute('data-reader-filter')) {
-        if (!link.hasAttribute('aria-current')) {
+        if (link.hasAttribute('aria-current')) {
+          if (pending) cancelPending(link);
+        } else {
           sound('select');
           void show(url, 'filter', link);
         }
@@ -326,9 +337,12 @@ export function mountReader(
       selected?.click();
     },
     get url() {
-      return current ?? initial;
+      return pending?.url ?? current ?? initial;
     },
     get position() {
+      // A new destination must never inherit the outgoing page's scroll offset.
+      if (pending)
+        return !current && restoration ? restoration : { spot: null };
       return {
         spot: captureReadingPosition(viewport, viewport) ?? null,
         scrollTop: viewport.scrollTop,
@@ -337,11 +351,7 @@ export function mountReader(
     back(toDirectory = true) {
       if (hud?.closeChapters()) return true;
       if (pending && current) {
-        const { controller, opener } = pending;
-        controller.abort();
-        setPending();
-        status.hidden = true;
-        opener?.focus({ preventScroll: true });
+        cancelPending(pending.opener);
         return true;
       }
       const previous = history.at(-1)?.url;

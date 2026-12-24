@@ -91,6 +91,7 @@ async function startup({
     addEventListener: (event, handler) => {
       if (event === 'DOMContentLoaded') handler();
     },
+    removeEventListener() {},
     dispatchEvent: ({ type, detail }) => emitted.push(detail ?? type),
     querySelector: (name) =>
       ({

@@ -44,6 +44,38 @@ test('the animated boot keeps its progress in view on a short screen', async ({
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
+test('changing plans during the character nod cancels the delayed profile', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.goto('/arcade/?resume=1');
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+  const profile = page.locator('[data-arcade-character]');
+  const windows = page.locator('.pc-window');
+  const back = page.locator('[data-pc-action="back"]');
+  await profile.click();
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(500);
+  await expect(windows).toHaveCount(0);
+  await profile.click();
+  await back.click();
+  await page.clock.runFor(500);
+  await expect(windows).toHaveCount(0);
+  await expect(back).toBeDisabled();
+  await profile.click();
+  await page.getByRole('button', { name: 'Wardrobe', exact: true }).click();
+  await page.clock.runFor(500);
+  await expect(
+    page.getByRole('dialog', { name: 'Character Select' }),
+  ).toBeVisible();
+  await expect(windows).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await profile.click();
+  await page.clock.runFor(500);
+  await expect(windows.locator('iframe')).toBeVisible();
+});
+
 test('wardrobe tabs, choices, and focus work by keyboard on mobile', async ({
   page,
   browserName,

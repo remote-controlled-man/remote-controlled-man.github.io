@@ -96,7 +96,7 @@ export function mountDesktop(root: HTMLElement) {
     launch.disabled = Boolean(
       panel && !panel.signal && !panel.reader?.canOpen && !panel.frame?.canOpen,
     );
-    back.disabled = !panel && !index.open;
+    back.disabled = !panel && !index.open && profileGreeting === undefined;
   }
 
   function cancelProfileGreeting() {
@@ -104,6 +104,7 @@ export function mountDesktop(root: HTMLElement) {
     window.clearTimeout(profileGreeting);
     profileGreeting = undefined;
     delete character.dataset.reaction;
+    syncControls();
   }
 
   function select(stop: HTMLAnchorElement) {
@@ -144,6 +145,11 @@ export function mountDesktop(root: HTMLElement) {
   }
 
   function goBack() {
+    if (profileGreeting !== undefined) {
+      cancelProfileGreeting();
+      profile.focus({ preventScroll: true });
+      return;
+    }
     if (index.open) {
       index.close();
       return;
@@ -494,6 +500,7 @@ export function mountDesktop(root: HTMLElement) {
         character.dataset.reaction = 'nod';
         sound('select');
         profileGreeting = window.setTimeout(() => open(link), 320);
+        syncControls();
         return;
       }
     }
@@ -524,7 +531,7 @@ export function mountDesktop(root: HTMLElement) {
       return;
 
     const key = event.key.toLowerCase();
-    if ((key === 'escape' || key === 'b') && (panel || index.open)) {
+    if ((key === 'escape' || key === 'b') && !back.disabled) {
       event.preventDefault();
       goBack();
     } else if (
@@ -552,13 +559,13 @@ export function mountDesktop(root: HTMLElement) {
     '.console-character[data-character-station]',
   );
   if (titleCharacter) mountCharacter(titleCharacter, sound);
-  new MutationObserver(() => {
-    if (index.open) cancelProfileGreeting();
+  const dialogs = new MutationObserver(() => {
+    if (root.querySelector('dialog[open]')) cancelProfileGreeting();
     syncControls();
-  }).observe(index, {
-    attributes: true,
-    attributeFilter: ['open'],
   });
+  for (const dialog of root.querySelectorAll('dialog')) {
+    dialogs.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  }
   document.addEventListener('terminal:boarded', () => {
     if (location.hash === signalFragment) restorePanel();
   });
