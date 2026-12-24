@@ -6,6 +6,17 @@ function waitForShelfPaint(page) {
   return page.screenshot({ clip: { x: 0, y: 0, width: 1, height: 1 } });
 }
 
+// Playwright's default assertion backoff can sleep through the end of a
+// one-second animation. Keep the normal assertion timeout and the real playback.
+function expectPlaybackFinished(player, action) {
+  return expect
+    .poll(() => player.isHidden(), {
+      message: `Wait for the shelf player to hide after ${action}`,
+      intervals: [100],
+    })
+    .toBe(true);
+}
+
 async function reloadHistoryEntry(page) {
   // The Firefox automation command can navigate instead of reloading the entry.
   await Promise.all([
@@ -469,16 +480,17 @@ test('the cabinet projects a film, slots a cartridge and ejects it on B, respect
   const back = page.locator('[data-pc-action=back]');
   await expect(open).toBeEnabled();
   await open.click();
-  await expect(life.getByRole('status')).toHaveText('Starting projector');
+  const player = life.getByRole('status');
+  await expect(player).toHaveText('Starting projector');
   await expect(open).toBeDisabled();
-  await expect(life.getByRole('status')).toBeHidden();
+  await expectPlaybackFinished(player, 'projector startup');
   await back.click();
   await life.getByRole('link', { name: /Game cartridge 01/ }).click();
-  await expect(life.getByRole('status')).toHaveText('Inserting cartridge');
-  await expect(life.getByRole('status')).toBeHidden();
+  await expect(player).toHaveText('Inserting cartridge');
+  await expectPlaybackFinished(player, 'cartridge insertion');
   await back.click();
-  await expect(life.getByRole('status')).toHaveText('Ejecting cartridge');
-  await expect(life.getByRole('status')).toBeHidden();
+  await expect(player).toHaveText('Ejecting cartridge');
+  await expectPlaybackFinished(player, 'cartridge ejection');
   await expect(
     life.getByRole('link', { name: /Game cartridge 01/ }),
   ).toBeFocused();
@@ -492,7 +504,7 @@ test('the cabinet projects a film, slots a cartridge and ejects it on B, respect
   await expect(
     life.getByRole('heading', { name: 'Dave the Diver' }),
   ).toBeVisible();
-  await expect(life.getByRole('status')).toBeHidden();
+  await expect(player).toBeHidden();
 });
 
 test('opening a film or game keeps the shelf still until the player covers it', async ({
@@ -562,11 +574,11 @@ test('opening a film or game keeps the shelf still until the player covers it', 
     expect(handoff.playing).toEqual(handoff.before);
     expect(handoff.coverOpacity).toBe(1);
     expect(Math.abs(handoff.shift)).toBeLessThan(1);
-    await expect(player).toBeHidden();
+    await expectPlaybackFinished(player, `opening ${name}`);
     await expect(page.getByRole('article')).toContainText(name);
     await page.getByRole('link', { name: 'Back to shelf' }).click();
     await expect(pick).toBeFocused();
-    await expect(player).toBeHidden();
+    await expectPlaybackFinished(player, `closing ${name}`);
   }
 });
 
@@ -652,7 +664,7 @@ test('returning a cartridge never exposes the shelf before the deck covers the s
     hidden: true,
     covered: true,
   });
-  await expect(page.getByRole('status')).toBeHidden();
+  await expectPlaybackFinished(page.getByRole('status'), 'cartridge ejection');
   await expect(scene).toBeHidden();
   await expect(
     page.getByRole('link', { name: /Game cartridge 01/ }),
@@ -873,7 +885,7 @@ test('turning an open cover keeps the player out of the way, even across shelves
   const player = life.getByRole('status');
   await life.getByRole('link', { name: /Interstellar/ }).click();
   await expect(player).toHaveText('Starting projector');
-  await expect(player).toBeHidden();
+  await expectPlaybackFinished(player, 'projector startup');
   await life.getByRole('link', { name: 'Next cover' }).click();
   await expect(life.getByRole('article')).toContainText('Lock, Stock');
   await waitForShelfPaint(page);

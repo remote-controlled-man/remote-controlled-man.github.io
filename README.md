@@ -98,7 +98,17 @@ The documentation exception covers only those two exact paths. Files under `publ
 
 For a content push, CI also compares the current tree with the last successful Pages push to `main`. If a previous code change failed or was cancelled and is still pending, the new push runs the full suite. A missing baseline also triggers full checks.
 
-Full checks build the site once. Four parallel jobs unpack the same Pages artifact and run Chromium, Firefox, desktop WebKit and mobile WebKit with two workers each. All four must pass before deployment. Each job logs individual test durations. To reproduce a single job locally after `npm run verify`, run `npm run test:browser -- --project=mobile-webkit --workers=2 --fully-parallel --forbid-only --reporter=list` with the relevant project name.
+Full checks build the site once. Six parallel jobs test the same Pages artifact with two workers each. Chromium and Firefox each run one job. Playwright splits desktop WebKit and mobile WebKit into two jobs each. All six must pass before deployment.
+
+The browser log lists every test duration. The [timing reporter](scripts/slow-steps.mjs) also prints the five slowest browser actions or assertions in each run and adds them to the GitHub Actions job summary. No trace files are uploaded.
+
+After `npm run verify`, use the project and shard from the job name to reproduce it locally. This command runs the first half of mobile WebKit.
+
+```sh
+npm run test:browser -- --project=mobile-webkit --shard=1/2 --workers=2 --fully-parallel --forbid-only
+```
+
+Omit `--shard` to run the whole browser project.
 
 Pull requests never deploy. To restore a previous site version, revert the relevant source commit and let the workflow redeploy it.
 

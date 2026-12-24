@@ -5,6 +5,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: 'tests/browser',
+  reporter: [['list'], ['./scripts/slow-steps.mjs']],
   use: { baseURL },
   projects: [
     {

@@ -49,16 +49,18 @@ test('a documentation PR reports a check without installing dependencies or prod
   assert.match(deploy.if, /github\.event_name != 'pull_request'/);
 });
 
-test('full checks run every configured browser project once on the Pages artifact', () => {
+test('full checks run each browser shard once on the Pages artifact', () => {
   const { build, browser } = workflow.jobs;
   assert.equal(browser.needs, 'build');
   assert.equal(browser.if, "needs.build.outputs.scope == 'full'");
   assert.equal(browser.strategy['fail-fast'], false);
-  const projects = playwright.projects.map(({ name, use }) => ({
-    project: name,
-    engine: use.browserName ?? use.defaultBrowserType,
-  }));
-  assert.deepEqual(browser.strategy.matrix.include, projects);
+  const shards = playwright.projects.flatMap(({ name, use }) => {
+    const engine = use.browserName ?? use.defaultBrowserType;
+    const parts = engine === 'webkit' ? ['1/2', '2/2'] : ['1/1'];
+    return parts.map((shard) => ({ project: name, engine, shard }));
+  });
+  assert.deepEqual(browser.strategy.matrix.include, shards);
+  assert.ok(browser.name.includes('${{ matrix.shard }}'));
   const download = browser.steps.find((step) =>
     step.uses?.startsWith('actions/download-artifact@'),
   );
@@ -76,9 +78,16 @@ test('full checks run every configured browser project once on the Pages artifac
     steps.filter((step) => step.run?.includes('npm run test:browser'));
   assert.equal(runs(build.steps).length, 0);
   assert.equal(runs(browser.steps).length, 1);
-  assert.ok(
-    runs(browser.steps)[0].run.includes('--project=${{ matrix.project }}'),
-  );
+  const command = runs(browser.steps)[0].run;
+  assert.ok(command.includes('--project=${{ matrix.project }}'));
+  assert.ok(command.includes('--shard=${{ matrix.shard }}'));
+  assert.ok(command.includes('--fully-parallel'));
+  // A CLI reporter override would silently drop the timing summary.
+  assert.ok(!command.includes('--reporter'));
+  assert.deepEqual(playwright.reporter, [
+    ['list'],
+    ['./scripts/slow-steps.mjs'],
+  ]);
 });
 
 test('a full deployment requires a successful browser matrix and content may skip it', () => {
