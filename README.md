@@ -100,7 +100,9 @@ For a content push, CI also compares the current tree with the last successful P
 
 Full checks build the site once. Six parallel jobs test the same Pages artifact with two workers each. Chromium and Firefox each run one job. Playwright splits desktop WebKit and mobile WebKit into two jobs each. All six must pass before deployment.
 
-The four WebKit jobs share an Actions cache of Ubuntu `.deb` downloads keyed by runner image, architecture and Playwright version. Only the first desktop WebKit shard on `main` saves it. On a hit, [the restore script](scripts/restore-webkit-debs.sh) checks each package against the current Ubuntu index. Every job still runs Playwright’s full dependency install. APT downloads any missing, outdated or damaged packages. Compare the cache steps and the install time together when measuring the benefit.
+The four WebKit jobs use the [official Playwright image](https://playwright.dev/docs/docker) with browsers and Ubuntu dependencies preinstalled. They still run `npm ci` for project dependencies. When upgrading Playwright, match the image tag in [pages.yml](.github/workflows/pages.yml) to the `playwright-core` version in `package-lock.json`. The workflow test checks the match. Chromium and Firefox install their own browsers on the runner.
+
+To compare setup times, include the Actions **Initialize containers** step. A fresh runner still pulls and unpacks the image.
 
 The browser log lists every test duration. The [timing reporter](scripts/slow-steps.mjs) also prints the five slowest browser actions or assertions in each run and adds them to the GitHub Actions job summary. No trace files are uploaded.
 
