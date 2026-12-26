@@ -39,6 +39,10 @@ sources:
       en: Running Playwright in Docker
       zh: Playwright 官方 Docker 文档
     url: https://playwright.dev/docs/docker
+  - title:
+      en: The run that published this post · 38s
+      zh: 发布这篇文章的运行记录 · 38 秒
+    url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/51918219519
 ---
 
 I pushed a small change to my personal site the other day and waited ten minutes for it to go live.
@@ -266,3 +270,11 @@ For this site, two minutes and change is plenty fast enough.
 Besides, when all I do is write a post and add a couple of illustrations, the workflow takes a shorter path for content changes. It doesn’t run any of those 352 browser tests.
 
 After all that, I can finally get back to writing.
+
+## Postscript
+
+Once this post went live, I opened GitHub Actions again.
+
+The commit had just four files in it, one Markdown file for each language and the two diagrams above. The content check took 4 seconds. GitHub Actions skipped all 352 browser tests. The whole run took **38 seconds**.
+
+And `Deploy to GitHub Pages`? Still 7 seconds.
