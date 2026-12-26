@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="438" viewBox="0 0 640 438" fill="#eef5ff" font-family="Menlo, Consolas, monospace" font-weight="bold">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#1a2947"/>
+    </pattern>
+    <g id="arrow" fill="none" stroke="#88a1c7" stroke-linejoin="round" stroke-width="3">
+      <path d="M-32 0h64m-8 -7 8 7-8 7"/>
+    </g>
+    <g id="browser">
+      <rect x="-29" y="-23" width="58" height="46" rx="5" stroke="#91b6f1" stroke-width="3" fill="#1d355a"/>
+      <path d="M-28 -10h56" stroke="#91b6f1" stroke-width="3"/>
+      <path d="M-23 -18h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4z" fill="#a5c9ff"/>
+      <path d="m-11 5 7 7 15 -14" fill="none" stroke="#73f0cd" stroke-width="5"/>
+      <text y="57" font-size="22">WebKit</text>
+    </g>
+    <g id="gauge">
+      <rect x="32" y="0" width="576" height="12" rx="3" fill="#324768"/>
+      <path d="M164 -3v18m133 -18v18m132 -18v18m133 -18v18" stroke="#101c36" stroke-width="2"/>
+    </g>
+    <g id="download">
+      <path d="M-24 8v15h48V8M0 -23V8m-12 -12L0 8 12 -4" stroke="currentColor" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect width="640" height="438" fill="#101c36"/>
+  <rect width="640" height="438" fill="url(#grid)"/>
+
+  <g font-size="25">
+    <text x="32" y="47">228 × .deb</text>
+    <text x="608" y="47" text-anchor="end" fill="#ffc16b">43.5 s</text>
+    <g transform="translate(0 65)">
+      <use href="#gauge"/>
+      <rect x="32" width="576" height="12" rx="3" fill="#ffc16b"/>
+      <path d="M164 0v12m133 -12v12m132 -12v12m133 -12v12" stroke="#101c36" stroke-width="2"/>
+    </g>
+    <text x="32" y="263">playwright:v1.57.0-noble</text>
+    <text x="608" y="263" text-anchor="end" fill="#73f0cd">22.5 s</text>
+    <g transform="translate(0 281)">
+      <use href="#gauge"/>
+      <rect x="32" width="298" height="12" rx="3" fill="#73f0cd"/>
+      <path d="M164 0v12m133 -12v12" stroke="#101c36" stroke-width="2"/>
+    </g>
+  </g>
+
+  <g transform="translate(0 132)" font-size="22" text-anchor="middle">
+    <use href="#download" x="80" color="#ffc16b"/>
+    <text x="80" y="57">cache</text>
+    <use href="#arrow" x="160"/>
+    <g transform="translate(240 0)" stroke="#ffc16b" fill="none" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 -26 22 -17v16c0 10-8 19-22 26C-14 18-22 9-22-1v-16z" fill="#3d3240"/>
+      <path d="m-10 -2 7 7 13-14"/>
+    </g>
+    <text x="240" y="57">SHA-256</text>
+    <use href="#arrow" x="320"/>
+    <g transform="translate(400 0)" stroke="#ffc16b" fill="#3d3240" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M-21 -3 0 -12 21 -3v20L0 26l-21-9z"/>
+      <path d="M-21 -3 0 6 21 -3M0 6v20"/>
+      <path d="M-21 -3-30-15l20-9 10 12L10-24l20 9-9 12L0-12z"/>
+    </g>
+    <text x="400" y="57">dpkg</text>
+    <use href="#arrow" x="480"/>
+    <use href="#browser" x="560"/>
+  </g>
+
+  <path d="M28 218h584" fill="none" stroke="#435a7e" stroke-width="2" stroke-dasharray="4 7"/>
+  <g transform="translate(0 348)" font-size="22" text-anchor="middle">
+    <use href="#download" x="100" color="#73f0cd"/>
+    <text x="100" y="57">docker pull</text>
+    <use href="#arrow" x="210"/>
+    <g transform="translate(320 0)">
+      <rect x="-31" y="-23" width="62" height="46" fill="#133e46" rx="3" stroke-width="3.5" stroke="#73f0cd"/>
+      <path d="M-23 -15v30m46-30v30" stroke-width="3" stroke="#73f0cd"/>
+      <path d="M-8 -12v24L12 0z" fill="#73f0cd"/>
+    </g>
+    <text x="320" y="57">start</text>
+    <use href="#arrow" x="440"/>
+    <use href="#browser" x="560"/>
+  </g>
+</svg>

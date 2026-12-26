@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" font-family="Menlo, Consolas, monospace" fill="#eef5ff">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="#1a2947"/>
+    </pattern>
+    <g id="folder" transform="translate(-29 -30)">
+      <path fill="#88b7ff" d="M0 4h5V0h20v5h7v4h22v5h4v26h-5v5H5v-5H0z"/>
+      <path fill="#e1efff" d="M6 14h46v19H6z"/>
+      <path fill="#467be1" d="M0 20h58v20h-5v5H5v-5H0z"/>
+      <path fill="#99c6ff" d="M6 26h14v4H6z"/>
+      <text x="29" y="75" font-size="21" text-anchor="middle">dist/</text>
+    </g>
+    <g id="finish" transform="translate(-23 -27)">
+      <path fill="#a1b4d1" d="M0 0h5v43h-5zM-6 43h18v4H-6z"/>
+      <path fill="#eaf4ff" d="M5 0h44v33H5z"/>
+      <path fill="#253a5b" d="M5 0h11v11H5zm22 0h11v11H27zM16 11h11v11H16zm22 0h11v11H38zM5 22h11v11H5zm22 0h11v11H27z"/>
+      <text x="23" y="72" font-size="21" text-anchor="middle">Pages</text>
+    </g>
+    <g id="slot">
+      <rect x="146" y="-22" width="348" height="44" rx="8" fill="#1c3050" stroke="#385476" stroke-width="1.5"/>
+      <rect x="146" y="-15" width="5" height="30" rx="2" fill="currentColor"/>
+      <path d="M423 -13v26" stroke="#4a6184" stroke-width="1.5"/>
+    </g>
+    <g id="route" fill="none" stroke="currentColor" stroke-width="3">
+      <path d="M116 0h22m356 0h30"/>
+      <path d="m131 -6 7 6-7 6" stroke-linejoin="round"/>
+    </g>
+    <g id="six">
+      <use href="#route"/>
+      <use href="#slot"/>
+    </g>
+  </defs>
+
+  <rect width="640" height="480" fill="#101c36"/>
+  <rect width="640" height="480" fill="url(#grid)"/>
+  <g font-size="23" font-weight="bold">
+    <g transform="translate(0 57)" color="#ffc16b">
+      <use href="#folder" x="57"/>
+      <use href="#finish" x="583"/>
+      <path d="M96 0h20m408 0h16m-7 -6 7 6-7 6" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/>
+      <use href="#route"/>
+      <use href="#slot"/>
+      <text x="168" y="8">Playwright</text>
+      <text x="459" y="8" text-anchor="middle" fill="currentColor">304</text>
+    </g>
+    <path d="M26 127h588" fill="none" stroke="#435a7e" stroke-width="2" stroke-dasharray="4 7"/>
+
+    <g color="#70dfc4">
+      <use href="#folder" x="57" y="299"/>
+      <use href="#finish" x="583" y="299"/>
+      <path d="M96 299h20M116 164v270M524 164v270M524 299h16m-7 -6 7 6-7 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="currentColor">
+        <circle cx="116" cy="299" r="5"/>
+        <circle cx="524" cy="299" r="5"/>
+      </g>
+      <use href="#six" y="164"/>
+      <use href="#six" y="218"/>
+      <use href="#six" y="272"/>
+      <use href="#six" y="326"/>
+      <use href="#six" y="380"/>
+      <use href="#six" y="434"/>
+      <text x="168" y="172">Chromium</text>
+      <text x="168" y="226">Firefox</text>
+      <text x="168" y="280">WebKit</text>
+      <text x="168" y="334">WebKit</text>
+      <text x="168" y="388">Mobile WebKit</text>
+      <text x="168" y="442">Mobile WebKit</text>
+      <g fill="#b4c8e7" text-anchor="end" font-size="21">
+        <text x="406" y="280">1/2</text>
+        <text x="406" y="334">2/2</text>
+        <text x="406" y="388">1/2</text>
+        <text x="406" y="442">2/2</text>
+      </g>
+      <g fill="currentColor" text-anchor="middle">
+        <text x="459" y="172">76</text>
+        <text x="459" y="226">76</text>
+        <text x="459" y="280">38</text>
+        <text x="459" y="334">38</text>
+        <text x="459" y="388">38</text>
+        <text x="459" y="442">38</text>
+      </g>
+    </g>
+  </g>
+</svg>
