@@ -830,6 +830,17 @@ body:has(.reader-toolbar .reader-arcade-return)
   .blog-timeline {
     --top: 7px;
   }
+  /* Leave room for a two-line title in the cabinet's short viewport. */
+  .pc-reader .reader-blog .reader-directory {
+    padding-block: 4px;
+  }
+  .pc-reader .blog-day {
+    padding-block: 2px;
+  }
+  .pc-reader .blog-timeline .reader-row {
+    padding-block: 4px;
+    row-gap: 2px;
+  }
 }
 
 .desktop-document

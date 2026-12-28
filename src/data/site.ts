@@ -53,7 +53,7 @@ export const profile = {
 };
 
 // Public merged PRs outside my own repositories, including those not featured below.
-const upstream = { prs: 199, projects: 38, asOf: '2026-12-23' };
+const upstream = { prs: 217, projects: 42, asOf: '2026-12-27' };
 
 export const copy = {
   en: {
@@ -334,6 +334,30 @@ export const contributions = [
     en: 'Added OpenCode support, including plugin installation and tracking for session and tool-call events.',
     zh: '给 OpenLIT 接入 OpenCode，支持插件安装，并记录会话和工具调用事件。',
     category: 'TOOLING',
+  },
+  {
+    project: 'RUA',
+    number: '#559',
+    url: 'https://github.com/Hebbian-Robotics/rua/pull/559',
+    en: 'Kept a robot’s task history from picking up events from another robot when both exports lacked robot IDs.',
+    zh: '合并任务记录时，如果两台机器人都没有 ID，过去会把一台的操作记到另一台名下。现在会按导出来源区分。',
+    category: 'RELIABILITY',
+  },
+  {
+    project: 'RAG-Anything',
+    number: '#534',
+    url: 'https://github.com/HKUDS/RAG-Anything/pull/534',
+    en: 'When image captioning fails, the next query retries it instead of reusing an answer that missed the image.',
+    zh: '图片描述生成失败后，再问同一个问题会重新读图，避免一直复用缺少图片信息的答案。',
+    category: 'RELIABILITY',
+  },
+  {
+    project: 'GPT Researcher',
+    number: '#2542',
+    url: 'https://github.com/assafelovic/gpt-researcher/pull/2542',
+    en: 'Kept usable SearxNG results when one hit had a malformed URL or a non-text snippet.',
+    zh: '一条搜索结果的网址或摘要格式有误时，保留同一批里其他可用的 SearxNG 结果。',
+    category: 'RELIABILITY',
   },
   {
     project: 'Opik',
