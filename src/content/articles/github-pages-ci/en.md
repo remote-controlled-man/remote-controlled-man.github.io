@@ -43,6 +43,26 @@ sources:
       en: The run that published this post · 38s
       zh: 发布这篇文章的运行记录 · 38 秒
     url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/51918219519
+  - title:
+      en: Installing 275 packages on a cache miss
+      zh: 一次 npm 缓存未命中时的安装记录
+    url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/51267776363/job/158364975682
+  - title:
+      en: The full run before the Wiki fix · 3m 04s
+      zh: 修复 Wiki 之前的完整部署 · 3 分 04 秒
+    url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/52251741029
+  - title:
+      en: The Wiki fix and the stalled npm cache download · 3m 24s
+      zh: 修复 Wiki 时 npm 缓存下载停滞 · 3 分 24 秒
+    url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/52750399342
+  - title:
+      en: First full run with npm caching disabled · 3m 05s
+      zh: 关闭 npm 缓存后的首次完整部署 · 3 分 05 秒
+    url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/52752982289
+  - title:
+      en: What setup-node caches
+      zh: setup-node 的缓存范围和配置
+    url: https://github.com/actions/setup-node#caching-global-packages-data
 ---
 
 I pushed a small change to my personal site the other day and waited ten minutes for it to go live.
@@ -278,3 +298,36 @@ Once this post went live, I opened GitHub Actions again.
 The commit had just four files in it, one Markdown file for each language and the two diagrams above. The content check took 4 seconds. GitHub Actions skipped all 352 browser tests. The whole run took **38 seconds**.
 
 And `Deploy to GitHub Pages`? Still 7 seconds.
+
+## Turning off npm caching
+
+When I wrote about switching to the Playwright image, I said I could still run `npm ci` as usual. A few days later I went back to see how long “as usual” took.
+
+I’d fixed some overlapping text on the Wiki page and added a test for it. One test across four browser configurations took me from 352 to 356. The deploy took 3 minutes and 24 seconds.
+
+The slowest of those four new tests took a second. Meanwhile, the machine building the site spent 22 seconds restoring a 50 MB npm cache. I scrolled down a dozen lines in the download log and the number on the screen was still `84.1%`.
+
+I found an older run with a cache miss. Same lockfile, same versions of Ubuntu and Node. It took `npm ci` 4.63 seconds to install 275 packages.
+
+Back in the log for the Wiki fix, after those 22 seconds were up, `npm ci` took another 4.66 seconds.
+
+This felt familiar. I’d had all 228 `.deb` files sitting on disk and still had to unpack and install them. Here, `setup-node` was saving the packages npm had downloaded. Each machine still had to build its own `node_modules`.
+
+To be fair, the other six machines on that same run had restored the cache in a second or two. I’d picked the worst possible example.
+
+I replaced `cache: npm` with `package-manager-cache: false` in both the build and browser jobs and left `npm ci` alone.
+
+Seven machines install dependencies on every full run. One builds the site and six run browser tests. I compared the previous three full runs with caching on (21 jobs, including misses) with the first run with it off (7 jobs).
+
+For each job, I added the time spent looking up and restoring the cache to the time for `npm ci`. Then I took the median for each group.
+
+| Median (s)   | Cache on | Cache off |
+| :----------- | -------: | --------: |
+| npm ci alone |     3.82 |      4.44 |
+| Total        |     5.95 |      4.44 |
+
+Going by `npm ci` alone, I’d made things 0.62 seconds slower. But by the time that clock starts, the cache has already finished downloading.
+
+All 356 tests passed on the first try. The deploy took **3 minutes and 5 seconds**. That’s 19 seconds quicker than the Wiki fix. Go back one more run and I’d deployed in 3 minutes and 4 seconds with caching on.
+
+I can’t tell how much of those 19 seconds I saved by turning off the cache. For WebKit’s 228 packages I went looking for an image with everything preinstalled. For these 275 npm packages, I’ll take the five seconds and install them every time.
