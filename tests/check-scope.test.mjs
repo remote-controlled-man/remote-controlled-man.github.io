@@ -49,6 +49,21 @@ test('a documentation PR reports a check without installing dependencies or prod
   assert.match(deploy.if, /github\.event_name != 'pull_request'/);
 });
 
+test('build and browser jobs run npm ci without a shared npm cache', () => {
+  for (const job of ['build', 'browser']) {
+    const { steps } = workflow.jobs[job];
+    const setup = steps.find((step) =>
+      step.uses?.startsWith('actions/setup-node@'),
+    );
+    assert.equal(setup.with.cache, undefined, job);
+    assert.equal(setup.with['package-manager-cache'], false, job);
+    assert.ok(
+      steps.some((step) => step.run === 'npm ci'),
+      job,
+    );
+  }
+});
+
 test('full checks run each browser shard once on the Pages artifact', () => {
   const { build, browser } = workflow.jobs;
   assert.equal(browser.needs, 'build');
