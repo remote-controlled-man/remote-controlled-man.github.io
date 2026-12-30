@@ -35,23 +35,9 @@ I stopped at that detail when I was reading the RUA-RSI paper. The bowls stayed 
 
 What, exactly, had it been practicing?
 
-## I gave a coding agent some extra time once
+In an earlier experiment I’d given two coding agents the same code and the whole conversation leading up to it. I had one spend eight model calls writing notes for the next task. By the time both agents finished that task, the notes still hadn’t paid for themselves.
 
-A while back I ran a little experiment on recursive self-improvement, or RSI. The idea sounded reasonable enough to me.
-
-A coding agent has just finished a change. It’s taken a few wrong turns, figured things out and finally got the tests to pass. While all of that is still in context, why not have it write down what worked? Maybe it’ll save itself a few detours on the next change.
-
-I took a programming task with several stages and made two copies of the code and conversation at the end of stage one. One agent went straight to work on the next stage. The other wrote a recap first.
-
-The first agent passed every test in 7 model calls. The other spent 8 calls on the recap, 5 on its first attempt and another 4 dealing with feedback from the tests. That came to 17.
-
-At the time I was mostly interested in how many tasks it would take to earn back those 8 calls.
-
-After reading RUA-RSI, I wanted to go back and see what the agent had actually done with them.
-
-Both agents already had the code and the full conversation. If a familiar problem came up, the first agent could scroll back and look it up too. How much could the second one learn by going over the same material ahead of time?
-
-The robot arm gets to do something a little different.
+I kept wondering how many tasks it would take to earn back those eight calls. Watching the arm practice gave me a different idea. What if the agent spent those calls trying things it had never tried before?
 
 ## Some things you have to try
 
@@ -63,9 +49,7 @@ There’s a task like this in the appendix. The agent tried the sideways push in
 
 ![On the left a sideways push leaves one pip facing up. On the right the die rolls onto another face, bringing four pips to the top.](./assets/slide-roll.svg 'The die moved in both cases. The pips are illustrative. They give you a way to tell at a glance which move actually turned it over.')
 
-Now there’s something I’d write down.
-
-Going in, the agent had a few photos, the instructions and whatever it already knew about how things move. Now it had also seen one way its first idea could fail.
+The agent could have scrolled through its entire conversation and never found out how that die would move on that table. Now it knew at least one thing about the table it had built. Push from the side and the die slides.
 
 Of course, the friction of the simulated tabletop was a guess. The real foam might give a little more or less under pressure. The very same move could still fail on the real table.
 
@@ -97,27 +81,21 @@ What I’d like the agent to take away from practice is a habit of looking at th
 
 The RUA-RSI team tried something along those lines. They shifted objects in the simulated scene, even moving the target as the gripper approached, to see where the procedure first broke down. The agent on the real robot got a set of steps, checks and ways to recover when something went wrong.
 
-There’s another detail I liked. When it’s time to use the real arm, they start a fresh agent session.
-
-That agent can’t scroll back through all the trial and error that went into rehearsal. It has the instructions and the procedures it’s been handed, and it can take a fresh look at the table.
-
-That’s a pretty good test of the notes.
+When it’s time to use the real arm, a fresh session takes over. It can’t scroll through the trial and error. It has the instructions left by the rehearsal agent and a fresh view of the table. That’s a pretty good test of the notes.
 
 ## Would I bother if I only needed it once?
 
-I went right back to doing the math when I got to the results.
+I nearly went straight to the stopwatch again.
 
-On the block sorting task, the agent figuring things out on the real arm succeeded twice in five tries. The one that had rehearsed got all five.
+For the task of sorting blocks into bowls, the agent working things out on the real arm (Online) averaged 8.7 minutes per attempt. The agent that had practiced (RUA-RSI) averaged 8.3. Going by the rounded figures in the paper, that’s a difference of about 24 seconds.
 
-Then I looked at the average time per attempt. 8.7 minutes versus 8.3.
+But the Online agent got the job done twice in five attempts. The one that practiced got all five. Three times, the clock stopped with the job still unfinished.
 
-A whole 24 seconds.
+![Online succeeded twice in five attempts and averaged 8.7 minutes per attempt. RUA-RSI succeeded five times in five attempts and averaged 8.3 minutes.](./assets/live-trials.svg 'The Online and RUA-RSI columns in Table A7. Times on the real arm include failed attempts. The five RUA-RSI trials shared one rehearsal, timed separately.')
 
-![Without rehearsal, the arm succeeded in two of five attempts and averaged 8.7 minutes. With rehearsal it succeeded in five of five and averaged 8.3 minutes.](./assets/live-trials.svg 'Top row, straight to the arm. Bottom row, after rehearsal. The times cover only the average run on the real arm. All five attempts in the bottom row shared one set of preparations.')
+To figure out how long I’d wait for a clean table, I’d need to know what happens after a failure and how long a reset takes. Practice takes time too. Across the study the authors put rehearsal at about eight minutes per scene and roughly four times the cost of running the live agent. They don’t give that estimate for the blocks alone.
 
-Both clocks started at the live stage. Building the simulation, trying things out and choosing a procedure all took time too. Across the study, the authors put rehearsal at about eight minutes per scene and roughly four times the cost of running the live agent. They don’t give that particular estimate for sorting blocks.
-
-If I just wanted the arm to clear my desk once, I’d have a hard time justifying the wait on the strength of those 24 seconds.
+If I only wanted my desk cleared once, I’d have a hard time justifying the wait on the strength of those 24 seconds.
 
 It gets more interesting if the arm has the same job tomorrow and the day after, with the blocks in different places each time. In the paper, the researchers did the prep work once for each block task and used the selected procedure for all five trials.
 
@@ -129,26 +107,22 @@ If a robot called me over every few minutes to give it a hand, I’d soon be tem
 
 The next time I watch a demo of a robot working through a series of tasks, I’ll be curious about the bits where someone walks over to stand something back up. Did those make the cut? Over a whole afternoon, how long did the arm work on its own, and how often did someone have to come over and help?
 
-## Back to my RSI experiment
+## What if I spent those eight calls looking for bugs?
 
-If I ran the coding experiment again, I’d add a third group.
+I’d like to run that coding experiment again. One agent goes straight to the next task. Another spends eight calls writing up its notes first. I’d give a third agent those same eight calls and ask it to break the code it just wrote.
 
-I’d keep the original two and give the third agent the same 8 calls I spent on the recap. This time I’d ask it to try to break the code it just wrote.
-
-Say it’s just added validation for a configuration option. Try loading a config file from an older release. Put the old and new names in the same file and give them conflicting values. Read the file in, save it again and see if anything quietly changed.
+Say it’s just renamed a configuration option and still has to support the old name. Try loading a config file from an older release. Put both names in the same file and give them conflicting values. Read the file in, save it again and see if anything quietly changed.
 
 If it finds a bug, leave behind a test that reproduces it. If it discovers it has no idea which name should win when both are present, write that down too. Next time it can ask a little earlier.
 
-Then I’d give all three groups the same follow-up task and see if any of those tests came in handy.
+Both the notes and the tests have to be in before I show either agent the next task. Otherwise I could easily give one a head start on the assignment and count that as learning. Then I’d give all three the same task and see if those tests came in handy.
 
-I’d add one restriction. The third agent can’t see the next task while it’s trying to break things. It’d be awfully easy to give it a head start on the assignment and count that as learning.
+Would that save me any calls? I have no idea. The agent might spend all eight finding edge cases that never come up again.
 
-Would it save any calls? I have no idea. It might spend all 8 finding edge cases that never come up again.
-
-Still, given a choice between another page of lessons learned and a test, I’d love to see it hand me a test that says something like this.
+Still, given a choice between another page of lessons learned and a test I could run, I’d love to get a test that says something like this.
 
 **This worked fine yesterday. I changed one input and it broke.**
 
-If that test catches something on the next change that would’ve taken me half a day to track down, I’m happy to spend the 8 calls.
+If that test catches something on the next change that would’ve taken me half a day to track down, I’m happy to spend the eight calls.
 
 My earlier experiment · <a href="/blog/agent-rsi/" target="_blank" rel="noopener">Is a coding agent’s recap worth the extra calls? ↗</a>

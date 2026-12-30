@@ -30,13 +30,15 @@ sources:
     date: 2026-10-15
 ---
 
-Four bugs, three fixes with the old debugging Skill, four with the new one. That’s a result I got with skillfit, a tool I wrote to compare two versions of a Skill on the same tasks.
+Four bugs. Three fixes with the old debugging Skill, four with the new one.
 
-But the question I wanted to answer was a little different. Tomorrow, when a bug I’ve never seen lands on my desk, which Skill should I give Codex?
+A Skill here is a set of instructions Codex reads when it’s tracking down a bug. I tried editing those instructions and compared the two versions with skillfit, a tool I wrote.
+
+That looks like an easy decision. But when a bug I’ve never seen lands on my desk tomorrow, which Skill should I give Codex?
 
 Put the column headings back on the table and you can see the problem. The 75% belonged to my third revision. The 100% belonged to my fourth. **The original Skill I was thinking of replacing wasn’t in that comparison.**
 
-![On October 13, v3 fixed three of four bugs and v4 fixed four. The next day the original and v4 both passed 40 of 40 runs.](./assets/comparisons.svg 'The first comparison was against v3. The next day I tested against the original on fresh bugs, five runs per bug.')
+![On October 13, v3 fixed three of four bugs and v4 fixed four. The next day the original and v4 both passed 40 of 40 runs.](./assets/comparisons.svg 'The 3/4 score belongs to v3. The next comparison put v4 up against the original on eight fresh bugs, five runs each.')
 
 ## We got abcd. Why did the fix fail?
 
@@ -60,11 +62,11 @@ I can easily imagine stopping at `abcd` when reviewing the fix. If I’m writing
 
 In v4 I added a reminder to check public return values, especially when callbacks can change state before a function returns. This time the patch passed the sixth check. The other three tasks stayed green.
 
-That accounts for the entire 25 percentage point gain. **I’d seen the failure, revised the instructions in light of it, then tried the same task again.** That was enough for me to keep working with v4. I still needed a comparison against the Skill I actually used.
+That one check took the pass rate from 75% to 100%. **I’d seen the failure, revised the instructions in light of it, then tried the same task again.** That was enough for me to keep working with v4. I still needed a comparison against the Skill I actually used.
 
 ## A tie would be fine if it saved enough tokens
 
-On October 14, I compared v4 with the original on eight previously selected bugs in p-map and quick-lru. Five attempts per version per bug. Both passed 40 out of 40.
+The independent validation report dated October 14 compares v4 with the original on eight previously selected bugs in p-map and quick-lru. Five attempts per version per bug. Both versions passed all 40 runs.
 
 I’d be willing to switch for a reliable 10% saving even if we didn’t fix an extra bug. The measure I picked was **uncached input tokens per successful run**. Add up all the uncached input, including anything spent on failed attempts, and divide by the number of successes. On these eight tasks, v4 saved 16.82%.
 
@@ -76,7 +78,7 @@ The interval ran from 7.69% to 26.26%. The report said `inconclusive`, which I t
 
 ![The 95% interval for savings on uncached input runs from 7.69% to 26.26%, with a point estimate of 16.82%. It straddles 10%.](./assets/savings.svg 'The dashed line is the 10% threshold I set in advance. The lower bound falls short by 2.31 percentage points.')
 
-## The next comparison stopped at call twelve
+## The next comparison stopped after twelve runs
 
 On October 15, I tried another set of bugs, again comparing the original with v4. Both went five for five on the first task. The second involved p-timeout, which lets callers supply their own timer functions. On the first pair, the original passed six checks and v4 passed three.
 
@@ -102,7 +104,7 @@ Ordinary timers worked with the v4 patch. But a caller can supply a function cre
 
 I used Node’s `vm` to create a pair of timer functions in a different environment and tried both patches offline. With the original Skill’s patch, the promise fulfilled and the timer was cleared. With v4’s patch, the promise rejected. That check helped explain the failure. It didn’t count as another scored task.
 
-I’d allowed up to 80 calls. The run stopped after 12, and this time skillfit said `reject`. One failure can’t tell me that v4 is generally worse. It did meet the stopping rule I’d set up front. **On the same task, the new patch broke something the original handled correctly.** Even a perfect run on every remaining task would leave that caller with a broken timer.
+One attempt by Codex with one version of the Skill counted as a run. I’d allowed up to 80 runs across both versions. We stopped after 12, and this time skillfit said `reject`. One failure can’t tell me that v4 is generally worse. It did meet the stopping rule I’d set up front. **On the same task, the new patch broke something the original handled correctly.** Even a perfect run on every remaining task would leave that caller with a broken timer.
 
 This is also why I count the tokens spent on failed attempts. Across six runs apiece, v4 used almost 6% less uncached input in total. The original succeeded all six times. With v4, only five runs passed. Per successful run, v4 used 13% more.
 

@@ -1,7 +1,7 @@
 ---
 date: 2026-11-17
 title: Where did Qwen3-Omni’s audio options go?
-summary: A Transformers fix I could check with a tiny processor, an array of zeros, and two counts.
+summary: The same silent clip, 100 frames both times. Why did one take up 13 slots and the other 26?
 sources:
   - title:
       en: 'Transformers #50616 — Audio option forwarding'
@@ -34,17 +34,15 @@ audio_kwargs = {
 n_window = 25
 ```
 
-The processor extracts audio features and inserts audio placeholder tokens into the input sequence. Before the patch, this call returned 100 feature frames and 13 placeholders. With the patch, it returned 200 frames and 26 placeholders. My favorite part of the regression is the second case. Take away the padding options and leave the top-level window setting. There are 100 feature frames again, and still 26 placeholders. A check on the feature shape alone would miss what happened to the window setting.
+The processor turns the audio into frames of features. It also reserves space for the audio in the text sequence. I can count those slots by counting the audio placeholder tokens.
 
-```chart
-title: Audio feature frames
-values:
-  Before the fix · 13 placeholder tokens: 100
-  After the fix · 26 placeholder tokens: 200
-caption: Both calls asked the processor to pad 16,000 silent samples to 32,000.
-```
+Before the fix I got 100 frames and 13 slots. Once the options made it through, I got 200 frames and 26 slots. A neat doubling. I could almost convince myself that the frame count told me how many slots to expect.
 
-## Where did the options stop?
+![Before the fix 100 frames yielded 13 placeholders. After the fix, 200 padded frames and 100 unpadded frames both yielded 26.](./assets/window.svg 'From top to bottom, the original call, the fixed call and the fixed call with only the window setting. Compare the two 100-frame rows.')
+
+Now look at the third row. I dropped the padding and kept just `n_window=25` at the top level. Back to 100 frames, still 26 slots. If all I tested was whether padding got me to 200 frames, I could lose the window setting again and never notice.
+
+## How far did the settings get?
 
 The Qwen3-Omni processor was already pulling out the audio options and copying them so it could add the window size. At the handoff to the base processor, it passed along the video options and left the audio options behind. The rest of preprocessing could still run and return a reasonable-looking tensor with the defaults. When a setting seems to have no effect, I like to follow it from the call site. Here the audio feature extractor could do everything right with the arguments it received.
 
@@ -52,10 +50,8 @@ The patch forwards the audio options. There’s also a separate path for estimat
 
 Keeping both forms matters here. Some callers put the window size in the audio options, and others pass it directly. The PR records checks for both forms and for the case where the two disagree. When I change an adapter like this, that last case gives me a way to catch a change in precedence while fixing the call that brought me there.
 
-![Before the fix 100 frames yielded 13 placeholders. After the fix, 200 padded frames and 100 unpadded frames both yielded 26.](./assets/window.svg 'From top to bottom, the original call, the fixed call and the fixed call with only the window setting. Compare the two 100-frame rows.')
+## What if I reuse the same dictionary?
 
-## What I’d keep in the test
+The regression uses the real processor with a tiny configuration. It counts the frames and placeholders, checks the estimate, then takes one more look at the dictionary I passed in. Suppose I set a window size on my first call, reuse the dictionary on my second and expect the default. If the processor slipped that first window size into my dictionary, I just inherited a setting I never asked for. The test checks that the dictionary stays untouched.
 
-The regression uses the real processor with a tiny test configuration. It checks the feature frame count, counts the actual placeholders in the input, and calls the token estimator separately. It also checks that the caller’s dictionary still contains exactly what went in. The processor needs a place to put the window setting. The caller might use that same dictionary again on the next call.
-
-Those checks cover the preprocessing path in the PR. The next time an option goes in and the output looks like the default, I’d look for an input where those two cases are easy to tell apart. An array of zeros was enough here. I just had to know which numbers to look at.
+How well does the model recognize speech? This test couldn’t tell you. I gave it sixteen thousand samples of absolute silence.

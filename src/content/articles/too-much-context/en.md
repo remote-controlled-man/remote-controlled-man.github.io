@@ -1,22 +1,22 @@
 ---
 date: 2025-07-14
 title: The right answer was already in the context
-summary: Two pages give different retry defaults. I’d start by checking which release each page describes.
+summary: Four requests in the log. One guide says three retries, another says five. Which one explains that fourth request?
 sources:
   - title: Chroma — Context Rot
     url: https://www.trychroma.com/research/context-rot
     date: 2025-07-14
 ---
 
-One configuration guide says a failed request can be retried up to three times if you leave `max_retries` unset. The quickstart says five. Say someone running version 1.8 asks me which number to use.
+Suppose you’re using version 1.8 of a library. You’ve left `max_retries` unset. The first request fails and you count four attempts in the log. The manual says three retries by default. The quickstart says five.
 
-I give both pages to an agent. It answers “five” and links to the quickstart. Sure enough, that’s what the page says. Which release is it talking about?
+Say you give both pages to an agent. It answers “five” and links to the quickstart. Every word of the quote checks out. The one thing missing from that paragraph is the version number.
 
 ## Start with the version that’s running
 
 If it’s a bug report, I’d start with the version the user posted. For a service I’m troubleshooting, I’d check which version of the package is actually installed. Then I’d check out the matching tag and follow `max_retries` from where it’s read to where it reaches the client. Searching for the option can turn up a `3` or a `5` right away. I still want to follow the call. The library might default to three while the service reads a five from its own config and passes it in at startup.
 
-Suppose 1.8 uses three when the setting is absent, and the default changes to five in 2.0. Both pages make sense now. I’d answer the user this way. “In 1.8, with `max_retries` unset, a retryable error can trigger up to three more attempts. Including the original request, that’s up to four attempts in total.” I’d keep the word “more.” The person asking may be looking at four requests in their logs and wondering how they got there.
+Suppose the code shows that 1.8 defaults to three retries and 2.0 changed it to five. The manual covers 1.8 and the quickstart covers 2.0. Count those log entries again. The first is the original request. Only the other three are retries. Four log entries alone don’t prove the limit was three. If that last request succeeded, a client allowed five retries would have stopped there too.
 
 ![In the example, version 1.8 makes up to four requests and version 2.0 makes up to six.](./assets/retries.svg 'White marks the initial request. If every failure is retryable, the green retries start at request number two.')
 
@@ -34,4 +34,6 @@ I’d also ask the agent to show me the line where it found the number. An examp
 
 If the two pages describe different releases, I’d put the version where readers can see it or link from the 1.8 guide to the 2.0 release notes. If I change both numbers to five, sooner or later someone on 1.8 will end up counting attempts against the new docs.
 
-The next time an agent gives me a confident number and a link, I’ll check the version behind the link first. Here I’d want two sentences back. One says when 1.8 uses three, and the other says where 2.0 starts using five. With a source for each, I know where to look when the question comes up again.
+I’d send the person on 1.8 two sentences.
+
+> With `max_retries` unset, version 1.8 can try up to three more times on a retryable error, making four requests in all. The five retries in the quickstart are the default starting in 2.0.

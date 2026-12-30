@@ -52,9 +52,12 @@
     <use xlink:href="#shot" x="155" y="135"/>
     <use xlink:href="#pdf" x="155" y="257"/>
     <use xlink:href="#chart" x="155" y="379"/>
-    <use xlink:href="#pdf" x="425" y="135"/>
-    <use xlink:href="#chart" x="425" y="257"/>
-    <use xlink:href="#shot" x="425" y="379"/>
+    <rect x="346" y="95" width="158" height="80" rx="12" fill="#ffd17a"/>
+    <text x="425" y="145" font-size="36">page</text>
+    <rect x="346" y="217" width="158" height="80" rx="12" fill="#72e8ca"/>
+    <text x="425" y="267" font-size="36">graph</text>
+    <rect x="346" y="339" width="158" height="80" rx="12" fill="#9ecbff"/>
+    <text x="425" y="389" font-size="36">shot</text>
     <use xlink:href="#shot" x="695" y="135"/>
     <use xlink:href="#chart" x="695" y="257"/>
     <use xlink:href="#pdf" x="695" y="379"/>

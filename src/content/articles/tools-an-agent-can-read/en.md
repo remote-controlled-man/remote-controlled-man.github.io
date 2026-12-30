@@ -28,13 +28,15 @@ Two comments are enough to show a small bug in Pylint 2.12.2.
 # ???: check this too
 ```
 
-Run Pylint 2.12.2 with `--notes='YES,???'` and you’ll get a note warning for the first line. Both lines should produce one. If I handed this issue to a coding agent, I’d ask it to run the example first. The warning for `YES` tells us Pylint picked up the option. What makes the same rule skip `???`?
+Run Pylint 2.12.2 with `--notes='YES,???'` and you’ll get a note warning for the first line. Both lines should produce one. If I handed this issue to a coding agent, I’d ask it to run the example first. The warning for `YES` tells us Pylint picked up the option. Why does the same rule miss the question marks?
 
 ## Start with the relevant lines
 
 The SWE-agent paper includes a run on this issue. The agent reproduced the bug, searched for the code behind `--notes`, and found a regular expression ending in `\b`. There’s a word boundary between the last letter of `YES` and the colon. The last question mark in `???` and the colon are both punctuation, so there’s no boundary there. At that point I’d know roughly where the fix belongs.
 
-I’d want the agent to see how the expression is put together and where it’s used. SWE-agent’s viewer shows up to 100 lines at a time, with line numbers and a way to jump around. In one comparison on SWE-bench Lite, the authors tried 30 lines, 100 lines, and the whole file. The 100-line version solved the most issues. For this bug, I’d open the file near the code that matches comments. If that first view only shows the expression, I’d jump to the code that uses it. Seeing both gives me a better idea of what the patch might change.
+SWE-agent’s viewer shows up to 100 numbered lines at a time. On SWE-bench Lite the authors compared windows of 30 lines, 100 lines and the entire file. The 100-line version solved the most issues in that comparison.
+
+For this particular bug I’d open one window around the code that matches comments. I want to see how the expression is built and who uses it. If the caller is several hundred lines away I’d jump there and skip everything in between.
 
 ## For this bug, I’d start with a fixed workflow
 
@@ -46,6 +48,8 @@ I’d add one more case. If `???` is the only configured tag, should `# ???+: ch
 
 ## Which decision would I hand over?
 
-If the report reproduces as written, I’d keep the steps in that order. Say the first run produces both warnings. I’d let the agent use the output to decide what to check next. It could verify which version actually ran or check which note settings Pylint picked up, then run the example again. Those leads can take it to different files, and I won’t know which one is worth following until I see the output.
+But say I run the example and both warnings show up. What patch am I supposed to write now? Maybe I installed the wrong version. Maybe a project setting overrode `--notes`. I’d let the agent use the output to decide whether to check the installation or go looking for a config file.
 
-That’s the decision I’d give the agent. I can still set the checks before it starts. The missing `???` warning should appear, `YES` should still work, and there should be a case for `???+`. To compare the two approaches, I’d run them on the same version with the same tests. I’d check the patches first, then look at how many files each approach had to inspect and how often it had to go back for another edit.
+Either way, the checks are the same. Keep the warning for `YES`, catch `???` and let `???+` through when only `???` is configured. To compare the two approaches I’d run those checks on the same Pylint version before counting files opened or revisions needed.
+
+Once I can see how the expression is built and where it’s used, the next thing I want to try fits in one character. A plus sign.

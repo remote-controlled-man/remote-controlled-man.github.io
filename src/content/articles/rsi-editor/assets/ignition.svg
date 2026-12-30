@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="344" viewBox="0 0 800 344">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <g id="trials">
+      <path d="M0 -34H189M0 0H189M0 34H189" stroke="currentColor" stroke-width="6"/>
+      <path d="M0 -44v88M189 -44v88" stroke="#b8d4fa" stroke-width="3"/>
+      <g fill="currentColor" stroke="#101c36" stroke-width="3">
+        <circle cx="189" cy="-34" r="9"/><circle cx="189" cy="0" r="9"/><circle cx="189" cy="34" r="9"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="800" height="344" fill="#101c36"/>
+  <rect width="800" height="344" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <g fill="#b9cbe5" font-size="29">
+      <text x="111" y="47">Start</text><text x="379" y="47">Editor</text>
+      <text x="651" y="47">3 × 50 steps</text>
+    </g>
+    <path d="M28 66H772" stroke="#435679" stroke-width="2"/>
+    <rect x="24" y="158" width="174" height="82" rx="12" fill="#1d3153" stroke="#90b6e4" stroke-width="3"/>
+    <text x="111" y="211" font-size="36">AIDE 47</text>
+    <g fill="none" stroke="#90b6e4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M199 199h27V132h34m-11 -10 11 10 -11 10M226 199v67h34m-11 -10 11 10 -11 10"/>
+      <path d="M490 132h34m-11 -10 11 10 -11 10M490 266h34m-11 -10 11 10 -11 10"/>
+    </g>
+    <rect x="278" y="95" width="198" height="74" rx="10" fill="#163945" stroke="#72ddc3" stroke-width="2"/>
+    <rect x="278" y="229" width="198" height="74" rx="10" fill="#1b3353" stroke="#96c6ff" stroke-width="2"/>
+    <text x="377" y="144" font-size="36" fill="#7ceccc">AIDE 47</text>
+    <text x="377" y="276" font-size="30" fill="#acd2ff">AIDE<tspan dy="6" font-size="27">human</tspan></text>
+    <use xlink:href="#trials" color="#7ceccc" x="557" y="132"/>
+    <use xlink:href="#trials" color="#a4ceff" x="557" y="266"/>
+  </g>
+</svg>

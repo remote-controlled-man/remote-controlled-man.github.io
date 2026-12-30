@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="356" viewBox="0 0 800 356">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <rect id="call" width="25" height="32" rx="5"/>
+    <g id="done" fill="#d7e6ff">
+      <path d="M-64 -11l9 10 17 -21" fill="none" stroke="#7ceccc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="22" font-size="30">68/68</text>
+    </g>
+    <g id="code" stroke="#7ceccc" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-11 -12l-12 12 12 12M11 -12l12 12 -12 12M5 -17l-10 34"/>
+    </g>
+  </defs>
+  <rect width="800" height="356" fill="#101c36"/>
+  <rect width="800" height="356" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <path d="M32 162H768M606 28V328" fill="none" stroke="#415779" stroke-width="2"/>
+    <path d="M269 106H576" stroke="#5c759a" stroke-width="3" stroke-dasharray="6 8"/>
+    <use xlink:href="#code" x="127" y="54"/>
+    <text x="183" y="67" fill="#7ceccc" font-size="40">7</text>
+    <g fill="#7ceccc">
+      <use xlink:href="#call" x="40" y="90"/>
+      <use xlink:href="#call" x="72" y="90"/>
+      <use xlink:href="#call" x="104" y="90"/>
+      <use xlink:href="#call" x="136" y="90"/>
+      <use xlink:href="#call" x="168" y="90"/>
+      <use xlink:href="#call" x="200" y="90"/>
+      <use xlink:href="#call" x="232" y="90"/>
+    </g>
+    <text x="696" y="84" font-size="64">7</text>
+    <use xlink:href="#done" x="697" y="128"/>
+    <g stroke="#a4ceff" fill="#1c3457" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M123 194h32v39h-32zM117 203h10M117 214h10M117 225h10M135 205h12M135 214h12"/>
+    </g>
+    <use xlink:href="#code" x="345" y="214"/>
+    <path d="M488 210h20a10 10 0 0 1 0 20h-8M499 199l-11 11 11 11" fill="none" stroke="#ffbe80" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g font-size="40">
+      <text x="187" y="227" fill="#a4ceff">8</text>
+      <text x="397" y="227" fill="#7ceccc">5</text>
+      <text x="546" y="227" fill="#ffbe80">4</text>
+    </g>
+    <g fill="#a4ceff">
+      <use xlink:href="#call" x="40" y="249"/>
+      <use xlink:href="#call" x="72" y="249"/>
+      <use xlink:href="#call" x="104" y="249"/>
+      <use xlink:href="#call" x="136" y="249"/>
+      <use xlink:href="#call" x="168" y="249"/>
+      <use xlink:href="#call" x="200" y="249"/>
+      <use xlink:href="#call" x="232" y="249"/>
+      <use xlink:href="#call" x="264" y="249"/>
+    </g>
+    <g fill="#7ceccc">
+      <use xlink:href="#call" x="296" y="249"/>
+      <use xlink:href="#call" x="328" y="249"/>
+      <use xlink:href="#call" x="360" y="249"/>
+      <use xlink:href="#call" x="392" y="249"/>
+      <use xlink:href="#call" x="424" y="249"/>
+    </g>
+    <g fill="#ffbe80">
+      <use xlink:href="#call" x="456" y="249"/>
+      <use xlink:href="#call" x="488" y="249"/>
+      <use xlink:href="#call" x="520" y="249"/>
+      <use xlink:href="#call" x="552" y="249"/>
+    </g>
+    <path d="M452 287v27h-40" stroke="#ffbe80" stroke-width="4" fill="none"/>
+    <text x="298" y="326" font-size="36" fill="#ffcf9e">13 → 65/68</text>
+    <text x="696" y="246" font-size="64">17</text>
+    <use xlink:href="#done" x="697" y="291"/>
+  </g>
+</svg>

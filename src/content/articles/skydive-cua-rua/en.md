@@ -27,9 +27,9 @@ I’d left something out of the test. **Before and after the fix, the same two s
 
 ## What I’d like Skydive to catch
 
-When OpenAI introduced its Computer-Using Agent (CUA) last year, it described a familiar loop. Look at a screenshot, decide where to click, click, then ask for another screenshot to see what happened. By the time that second image arrives, the one frame I care about might be gone.
+When OpenAI introduced its Computer-Using Agent (CUA) last year, the model would look at a screenshot, decide where to click, click and ask for another screenshot. The one frame I need could fall right between those two pictures.
 
-On December 14, OpenAI introduced Skydive. A live video feed gives the model a view of the desktop even while an action is running. It can keep watching as the pointer moves and a window opens. With voice on, I can change my mind out loud as I watch it work.
+Skydive, released on December 14, gets a live video feed. The model can keep watching as the pointer moves and a window opens. With voice on, I can change my mind out loud while it works.
 
 I’d like to give it an instruction I can’t quite finish in advance. I’d start with “slow down the projector animation a bit.” As the sleeve slides off the shelf, I’d add “just _that_ part. Leave the light coming on at the speed it was.” If I wait for the whole thing to play out, I have to explain which bit I meant. Sitting next to someone, I’d just point. That’s the part of working together I’d love to get back.
 
@@ -47,7 +47,9 @@ One feature I’d love in the next CUA is a bookmark for the word “that.” Ma
 
 ## A parcel on a conveyor belt
 
-Half a second is easy to picture on a conveyor. Say the belt travels at 20 centimetres a second. If half a second goes by between the camera seeing a parcel and the gripper closing, the parcel has moved 10 centimetres. Even a perfect estimate of its original position can leave the gripper closing on air.
+By the time I finish saying “keep that one,” the next cover might be on screen. By the time a gripper closes, there might be another parcel under it.
+
+Say the belt travels at 20 cm per second and half a second goes by between the camera exposure and the gripper closing. The parcel has moved 10 cm. Aim perfectly at its old position and you can still grab thin air.
 
 ![The gripper aims at the dashed box. Parcel 7 has moved to the right by the time it closes.](./assets/conveyor.svg 'At a constant speed, 20 cm/s × 0.5 s = 10 cm. The dashed outline marks the position in the camera frame.')
 

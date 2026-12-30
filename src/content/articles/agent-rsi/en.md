@@ -1,7 +1,7 @@
 ---
 date: 2026-11-25
 title: Is a coding agent’s recap worth the extra calls?
-summary: I tried having a coding agent write down what worked and counted the calls it took to finish the next task.
+summary: The first patch took five model calls to write. Why had I already spent thirteen by the time I got it?
 sources:
   - title: PAST-Bench (arXiv v1)
     url: https://arxiv.org/abs/2608.04003v1
@@ -23,7 +23,7 @@ One run got the next task and started right away. The other spent eight model ca
 
 I started the count where the runs split. They shared the nine calls it took to reach that point. From there, I counted the recap, implementation, and any revision prompted by feedback. The unit here is an actual model request. Dollars and elapsed time would need their own measurements.
 
-## Two fewer calls to a first patch, ten more to finish
+## Five calls to write the patch, thirteen to hand it in
 
 - **Start right away.** Seven calls, with all 68 checks passing on the first submission.
 - **Write a recap first.** Eight calls to write the notes and five to submit the first patch. It passed 65 checks. Four more calls after feedback got it to 68 out of 68, for a total of **17 calls**.
@@ -38,28 +38,22 @@ caption: From the split until all 68 checks passed. Both runs shared the first n
 
 The three failures are the part I wanted to look at again. The first patch already rejected the conflicting config and pointed to the conflict. Three checks were looking for the same word in the error message. The task description hadn’t made that exact wording a requirement. Both runs had also kept all 37 checks from the previous stage passing. Once the wording convention was clear, the revised patch passed the original checks.
 
-If I’d stopped at the first submission and written down “five versus seven,” the recap would have looked like a saving. The acceptance results tell me where that difference came from. The patch arrived in fewer calls and still needed a revision. Even without the eight calls for the recap, reaching the same acceptance result took five plus four calls on this run. Some of that work followed a clarification. I wouldn’t budget four calls for every wording problem on the strength of this one.
+“Five versus seven” works if I start counting when the agent starts writing code. By the time I got the first patch, though, the tally was 13 to 7. By the time both patches passed, it was 17 to 7.
+
+Even if someone had handed me the notes for free, writing and revising the patch took nine calls. With one run each, I can’t tell whether the recap changed how the agent worked or it just happened to pick different wording. I wouldn’t set aside four calls for every wording issue on the strength of this one.
 
 ## A second comparison, on a lake simulation
 
-I also tried a temperature simulation for one familiar lake. All four runs kept the scripts and history from earlier work and finished all four of their follow-up goals. After the split, the run that started straight away used 16 model calls. The three variants with an extra learning step used 21, 25, and 25, counting learning. These were tasks in the same lake simulation family, including a synthetic change in conditions. I’d treat it as a second observation.
+Maybe I was asking too much of the notes after just one task. I looked at another experiment where the agents had several chances to reuse what they’d learned.
 
-```chart
-title: Lake simulation · model calls after the split
-values:
-  Direct: 16
-  Learning run A: 21
-  Learning run B: 25
-  Learning run C: 25
-caption: All four runs finished four goals. A, B and C follow the order above and include each run’s extra learning steps.
-```
+Four runs of a temperature simulation for the same lake all kept their earlier scripts and history. Each finished four more goals. From the split, the direct run used 16 calls. The other three used 21, 25 and 25, including their extra learning steps. They still hadn’t earned those calls back.
 
-The coding comparison covers one follow-up with one run per group. The lake comparison has several follow-ups that are closely related. I can account for what happened in those windows. To learn how long the notes stay useful, I’d need to repeat the comparison on more tasks and in more than one project.
+All four goals concerned one familiar lake. Some changes in conditions were synthetic. I can’t tell from these runs how much would carry over to a different lake, let alone another project.
 
 ## What I’d measure next
 
-PAST-Bench compares matched runs with retained experience turned on and off and finds that the gains vary by capability. Both of my runs kept their existing history. I wanted to know how much there was to gain from writing up a method when the agent could already look back at the work.
+PAST-Bench compares tasks with and without retained experience and finds the payoff varies by capability. I want a tougher comparison for the notes. The other agent gets to keep the full conversation. If it can find the answer by scrolling back two lines, what did I buy for eight calls?
 
-I’d keep that full-history baseline and carry both runs through a third and fourth task. At each step I’d record which part of the notes actually got used, what passed at delivery, and how many requests had accumulated. If I give the recap run extra budget, I can give the direct run the same budget to spend on a check or another attempt. Another study compared evolved skills with extra attempts and got different results across tasks. I’d like to make the same accounting choice explicit in these runs.
+I’d keep both agents on the coding project for a third and fourth task, repeat the runs and use the same checks for each pair. I’d keep a running total of requests from the split through acceptance. One study tried giving an agent extra attempts as an alternative to evolving its skills. I’d like to give the direct agent the same extra budget and let it spend that on tests or another patch.
 
 The figures here are anonymized summaries of the initial and final acceptance records. They let me trace the difference between seven and seventeen. Repeating the experiment would also require the original tasks and tests. The bit I’m most curious about is what happens the third time the agent opens those notes. Is there a step it can actually skip?

@@ -189,6 +189,8 @@ Then I ran the full workflow twice on the same commit. The first run would fill 
 
 I’d added tests for slow page loads and clicks in quick succession by this point, bringing both runs to 352 tests.
 
+I wouldn’t pin all 25 extra seconds on the cache. The builds alone were seven seconds apart. The slowest job on the first run, the second mobile WebKit shard, actually finished six seconds faster the next time. Now everyone was waiting for the first desktop shard.
+
 All four WebKit jobs printed these two lines on the second run.
 
 ```text
@@ -196,9 +198,7 @@ Reusing 228 verified Ubuntu packages.
 Need to get 0 B/221 MB of archives.
 ```
 
-The cache worked.
-
-So where did the time go?
+Zero bytes from Ubuntu. I still had to get 228 packages from GitHub onto each fresh machine.
 
 ### What exactly had I cached?
 
@@ -222,13 +222,9 @@ Every font, shared library and codec still had to be unpacked and installed.
 
 I checked the timestamps from the first `Unpacking` line to the last `Processing triggers` line. About 15 seconds the first time. About 33 seconds the second.
 
-I’d seen 221 MB in the log and started thinking of ways to avoid downloading 221 MB. With the cache in place, the files still had to make their way from GitHub to a fresh machine. Then I had to check them. On a good day the Ubuntu mirror could deliver the lot in less time than it took me to do either of those things.
+I’d been so busy trying to avoid a 221 MB download that I missed how quickly the Ubuntu mirror could deliver it on a good day. Three seconds. I couldn’t even get the files out of the cache that fast. On another 100-second download day I’d probably have been glad to have it.
 
-I wouldn’t pin all 25 extra seconds on the cache. The build jobs alone were 7 seconds apart, and the same installation work took different amounts of time on different machines. The slowest job in the first run, the second mobile WebKit shard, actually finished 6 seconds faster the next time. Now everyone was waiting for the first desktop shard.
-
-On another 100-second download day, I’d probably have been glad to have that cache.
-
-Still, every new machine had to install the same 228 packages. Now I had a cache to maintain, too.
+Either way I had a cache to maintain and 228 packages to install on every new machine.
 
 ## Could I get a machine with all of that installed?
 
@@ -262,7 +258,7 @@ All 352 browser tests passed on the first try. The whole deploy took **2 minutes
 
 My favourite part was deleting the script I’d written to restore the cache. Including the changes to the workflow and its tests, the repo got 89 lines shorter.
 
-## Where I stopped
+## From ten minutes to under three
 
 Here are the runs I’ve been talking about, in order.
 
@@ -285,25 +281,11 @@ The cache got a lot more of my attention. What went into the key? Who got to wri
 
 Next time I see a big download in a log, I’ll try to ask myself one thing first. **If every file were already here, how much work would I still have left to do?**
 
-For this site, two minutes and change is plenty fast enough.
-
-Besides, when all I do is write a post and add a couple of illustrations, the workflow takes a shorter path for content changes. It doesn’t run any of those 352 browser tests.
-
-After all that, I can finally get back to writing.
-
 ## Postscript
 
-Once this post went live, I opened GitHub Actions again.
+### One more cache
 
-The commit had just four files in it, one Markdown file for each language and the two diagrams above. The content check took 4 seconds. GitHub Actions skipped all 352 browser tests. The whole run took **38 seconds**.
-
-And `Deploy to GitHub Pages`? Still 7 seconds.
-
-## Turning off npm caching
-
-When I wrote about switching to the Playwright image, I said I could still run `npm ci` as usual. A few days later I went back to see how long “as usual” took.
-
-I’d fixed some overlapping text on the Wiki page and added a test for it. One test across four browser configurations took me from 352 to 356. The deploy took 3 minutes and 24 seconds.
+A few days after this post went live I fixed some overlapping text on the Wiki page and added a test for it. One test across four browser configurations took me from 352 to 356. The deploy took 3 minutes and 24 seconds.
 
 The slowest of those four new tests took a second. Meanwhile, the machine building the site spent 22 seconds restoring a 50 MB npm cache. I scrolled down a dozen lines in the download log and the number on the screen was still `84.1%`.
 
@@ -331,3 +313,9 @@ Going by `npm ci` alone, I’d made things 0.62 seconds slower. But by the time 
 All 356 tests passed on the first try. The deploy took **3 minutes and 5 seconds**. That’s 19 seconds quicker than the Wiki fix. Go back one more run and I’d deployed in 3 minutes and 4 seconds with caching on.
 
 I can’t tell how much of those 19 seconds I saved by turning off the cache. For WebKit’s 228 packages I went looking for an image with everything preinstalled. For these 275 npm packages, I’ll take the five seconds and install them every time.
+
+### How long did it take to publish this post?
+
+I scrolled back to the run that first put this post online. The commit had four files in it, one Markdown file for each language and the two diagrams above. The content check took four seconds. GitHub Actions skipped all 352 browser tests. The whole run took **38 seconds**.
+
+And that `Deploy to GitHub Pages` step from the very first log? Still seven seconds.

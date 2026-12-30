@@ -38,10 +38,12 @@ values:
   Without AI · baseline: 100
   With AI · developers’ retrospective estimate: 80
   With AI · estimate from recorded time: 119
-caption: For every 100 minutes without AI, developers thought they had needed 80. The study put it at 119.
+caption: Time without AI is set to 100. The other two values are relative to that baseline, in the same units.
 ```
 
-Reading that, I thought about the time spent going through a diff. It’s easy to see progress when a patch appears on screen. Looking up an old test, checking which setting takes precedence, and undoing an unrelated edit each feel like a small job. By the time I’m ready to submit the fix, what I remember best might still be how quickly the first patch appeared.
+How much of that extra 19% went into reviewing patches? I can’t tell from the total. I do know where I’d get stuck on this timeout bug.
+
+If the patch also changed an old test for the 30-second default when the flag is absent, I’d put the patch down and go looking for what we promised users. A few lines appearing in the editor are hard to miss. Half an hour spent reading docs and deciding to leave a line alone is much easier to forget.
 
 I’d also pay attention to how well those developers knew their repositories. If I already know where the settings are merged, going straight to that line might be faster than explaining the rules in a prompt. In a repo I’ve just opened, I’d be happy to ask Cursor where the flag is parsed, where the config is merged, and which functions carry the value to the request. With a few places to look, I can tell pretty quickly whether it gave me a useful lead.
 

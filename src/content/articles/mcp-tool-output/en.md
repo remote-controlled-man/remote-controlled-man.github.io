@@ -55,7 +55,7 @@ I ended up writing a little tool called MCP Output Probe to get a look at that r
 
 ## Leave the model out of it
 
-An MCP tool can return several things at once.
+MCP is the protocol the client uses to talk to external tools. A single reply can carry several things at once.
 
 A screenshot tool might give me a line saying it captured the current viewport, a PNG and a JSON object with the width, height and a few other details.
 
@@ -69,7 +69,7 @@ It turns out I could do the whole experiment without running a model.
 
 I set up a local server that spoke just enough of the OpenAI Responses API to get through one exchange. On the first request, it asked the client to call an MCP tool I’d written. When the client came back with the result, the server recorded the request, replied OK and called it a day.
 
-I used the real Codex and OpenCode command-line clients. They actually ran the MCP tool. I scripted the part the model would normally play.
+I used the real Codex and OpenCode command-line clients. They actually ran the tool. **My test ends at the outgoing request.** There’s no model on the other end to tell me what’s in the picture.
 
 ![A local script asks the client to call an MCP tool. The tool sends its result to the client, which sends the next request to the script.](./assets/probe.svg 'Two places to look on the same call. ① What the tool returned. ② What the client sent in its next request. The script replies OK and stops.')
 
@@ -99,11 +99,9 @@ I gave the caption and the JSON different markers so I could find each one in th
 
 The tool also wrote a little receipt every time it ran. If the client never called it, or quit halfway through, I couldn’t count that as a missing picture.
 
-Here’s what I got on the first pass.
+I tried three routes. Codex CLI 0.179.0 called the tool directly. OpenCode 2.6.6 called it directly and then, in a separate run, from a little program in Code Mode.
 
 ![Codex CLI 0.179.0 direct kept only JSON. OpenCode 2.6.6 direct kept text and PNG. Its Code Mode kept PNG and JSON.](./assets/routes.svg 'I sent the same reply down all three paths. A solid tile means I found the original item in the next request. A dashed outline marks a missing item.')
-
-One tool, one reply, three different results.
 
 I pulled the tool output out of the Codex request. Once I stripped off the timing header, this was the entire thing.
 
@@ -125,7 +123,7 @@ All three paths delivered the original caption and picture.
 
 I’d added a couple of fields to a screenshot tool to make life easier for anyone writing code against it. How on earth did that cost me the picture?
 
-The client code for those particular releases helped explain it.
+I’d taken away two things together. To find out what happened to the image I went back to the code for the two releases I’d tested.
 
 On the path I tested, Codex saw a structured result and used a serialized copy of it as the tool output. The caption and image sitting in `content` got left behind.
 
@@ -151,7 +149,7 @@ So I tried it.
 
 That filled in the missing piece on direct calls in OpenCode. The other two paths gave me exactly what I’d had before.
 
-Here’s the full set of combinations I tried. I kept the caption and PNG in every reply and varied how I sent the JSON. The last two columns are OpenCode’s direct calls and Code Mode.
+I kept the caption and PNG in every reply. The first column says how I sent the JSON. “Both” means a structured object and a copy as text. The last two columns are OpenCode’s direct calls and Code Mode.
 
 <table style="width:100%; table-layout:fixed; text-align:center; font-size:0.93em; line-height:1.5; border-spacing:0 0.55em">
   <thead>
@@ -196,21 +194,9 @@ Code Mode took a little more thought. The tool might be done, but the JavaScript
 
 So I tucked the caption away in the record of that particular call. Once the outer program finished, I could check whether it had returned the whole object and put the matching caption back in the output.
 
-These two lines mean quite different things to me.
+If I write `return chart;` to hand back the whole object, I’d like the caption to come along too.
 
-```js
-return chart;
-```
-
-And then there’s this one.
-
-```js
-return chart.width;
-```
-
-In the first case, I’d like to keep everything that came with the chart.
-
-In the second, I went out of my way to ask for the width. Getting a few thousand characters of SVG and the entire JSON object back would be a little too helpful.
+But if I write `return chart.width;` I’ve asked for just the width. Getting a few thousand characters of SVG and the entire JSON object back would be a little too helpful.
 
 I also tried a separate fix on the Codex side. In 0.179.0 I enabled the experimental Code Mode and explicitly emitted the caption, image and structured object from the program. All three came through. A preview build I tested later, 0.180.0-alpha.13, could do it on direct calls too with the experimental mixed-output flag enabled.
 
@@ -242,7 +228,7 @@ I’d just finished figuring out how to stop sending too little. Now I had to wo
 
 One problem gave me more trouble than the missing images did.
 
-Suppose the agent takes a screenshot, draws a chart and renders a PDF page, all at once.
+Suppose the agent takes a screenshot, draws a chart and renders a PDF page, all at once. Here’s the program with the arguments shortened.
 
 ```js
 const [shot, chart, page] = await Promise.all([
@@ -251,14 +237,12 @@ const [shot, chart, page] = await Promise.all([
   tools.pdf.pdf_render_pages(pdfOptions),
 ]);
 
-return { page, chart, shot };
+return { page, graph: chart, shot };
 ```
 
-Even in this little example, the program returns the results in a different order from the calls.
+The program calls the screenshot tool first, but the first field it returns is `page`, the PDF. So which picture is the first attachment? I laid out the three orders from one run side by side.
 
-Here are the three orders I saw in one run.
-
-![Tools finished in the order screenshot, PDF, chart. The program returned PDF, chart, screenshot. The attached files were screenshot, chart, PDF.](./assets/attachments.svg 'From left to right, the order the tools finished, the order the program returned the values and the order of the attachments. Follow the yellow line. The first value, the PDF page, belongs to file three.')
+![The tools finished in the order screenshot, PDF, chart. The program returned page, graph, shot. The files arrived as screenshot, chart, PDF.](./assets/attachments.svg 'Follow the yellow line. The PDF finished second, came back under the first key, page, and went out as the third attachment.')
 
 All three pictures made it.
 
@@ -272,17 +256,9 @@ Without a caption, the model might still work it out. Give it a perfectly clear 
 
 ## The next time a model gets a picture wrong
 
-These two little projects have changed the order in which I look into an agent’s mistakes.
+I used to start with the resolution, my prompt or the model’s eyesight. Now I put the tool reply next to the outgoing request. Is the picture still there? Does the caption next to it actually describe that picture?
 
-I used to start by wondering if the resolution was too low, if I’d been vague in my prompt or if the model just wasn’t very good at reading images.
-
-Now I go straight to the request.
-
-What came back from the tool? What did the client carry into the next turn? Is the image there? Does the caption next to it actually describe that image?
-
-Once I know those things, I can start asking why the model got the answer wrong.
-
-I got through both experiments without running a single inference. What a provider does to an image after it arrives, how well a model understands it and how many more tasks it could finish with the missing pieces restored are all questions I’d have to test separately.
+What the provider does with the image, how well a model reads it and how many more tasks it could finish with the missing pieces restored would all take separate tests.
 
 I’m tempted to go back to that red pixel and give the model a two-question quiz.
 

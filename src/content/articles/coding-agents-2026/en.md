@@ -1,7 +1,7 @@
 ---
 date: 2026-10-28
 title: Coding agents in 2026, after the first draft
-summary: More PRs start with an agent. What can the public numbers tell me about the work that follows?
+summary: Two patches, 35 minutes of agent time and 20 minutes on my watch. How much work have I actually saved?
 sources:
   - title: GitHub Octoverse 2026
     url: https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/
@@ -23,26 +23,36 @@ sources:
     date: 2026-02-24
 ---
 
-Looking back at coding agents in 2026, there’s one thing I want to know about an ordinary afternoon. Say I’d usually make one change, and now I can hand off two. At the end of the day, do I have another patch ready to merge, or another diff to read? I went through a few of this year’s public reports. Each measures a different part of that afternoon.
+Say I hand an agent a job at two and send off another at 2:05. Both patches come back at 2:20.
 
-## How many PRs start with an agent?
-
-In GitHub’s 2026 Octoverse, 17% of PRs in March were identified as starting with an agent’s first draft. By September, the share was over 40%. That’s the origin of the first draft as far as GitHub can detect it. Someone might ask an agent to explain two functions and then write the patch themselves. That kind of help may never appear in this count. The report’s data window ends on September 30.
-
-Stack Overflow asked people what they used. Of the 17,464 respondents to its question about AI tools at work, 65.9% selected coding assistants or coding agents. The survey recruited through Stack Overflow’s website, blog, and mailing list. I read that as a picture of how these respondents work. Alongside the GitHub numbers, it gives me a sense of how common everyday use and agent-drafted PRs have become. I still have to look elsewhere to find out which tasks got faster.
-
-## Why the clock got harder to read
-
-METR posted an update to its developer productivity experiment in February. In the earlier study, tasks could be randomly assigned to allow or disallow AI. In the follow-up, some developers were unwilling to take on work without AI, and some were already running several agents in parallel. Timing each task became harder. The researchers saw some evidence of a shift, with much less confidence about the size. I’d read the two studies together. The 2025 one captures the people, tools, and work at that point. When you repeat the setup, the people willing to take part and the way they work may both have changed.
-
-Say I hand off one task at two o’clock and another five minutes later. Both drafts come back at 2:20. That’s 35 minutes if I add the waits, and 20 on the wall clock. I still have to see how much of my own time it takes to go through the patches. If the second one has a failure that’s hard to reproduce, I might spend another half hour on it. Getting both drafts back is one thing I can clock. Getting the changes ready to submit is another.
+That’s 20 minutes for the first and 15 for the second. I’ve got 35 minutes of agent time on the books and 20 on my watch.
 
 ![Task A runs from 14:00 to 14:20. Task B runs from 14:05 to 14:20, entirely within A.](./assets/parallel.svg 'Both drafts arrive in 20 minutes. Adding 20 and 15 would count the overlap twice.')
 
-## What I’d write down now
+Ask me how much time I saved this afternoon and I wouldn’t give you either number. I haven’t read a line of either patch yet.
 
-For a small comparison of my own, I’d record when the task started, when it was ready to submit, and how much time I spent reading diffs, adding tests, and undoing extra edits. If two jobs ran at once, I’d also record the elapsed time for that whole stretch. Then if I open more PRs, I can go back and see whether less time went into waiting or I just left all the reading for the end.
+## How many PRs start with an agent?
 
-An open-source PR also has the wait for someone to review it. I might have a patch ready the same day and hear back a few days later. I’d record time from submission to merge separately. Then if a PR lands quickly, I can look back and see whether it was easy to verify, whether the maintainer happened to be online, or whether I really spent less time on my part.
+GitHub’s 2026 Octoverse puts the share of PRs that started with an agent’s draft at 17% in March and over 40% by September. That’s what GitHub can detect. Ask an agent to explain two functions and then write the patch yourself and you might never turn up in that count.
 
-I’d keep an example of what counts as done, too. Say a config setting gets renamed. Can an old file still load, and which value wins when a file has both names? Once two workflows have passed the same check, I’m willing to compare their times. What I want to know at the end of the year is which kinds of work I can reliably hand off. A real change and a record of the checks I ran get me closer to that answer.
+Stack Overflow counted people. Of 17,464 respondents to its question about AI tools at work, 65.9% selected coding assistants or agents. Most recruitment went through Stack Overflow’s own site, blog and email lists.
+
+Those numbers give me a sense of how common the tools have become. The part of my afternoon I’m curious about starts at 2:20.
+
+## After 2:20
+
+Say the first patch is ready to submit as soon as I finish reading it. The second one fails a test every now and then. I could spend half an hour just getting it to fail again. Where does that half hour go on the timesheet?
+
+Timing came up in METR’s February update on developer productivity. In the earlier study the researchers could randomly assign tasks to allow or disallow AI. In the follow-up some developers were reluctant to take work without AI. Others already had several agents going at once. Even a conscientious timekeeper could end up with those 35 minutes I started with.
+
+The researchers saw some evidence of a shift but had much less confidence in its size. Both the people willing to take part and the way they work have changed. I’d hesitate to use last year’s figures to estimate the time I saved on these patches.
+
+## Check back at closing time
+
+I’d try a few afternoons with similar workloads, taking one job at a time on some days and running two in parallel on others. Each time I’d write down what counts as done before handing out the work. For the flaky test, say, I want to be able to reproduce the failure, explain it and rerun the test after the fix. That way I can’t decide at five o’clock that a first draft will do.
+
+I’d record when each task started and when it was ready to submit, plus my own time reading the diff, adding tests and undoing extra changes. Count the afternoon once even when the jobs overlap. On an open-source project I’d keep the wait from submission to merge separate too. I don’t get to claim a productivity gain because a maintainer happened to be online.
+
+If the first patch is in and I’m still chasing that flaky test, I’ve got one patch and a bug to look at tomorrow. If I can submit both, I want to know where running the jobs in parallel made room for the second one.
+
+To find out how much time the agents saved me over doing the work myself, I’d need a few afternoons with the agents switched off.
