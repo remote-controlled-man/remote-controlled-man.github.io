@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="270" viewBox="0 0 800 270">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#1f3050" fill="none" stroke-width="1.5"/>
+    </pattern>
+    <g id="arm" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-25 25V-9L2-26L26-8V6" fill="none" stroke="#8ba4cd" stroke-width="14"/>
+      <path d="M15 23L11 14L21 5H31L41 14L37 23" fill="none" stroke="#d3e4ff" stroke-width="5"/>
+      <path d="M-41 30L-36 18H-14L-9 30Z" fill="#e5efff"/>
+      <circle cx="-25" cy="-9" r="11" fill="#e5efff"/>
+      <circle cx="-25" cy="-9" r="5" fill="#3a5278"/>
+      <circle cx="2" cy="-26" r="13" fill="#e5efff"/>
+      <circle cx="2" cy="-26" r="6" fill="#3a5278"/>
+      <rect x="19" y="19" width="14" height="14" rx="2" fill="#ffd173"/>
+    </g>
+    <g id="time" fill="none" stroke="#a9c1df" stroke-width="4" stroke-linecap="round">
+      <circle r="19"/>
+      <path d="M0-11V1L8 6"/>
+    </g>
+    <g id="score">
+      <use xlink:href="#arm" x="163" y="3"/>
+      <rect x="248" y="-12" width="190" height="24" rx="5" fill="#364d71"/>
+      <use xlink:href="#time" x="591"/>
+    </g>
+    <path id="ticks" d="M286-13V13M324-13V13M362-13V13M400-13V13" stroke="#101c36" stroke-width="5"/>
+  </defs>
+  <rect width="800" height="270" fill="#101c36"/>
+  <rect width="800" height="270" fill="url(#grid)"/>
+  <path d="M27 135H773" stroke="#405574" stroke-width="2"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" font-size="38" fill="#f5f8ff">
+    <g transform="translate(0 73)">
+      <use xlink:href="#score"/>
+      <rect x="248" y="-12" width="76" height="24" rx="5" fill="#70bafa"/>
+      <use xlink:href="#ticks"/>
+      <text x="460" y="13">2/5</text>
+      <text x="629" y="13">8.7<tspan font-size="26"> min</tspan></text>
+    </g>
+    <g transform="translate(0 198)">
+      <g fill="none" stroke="#65efc7" stroke-width="3.5" stroke-linejoin="round">
+        <path d="M50-26L74-12V15L50 29L26 15V-12ZM26-12L50 2L74-12M50 2V29"/>
+        <path d="M50-26V1M26 15L50 1L74 15" stroke-dasharray="4 5" opacity=".6"/>
+        <path d="M83 1H108M98-9L108 1L98 11" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <use xlink:href="#score"/>
+      <rect x="248" y="-12" width="190" height="24" rx="5" fill="#65efc7"/>
+      <use xlink:href="#ticks"/>
+      <text x="460" y="13">5/5</text>
+      <text x="629" y="13">8.3<tspan font-size="26"> min</tspan></text>
+    </g>
+  </g>
+</svg>

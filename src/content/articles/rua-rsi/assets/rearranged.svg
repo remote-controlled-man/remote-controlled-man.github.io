@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="368" viewBox="0 0 800 368">
+  <defs>
+    <linearGradient id="mat" x2="0" y2="1">
+      <stop stop-color="#23395a"/>
+      <stop offset="1" stop-color="#162747"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#779acb" stroke-opacity=".21" stroke-width="1.5"/>
+    </pattern>
+    <g id="bowl">
+      <ellipse cy="10" rx="39" ry="29" fill="#0c1830" opacity=".8"/>
+      <path d="M-42 0Q-39 34 0 34T42 0" fill="currentColor"/>
+      <path d="M-42 0Q-39 34 0 34T42 0" fill="#081836" opacity=".35"/>
+      <ellipse rx="42" ry="28" fill="currentColor"/>
+      <ellipse rx="36" ry="23" fill="#071b34" opacity=".6"/>
+      <ellipse cy="6" rx="29" ry="17" fill="currentColor" opacity=".52"/>
+      <path d="M-37-8Q-29-24-6-25" fill="none" stroke="#fff" stroke-width="3" opacity=".7" stroke-linecap="round"/>
+    </g>
+    <g id="table">
+      <rect y="6" width="344" height="316" rx="13" fill="#080f23"/>
+      <rect width="344" height="316" rx="13" fill="url(#mat)" stroke="#45618b" stroke-width="2"/>
+      <rect x="4" y="4" width="336" height="308" rx="10" fill="url(#grid)"/>
+      <path d="M13 32V13H32M312 13H331V32M13 284V303H32M312 303H331V284" fill="none" stroke="#99accb" stroke-width="3"/>
+      <use xlink:href="#bowl" x="69" y="56" color="#ff8075"/>
+      <use xlink:href="#bowl" x="172" y="56" color="#ffce62"/>
+      <use xlink:href="#bowl" x="275" y="56" color="#4ae0b4"/>
+      <path d="M20 111H324" stroke="#94aace" stroke-dasharray="6 7" opacity=".55" stroke-width="2"/>
+    </g>
+    <g id="block">
+      <path d="M-24 15L2 0L35 17L9 32Z" fill="#07142b" opacity=".78"/>
+      <path d="M0-30L24-17V12L0 25L-24 12V-17Z" fill="currentColor"/>
+      <path d="M-24-17L0-30L24-17L0-4Z" fill="#fff" opacity=".28"/>
+      <path d="M24-17V12L0 25V-4Z" fill="#0b1836" opacity=".3"/>
+      <path d="M-23-17L0-4L23-17M0-4V23" fill="none" stroke="#fff" opacity=".35" stroke-width="2"/>
+    </g>
+    <g id="hand">
+      <path d="M-41 8V34L-21 55H21L41 34V8" stroke="#0a162b" stroke-width="14" fill="none" stroke-linejoin="round"/>
+      <path d="M-41-3V30L-21 50H21L41 30V-3" stroke="#b1cced" stroke-width="12" fill="none" stroke-linejoin="round"/>
+      <path d="M-41-7V15M41-7V15" stroke="#f6fbff" stroke-linecap="round" stroke-width="14"/>
+      <path d="M-33-6V10M33-6V10" stroke="#63efd0" stroke-width="4"/>
+      <rect x="-17" y="56" width="34" height="70" fill="#718bb9"/>
+      <path d="M-11 60V126" stroke="#bbd0ee" stroke-width="8"/>
+      <rect x="-34" y="38" width="68" height="34" rx="8" fill="#e6f0fa"/>
+      <rect x="-18" y="47" width="36" height="15" rx="6" fill="#2d436b"/>
+      <path d="M-9 54H9" stroke="#6bffd1" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="800" height="368" fill="#101c36"/>
+  <g transform="translate(26 23)">
+    <use xlink:href="#table"/>
+    <use xlink:href="#block" x="76" y="162" color="#ffce62"/>
+    <use xlink:href="#block" x="202" y="152" color="#4ae0b4"/>
+    <use xlink:href="#block" x="282" y="200" color="#ff8075"/>
+    <use xlink:href="#block" x="55" y="254" color="#4ae0b4"/>
+    <use xlink:href="#block" x="245" y="266" color="#ffce62"/>
+    <use xlink:href="#block" x="152" y="219" color="#ff8075"/>
+    <use xlink:href="#hand" x="152" y="219"/>
+  </g>
+  <path d="M385 183H413M401 170L414 183L401 196" fill="none" stroke="#92f1d5" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g transform="translate(430 23)">
+    <use xlink:href="#table"/>
+    <use xlink:href="#block" x="50" y="168" color="#ff8075"/>
+    <use xlink:href="#block" x="125" y="147" color="#4ae0b4"/>
+    <use xlink:href="#block" x="254" y="159" color="#ffce62"/>
+    <use xlink:href="#block" x="235" y="224" color="#4ae0b4"/>
+    <use xlink:href="#block" x="295" y="255" color="#ff8075"/>
+    <use xlink:href="#block" x="66" y="254" color="#ffce62"/>
+    <g transform="translate(152 219)" fill="none" stroke="#ffab9a" stroke-width="2.5" stroke-dasharray="5 4">
+      <path d="M0-30L24-17V12L0 25L-24 12V-17ZM-24-17L0-4L24-17M0-4V25"/>
+    </g>
+    <use xlink:href="#hand" x="152" y="219"/>
+  </g>
+</svg>

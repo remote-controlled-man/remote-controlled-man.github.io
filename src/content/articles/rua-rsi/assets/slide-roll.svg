@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="414" viewBox="0 0 800 414">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#263b5e" fill="none" stroke-width="1.5"/>
+    </pattern>
+    <g id="die">
+      <path d="M-6 93L36 57H161L113 104H1Z" fill="#071128" opacity=".7"/>
+      <path d="M0 10Q0 4 6-2L38-30Q41-33 48-33H125Q132-33 132-24V51Q132 58 127 62L95 90Q91 94 84 94H9Q0 94 0 85Z" fill="#fff0b9"/>
+      <path d="M95 7L131-27V54Q131 59 126 63L92 92V12Z" fill="#d28946"/>
+      <rect width="94" height="94" rx="9" fill="#ffca6b"/>
+      <path d="M8 2H84Q92 2 92 10V82" fill="none" stroke="#fff0b9" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <g id="start" fill="#192543">
+      <use xlink:href="#die"/>
+      <ellipse cx="66" cy="-16" rx="12" ry="6"/>
+      <circle cx="24" cy="24" r="9"/>
+      <circle cx="70" cy="70" r="9"/>
+      <g transform="matrix(.405 -.35 0 1 94 0)">
+        <circle cx="22" cy="22" r="11"/>
+        <circle cx="47" cy="47" r="11"/>
+        <circle cx="72" cy="72" r="11"/>
+      </g>
+    </g>
+    <g id="turned" fill="#192543">
+      <use xlink:href="#die"/>
+      <ellipse cx="53" cy="-24" rx="10" ry="5"/>
+      <ellipse cx="98" cy="-24" rx="10" ry="5"/>
+      <ellipse cx="34" cy="-9" rx="10" ry="5"/>
+      <ellipse cx="79" cy="-9" rx="10" ry="5"/>
+      <circle cx="70" cy="24" r="9"/>
+      <circle cx="24" cy="70" r="9"/>
+      <ellipse cx="113" cy="31" rx="5" ry="11" transform="rotate(12 113 31)"/>
+    </g>
+    <g id="finger">
+      <rect x="-26" y="-102" width="52" height="75" rx="7" fill="#778fb6"/>
+      <rect x="-22" y="-94" width="32" height="68" fill="#adc3df"/>
+      <rect x="-33" y="-62" width="66" height="30" rx="6" fill="#eff5ff"/>
+      <path d="M-16-31H16V-12L9-3H-9L-16-12Z" fill="#a4bcdb"/>
+      <rect x="-13" y="-10" width="26" height="10" rx="3" fill="#58edc4"/>
+      <path d="M-22-49H-12M-5-49H5M12-49H22" stroke="#49638c" stroke-width="5"/>
+    </g>
+    <g id="scene">
+      <path d="M30 180H370M30 383H370" stroke="#55749e" stroke-width="3"/>
+      <path d="M199 200V230M188 220L199 231L210 220" stroke="#8aa5ca" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <use xlink:href="#start" x="110" y="86"/>
+      <path d="M110 383V289L148 256H239L204 289H110M204 289V383" fill="none" stroke="#8ba0c3" stroke-width="2.5" stroke-dasharray="7 6"/>
+    </g>
+  </defs>
+  <rect width="800" height="414" fill="#101c36"/>
+  <rect width="800" height="414" fill="url(#grid)"/>
+  <path d="M400 23V391" stroke="#41597c" stroke-width="2"/>
+  <use xlink:href="#scene"/>
+  <use xlink:href="#scene" x="400"/>
+  <use xlink:href="#finger" transform="translate(110 140) rotate(-90)"/>
+  <use xlink:href="#finger" transform="translate(609 69)"/>
+  <g fill="none" stroke="#65efc7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M274 116H337M318 97L337 116L318 135"/>
+    <path d="M669 74Q737 84 732 151M712 131L732 151L751 131"/>
+  </g>
+  <use xlink:href="#start" x="204" y="289"/>
+  <use xlink:href="#turned" x="604" y="289"/>
+</svg>
