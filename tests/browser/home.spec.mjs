@@ -57,6 +57,32 @@ test('homepage keeps its controls and content on screen at narrow widths', async
   await expect(page.getByRole('link', { name: '进入街机' })).toBeVisible();
 });
 
+test('Wiki labels stay clear of their titles across the mobile breakpoint', async ({
+  page,
+}) => {
+  for (const path of ['/notes/', '/zh/notes/']) {
+    await page.goto(path);
+    const rows = page.locator('.wiki-shelf .reader-row');
+    await expect(rows.first()).toBeVisible();
+    for (const width of [1280, 761, 760, 320]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overlaps = await rows.evaluateAll(async (links) => {
+        await document.fonts.ready;
+        return links.flatMap((link) => {
+          const range = document.createRange();
+          range.selectNodeContents(link.querySelector('.wiki-kind'));
+          const label = range.getBoundingClientRect();
+          const title = link.querySelector('strong').getBoundingClientRect();
+          return label.right < title.left || label.bottom < title.top
+            ? []
+            : [range.toString()];
+        });
+      });
+      expect(overlaps, `${path} at ${width}px`).toEqual([]);
+    }
+  }
+});
+
 test('a note opens at the right heading, and a saved arcade outfit follows the player home', async ({
   page,
 }) => {

@@ -184,9 +184,6 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-}
-.blog-read,
-.wiki-kind {
   white-space: nowrap;
   font-size: 13px;
 }
@@ -242,7 +239,7 @@
   padding-left: 18px;
 }
 .wiki-kind {
-  width: 135px;
+  flex-basis: 22ch;
 }
 .wiki-shelf .reader-row-arrow {
   order: 1;
