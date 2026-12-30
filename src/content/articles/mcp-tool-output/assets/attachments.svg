@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="452" viewBox="0 0 800 452">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#243656" stroke-width="1.4"/>
+    </pattern>
+    <g id="shot">
+      <rect x="-79" y="-40" width="158" height="80" rx="12" fill="#9ecbff"/>
+      <rect x="-66" y="-19" width="44" height="38" rx="4" fill="#233e67"/>
+      <path d="M-65-7H-23M-58 1H-31M-58 10H-42" stroke="#9ecbff" stroke-width="3"/>
+      <circle cx="-59" cy="-13" r="2.8" fill="#9ecbff"/>
+      <text x="29" y="10">shot</text>
+    </g>
+    <g id="pdf">
+      <rect x="-79" y="-40" width="158" height="80" rx="12" fill="#ffd17a"/>
+      <path d="M-59-24H-38L-24-10V24H-59Z" fill="#503816"/>
+      <path d="M-38-23V-10H-25M-51 1H-31M-51 10H-36" fill="none" stroke="#ffd17a" stroke-width="3.5"/>
+      <text x="26" y="10">PDF</text>
+    </g>
+    <g id="chart">
+      <rect x="-79" y="-40" width="158" height="80" rx="12" fill="#72e8ca"/>
+      <path d="M-62 20V1M-49 20V-19M-36 20V-8" stroke="#134353" stroke-width="9"/>
+      <text x="23" y="10">chart</text>
+    </g>
+    <path id="web1" d="M234 135C293 135 285 379 346 379"/>
+    <path id="web2" d="M504 379C560 379 504 135 616 135"/>
+    <path id="doc1" d="M234 257C294 257 284 135 346 135"/>
+    <path id="doc2" d="M504 135C616 135 560 379 616 379"/>
+    <path id="plot1" d="M234 379C294 379 284 257 346 257"/>
+    <path id="plot2" d="M504 257H616"/>
+  </defs>
+  <rect width="800" height="452" fill="#101c36"/>
+  <rect width="800" height="452" fill="url(#grid)"/>
+  <g stroke="#becfe9" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="155" cy="46" r="21"/>
+    <path d="M155 33V47L166 53M675 49L700 24Q707 17 715 25Q723 33 716 40L686 70Q676 80 666 70Q656 60 666 50L692 24"/>
+    <path d="M259 46H318M307 35L318 46L307 57M530 46H589M578 35L589 46L578 57" stroke="#6584ad"/>
+  </g>
+  <g fill="none" stroke-width="8">
+    <g stroke="#72e8ca"><use xlink:href="#plot1"/><use xlink:href="#plot2"/></g>
+    <g stroke="#101c36" stroke-width="21"><use xlink:href="#web1"/><use xlink:href="#web2"/></g>
+    <g stroke="#9ecbff"><use xlink:href="#web1"/><use xlink:href="#web2"/></g>
+    <g stroke="#101c36" stroke-width="21"><use xlink:href="#doc1"/><use xlink:href="#doc2"/></g>
+    <g stroke="#ffd17a"><use xlink:href="#doc1"/><use xlink:href="#doc2"/></g>
+  </g>
+  <g font-family="Menlo,Consolas,monospace" font-size="30" text-anchor="middle" font-weight="bold" fill="#10213d">
+    <text x="425" y="55" fill="#d4e4fc" font-size="32">return</text>
+    <g fill="#bdcdeb" font-size="34">
+      <text x="37" y="146">1</text>
+      <text x="37" y="268">2</text>
+      <text x="37" y="390">3</text>
+    </g>
+    <use xlink:href="#shot" x="155" y="135"/>
+    <use xlink:href="#pdf" x="155" y="257"/>
+    <use xlink:href="#chart" x="155" y="379"/>
+    <use xlink:href="#pdf" x="425" y="135"/>
+    <use xlink:href="#chart" x="425" y="257"/>
+    <use xlink:href="#shot" x="425" y="379"/>
+    <use xlink:href="#shot" x="695" y="135"/>
+    <use xlink:href="#chart" x="695" y="257"/>
+    <use xlink:href="#pdf" x="695" y="379"/>
+  </g>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="340" viewBox="0 0 800 340">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#263957" stroke-width="1.3"/>
+    </pattern>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#273e66"/><stop offset="1" stop-color="#162742"/>
+    </linearGradient>
+    <g id="flow" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M61 128H-61" stroke="#879fc5" stroke-dasharray="7 9" stroke-width="4"/>
+      <path d="M-47 115L-61 128L-47 141" stroke="#adc2df" stroke-width="5"/>
+      <path d="M-61 201H61M46 186L61 201L46 216" stroke="#67ebcf" stroke-width="6"/>
+      <circle cy="201" r="24" fill="#10223d" stroke="#67ebcf" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="800" height="340" fill="#101c36"/>
+  <rect width="800" height="340" fill="url(#grid)"/>
+  <g fill="url(#panel)" stroke="#49658f" stroke-width="2.5">
+    <rect x="28" y="65" width="150" height="192" rx="18"/>
+    <rect x="325" y="65" width="150" height="192" rx="18"/>
+    <rect x="622" y="65" width="150" height="192" rx="18"/>
+  </g>
+  <use xlink:href="#flow" x="251"/>
+  <use xlink:href="#flow" x="549"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <rect x="58" y="88" width="90" height="91" rx="9" fill="#0e1a32" stroke="#86abda" stroke-width="3"/>
+    <path d="M73 105H130M73 117H108" stroke="#b5c9e6" stroke-width="5"/>
+    <rect x="72" y="132" width="31" height="31" fill="#ff504c" rx="4"/>
+    <path d="M118 134Q113 134 113 141T109 147Q113 148 113 154T118 161M129 134Q134 134 134 141T138 147Q134 148 134 154T129 161" stroke="#ffcc78" stroke-width="3.4" fill="none"/>
+    <rect x="345" y="93" width="110" height="82" rx="9" stroke="#b8cde8" stroke-width="3" fill="#0d1930"/>
+    <path d="M346 115H454" stroke="#7794bb" stroke-width="2.5"/>
+    <circle cx="358" cy="104" r="4" fill="#ff8277"/><circle cx="371" cy="104" r="4" fill="#ffcc78"/><circle cx="384" cy="104" r="4" fill="#69ecc8"/>
+    <path d="M366 130L382 143L366 156M396 156H421" fill="none" stroke="#69ecc8" stroke-width="6"/>
+    <rect x="650" y="85" width="94" height="95" rx="12" fill="#101c36" stroke="#80a2cf" stroke-width="3"/>
+    <circle cx="669" cy="104" r="5" fill="#ff8277"/>
+    <path d="M684 104H725M666 118H707" stroke="#a5bedd" stroke-width="5"/>
+    <path d="M652 131H742" stroke="#486489" stroke-width="2"/>
+  </g>
+  <g text-anchor="middle" font-family="Menlo,Consolas,monospace" font-weight="bold">
+    <g font-size="32" fill="#f1f6ff">
+      <text x="103" y="230">MCP</text>
+      <text x="400" y="230">CLI</text>
+      <text x="697" y="228" font-size="26">127.0.0.1</text>
+    </g>
+    <g fill="#69ecc8" font-size="29">
+      <text x="251" y="211">1</text><text x="549" y="211">2</text>
+      <text x="697" y="166">OK</text>
+    </g>
+    <text x="251" y="103" font-size="27" fill="#b7cbe9">tool({})</text>
+    <text x="549" y="103" font-size="27" fill="#b7cbe9">call</text>
+    <text x="251" y="290" font-size="27" fill="#90f1d7">tools/call</text>
+    <text x="549" y="290" font-size="27" fill="#90f1d7">/v1/responses</text>
+  </g>
+</svg>

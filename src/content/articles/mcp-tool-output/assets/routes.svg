@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="416" viewBox="0 0 800 416">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#25395a" stroke-width="1.4"/>
+    </pattern>
+    <g id="missing">
+      <rect x="-56" y="-32" width="112" height="64" rx="12" stroke="#8da1c3" stroke-width="3" stroke-dasharray="7 6" fill="#172641"/>
+      <path d="M-13 0H13" stroke="#9daecb" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="json">
+      <rect x="-56" y="-32" width="112" height="64" rx="12" fill="#ffd288"/>
+      <text y="12" text-anchor="middle" font-size="40" fill="#243450">{ }</text>
+    </g>
+    <g id="png">
+      <rect x="-56" y="-32" width="112" height="64" rx="12" fill="#a4ceff"/>
+      <rect x="-20" y="-20" width="40" height="40" rx="4" stroke="#273658" stroke-width="4" fill="#ff3232"/>
+    </g>
+  </defs>
+  <rect width="800" height="416" fill="#101c36"/>
+  <rect width="800" height="416" fill="url(#grid)"/>
+  <path d="M26 80H774M26 186H774M26 292H774" stroke="#395170" stroke-width="2"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold">
+    <g font-size="32" text-anchor="middle">
+      <text x="393" y="54" fill="#7ceccc">Text</text>
+      <text x="549" y="54" fill="#a4ceff">PNG</text>
+      <text x="705" y="54" fill="#ffd288">JSON</text>
+    </g>
+    <g fill="#e8f1ff" font-size="33">
+      <text x="36" y="127">Codex</text>
+      <text x="36" y="233">OpenCode</text>
+      <text x="36" y="339">OpenCode</text>
+    </g>
+    <g fill="#b0c6e7" font-size="25">
+      <text x="36" y="161">0.179.0 · Direct</text>
+      <text x="36" y="267">2.6.6 · Direct</text>
+      <text x="36" y="373">2.6.6 · Code Mode</text>
+    </g>
+    <use xlink:href="#missing" x="393" y="133"/>
+    <use xlink:href="#missing" x="549" y="133"/>
+    <use xlink:href="#json" x="705" y="133"/>
+    <rect x="337" y="207" width="112" height="64" rx="12" fill="#7ceccc"/>
+    <path d="M366 226H420M366 239H420M366 252H400" stroke="#1e3652" stroke-linecap="round" stroke-width="5"/>
+    <use xlink:href="#png" x="549" y="239"/>
+    <use xlink:href="#missing" x="705" y="239"/>
+    <use xlink:href="#missing" x="393" y="345"/>
+    <use xlink:href="#png" x="549" y="345"/>
+    <use xlink:href="#json" x="705" y="345"/>
+  </g>
+</svg>
