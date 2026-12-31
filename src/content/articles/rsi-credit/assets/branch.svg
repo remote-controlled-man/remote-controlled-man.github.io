@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="434" viewBox="0 0 800 434">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <g id="row" fill="#263d5c" stroke="#96b2d8" stroke-width="2">
+      <circle cx="0" r="7"/><circle cx="23" r="7"/><circle cx="46" r="7"/>
+      <circle cx="69" r="7"/><circle cx="92" r="7"/><circle cx="115" r="7"/>
+      <circle cx="138" r="7"/><circle cx="161" r="7"/><circle cx="184" r="7"/>
+      <circle cx="207" r="7"/><circle cx="230" r="7"/><circle cx="253" r="7"/>
+      <circle cx="276" r="7"/><circle cx="299" r="7"/><circle cx="322" r="7"/>
+    </g>
+  </defs>
+  <rect width="800" height="434" fill="#101c36"/>
+  <rect width="800" height="434" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <rect x="24" y="24" width="752" height="102" rx="14" fill="#153649" stroke="#428e91" stroke-width="2"/>
+    <g fill="none" stroke="#7ceccc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M55 75l13 14 27 -31M478 75h72l-15 -15m15 15 -15 15"/>
+    </g>
+    <text x="178" y="88" fill="#7ceccc" font-size="39">PASS</text>
+    <text x="362" y="95" font-size="58">1/3</text>
+    <text x="659" y="95" font-size="58" fill="#7ceccc">2/3</text>
+    <g stroke="#6585af" stroke-width="2">
+      <path d="M24 183H179m442 0H776M340 229V406"/>
+    </g>
+    <text x="400" y="195" font-size="36" fill="#ffcf89">exitCode === null</text>
+    <g font-size="30" fill="#c9ddf8">
+      <text x="179" y="251">hello.html</text>
+      <text x="560" y="251">All tasks</text>
+    </g>
+    <g fill="#263d5c" stroke="#96b2d8" stroke-width="3">
+      <circle cx="131" cy="310" r="15"/><circle cx="179" cy="310" r="15"/><circle cx="227" cy="310" r="15"/>
+    </g>
+    <use xlink:href="#row" x="399" y="285"/>
+    <use xlink:href="#row" x="399" y="310"/>
+    <use xlink:href="#row" x="399" y="335"/>
+    <circle cx="399" cy="285" r="10" fill="#ffcf89" stroke="#ffcf89" stroke-width="2"/>
+    <g font-size="52">
+      <text x="179" y="401">0/3</text>
+      <text x="560" y="401"><tspan fill="#ffcf89">1</tspan>/45</text>
+    </g>
+  </g>
+</svg>

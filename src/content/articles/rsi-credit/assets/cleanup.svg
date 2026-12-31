@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="314" viewBox="0 0 800 314">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <g id="request">
+      <rect x="-151" y="105" width="302" height="170" rx="16" fill="#142642" stroke="#7c99c7" stroke-width="3"/>
+      <path d="M-150 167H150" stroke="#506f98" stroke-width="3"/>
+      <g fill="none" stroke="#a9cfff" stroke-width="4" stroke-linecap="round">
+        <path d="M-107 132a12 12 0 1 0 0 12m0 -20v10h-10"/>
+      </g>
+      <text x="22" y="147" font-size="31">/hello.html</text>
+    </g>
+  </defs>
+  <rect width="800" height="314" fill="#101c36"/>
+  <rect width="800" height="314" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <g fill="none" stroke="#90b6e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M229 57H337l-12 -12m12 12 -12 12M455 57H519l-12 -12m12 12 -12 12"/>
+    </g>
+    <g font-size="36">
+      <rect x="130" y="25" width="88" height="64" rx="16" fill="#163945" stroke="#72ddc3" stroke-width="3"/>
+      <text x="174" y="69" fill="#7ceccc">09</text>
+      <rect x="356" y="25" width="88" height="64" rx="16" fill="#453245" stroke="#ffc68a" stroke-width="3"/>
+      <text x="400" y="69" fill="#ffcf89">10</text>
+      <text x="626" y="68" font-size="32" fill="#cbdffa">Verifier</text>
+    </g>
+    <use xlink:href="#request" x="174"/>
+    <use xlink:href="#request" x="626"/>
+    <text x="174" y="233" fill="#7ceccc" font-size="37">hello world</text>
+    <text x="626" y="244" fill="#ff9a95" font-size="69">404</text>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(14 400 132)" fill="#263653" stroke="#b6d6ff" stroke-width="3">
+        <path d="M378 109h30l14 14v37h-44zM408 109v14h14"/>
+        <path d="M394 132l-6 6 6 6m11 -12 6 6 -6 6" fill="none"/>
+      </g>
+      <path d="M400 174v21m-10 -10 10 10 10 -10" fill="none" stroke="#ffcf89" stroke-width="4"/>
+      <path d="M372 216l6 50h44l6 -50m-64 -6h72m-46 0v-7h20v7m-19 15 2 27m16 -27 -2 27" fill="none" stroke="#ffcf89" stroke-width="5"/>
+    </g>
+  </g>
+</svg>

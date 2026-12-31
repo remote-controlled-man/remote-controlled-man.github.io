@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="428" viewBox="0 0 800 428">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <circle id="trial" r="11" fill="#a6ceff" stroke="#101c36" stroke-width="4"/>
+    <path id="guide" d="M75 0H747" fill="none" stroke="#405679" stroke-width="2" stroke-dasharray="7 7"/>
+  </defs>
+  <rect width="800" height="428" fill="#101c36"/>
+  <rect width="800" height="428" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <rect x="22" y="23" width="131" height="52" rx="11" fill="#453245" stroke="#ffcf89" stroke-width="2"/>
+    <g font-size="30">
+      <text x="87" y="60" fill="#ffcf89">DEMO</text>
+      <use xlink:href="#trial" x="201" y="49"/>
+      <text x="316" y="60" fill="#a6ceff">Per run</text>
+      <path d="M448 57h24V41h24" fill="none" stroke="#7ceccc" stroke-width="6"/>
+      <text x="642" y="60" fill="#7ceccc">Best so far</text>
+    </g>
+    <use xlink:href="#guide" y="128"/><use xlink:href="#guide" y="178"/>
+    <use xlink:href="#guide" y="228"/><use xlink:href="#guide" y="278"/>
+    <use xlink:href="#guide" y="328"/>
+    <g fill="#b9d0ef" font-size="31">
+      <text x="43" y="139">8</text><text x="43" y="189">7</text>
+      <text x="43" y="239">6</text><text x="43" y="289">5</text>
+      <text x="43" y="339">4</text>
+    </g>
+    <path d="M99 228L169 278 239 178 309 328 379 228 449 128 519 178 589 278 659 178 729 228" stroke="#8ab4ec" stroke-width="4" stroke-dasharray="6 6" fill="none"/>
+    <path d="M99 228H239V178H449V128H729" stroke="#7ceccc" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <use xlink:href="#trial" x="99" y="228"/><use xlink:href="#trial" x="169" y="278"/>
+    <use xlink:href="#trial" x="239" y="178"/><use xlink:href="#trial" x="309" y="328"/>
+    <use xlink:href="#trial" x="379" y="228"/><use xlink:href="#trial" x="449" y="128"/>
+    <use xlink:href="#trial" x="519" y="178"/><use xlink:href="#trial" x="589" y="278"/>
+    <use xlink:href="#trial" x="659" y="178"/><use xlink:href="#trial" x="729" y="228"/>
+    <g font-size="32">
+      <text x="766" y="139" fill="#7ceccc">8</text>
+      <text x="766" y="239" fill="#a6ceff">6</text>
+    </g>
+    <path d="M75 355H750" stroke="#738db6" stroke-width="3"/>
+    <g font-size="29" fill="#cbdffa">
+      <text x="43" y="398">#</text>
+      <text x="99" y="398">1</text><text x="169" y="398">2</text>
+      <text x="239" y="398">3</text><text x="309" y="398">4</text>
+      <text x="379" y="398">5</text><text x="449" y="398">6</text>
+      <text x="519" y="398">7</text><text x="589" y="398">8</text>
+      <text x="659" y="398">9</text><text x="729" y="398">10</text>
+    </g>
+  </g>
+</svg>
