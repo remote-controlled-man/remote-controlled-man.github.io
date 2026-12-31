@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="408" viewBox="0 0 800 408">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#243958" stroke-width="1.5"/>
+    </pattern>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#e6f2ff"/>
+      <stop offset="1" stop-color="#8ba6cc"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".35" y2="1">
+      <stop stop-color="#ffedaf"/>
+      <stop offset="1" stop-color="#f2ac4e"/>
+    </linearGradient>
+    <g id="screw">
+      <circle r="8" fill="#172842" stroke="#7c96b7" stroke-width="2"/>
+      <path d="M-4 4L4-4" stroke="#a9bfda" stroke-width="3"/>
+    </g>
+    <g id="dial">
+      <rect x="-166" y="-132" width="332" height="44" rx="10" fill="#395073" stroke="#7792b8" stroke-width="2"/>
+      <rect x="-152" y="-116" width="304" height="12" rx="4" fill="#142641"/>
+      <path d="M-46-131H46" stroke="#a4bbdf" stroke-width="4"/>
+      <path d="M-64 55H64L91 86V96H-91V86Z" fill="#59779e" stroke="#9bb8db" stroke-width="3"/>
+      <use xlink:href="#screw" x="-69" y="82"/>
+      <use xlink:href="#screw" x="69" y="82"/>
+      <circle cy="6" r="68" fill="#986034" stroke="#060f23" stroke-width="5"/>
+      <circle r="66" fill="#cf8740" stroke="#ffdc88" stroke-width="4"/>
+      <circle r="60" fill="none" stroke="#85502a" stroke-dasharray="3 6.425" stroke-width="11"/>
+      <circle r="52" fill="url(#brass)" stroke="#ffedba" stroke-width="3"/>
+      <circle r="37" fill="none" stroke="#bc7b36" stroke-width="2"/>
+      <path d="M9-16L24-41" stroke="#372b37" stroke-width="9" stroke-linecap="round"/>
+      <circle r="8" fill="#93521e"/>
+    </g>
+    <g id="jaw">
+      <rect x="-51" y="-124" width="44" height="90" rx="6" fill="#6b85ab" stroke="#07152c" stroke-width="4"/>
+      <path d="M-48-118H-21V-46H-48Z" fill="url(#metal)"/>
+      <rect x="-57" y="-87" width="59" height="39" rx="6" fill="#f0f6ff" stroke="#22395c" stroke-width="3"/>
+      <path d="M-46-68H-12" stroke="#5e7ca2" stroke-width="10" stroke-dasharray="5 8"/>
+      <path d="M-48-46H-12V38H-33L-48 23Z" fill="url(#metal)" stroke="#637ba1" stroke-width="3"/>
+      <use xlink:href="#screw" x="-32" y="-23"/>
+      <rect x="-17" y="-34" width="17" height="71" rx="4" fill="#6beccc" stroke="#132e41" stroke-width="2"/>
+    </g>
+    <g id="meter">
+      <rect x="-169" width="338" height="115" rx="14" fill="#071528" stroke="#537598" stroke-width="3"/>
+      <path d="M-140 84H140" stroke="#304665" stroke-width="14"/>
+      <path d="M-140 97H140" stroke="#879cba" stroke-width="5" stroke-dasharray="2 18"/>
+    </g>
+  </defs>
+  <rect width="800" height="408" fill="#101d36"/>
+  <rect width="800" height="408" fill="url(#grid)"/>
+  <path d="M400 20V388" stroke="#415778" stroke-width="2"/>
+  <use xlink:href="#dial" x="200" y="157"/>
+  <use xlink:href="#jaw" x="132" y="157"/>
+  <use xlink:href="#jaw" transform="translate(268 157) scale(-1 1)"/>
+  <use xlink:href="#dial" x="600" y="157"/>
+  <use xlink:href="#jaw" x="481" y="157"/>
+  <use xlink:href="#jaw" transform="translate(719 157) scale(-1 1)"/>
+  <path d="M386 157H414M405 147L415 157L405 167" fill="none" stroke="#afc6e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <use xlink:href="#meter" x="200" y="271"/>
+  <use xlink:href="#meter" x="600" y="271"/>
+  <g font-family="Menlo,Consolas,monospace" font-size="48" font-weight="bold" text-anchor="middle">
+    <text x="200" y="330" fill="#76f1cf">1.26<tspan font-size="35"> mW</tspan></text>
+    <text x="600" y="330" fill="#ffd491">0.0954<tspan font-size="35"> mW</tspan></text>
+  </g>
+  <!-- Same zero and scale on both instruments, 200 units per mW. -->
+  <path d="M60 355h252" stroke="#76f1cf" stroke-width="14"/>
+  <path d="M460 355h19.08" stroke="#ffd491" stroke-width="14"/>
+</svg>
