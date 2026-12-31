@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="358" viewBox="0 0 800 358">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="358" fill="#101c36"/>
+  <rect width="800" height="358" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <text x="280" y="50" font-size="31" fill="#a4ceff">audio_kwargs</text>
+    <text x="643" y="50" font-size="31" fill="#ffcf89">n_window</text>
+    <rect x="49" y="77" width="458" height="79" rx="10" fill="#1c3355" stroke="#a4ceff" stroke-width="2"/>
+    <text x="278" y="128" font-size="36" fill="#a4ceff">n_window = 40</text>
+    <rect x="539" y="77" width="208" height="79" rx="10" fill="#372f33" stroke="#ffcf89" stroke-width="2"/>
+    <text x="645" y="128" font-size="36" fill="#ffcf89">25</text>
+    <path d="M278 158v45h120v32" stroke="#a4ceff" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M645 158v45h-104" stroke="#ffcf89" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 8"/>
+    <path d="M502 193l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M386 224l12 12 12 -12" stroke="#a4ceff" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="210" y="249" width="376" height="78" rx="10" fill="#143945" stroke="#7ceccc" stroke-width="2"/>
+    <text x="398" y="300" font-size="36" fill="#7ceccc">n_window = 40</text>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="320" fill="#101c36"/>
+  <rect width="800" height="320" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <text x="207" y="49" font-size="32" fill="#b7c9e4">14:20</text>
+    <path d="M207 66v236" stroke="#415779" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+    <text x="332" y="49" font-size="32" fill="#b7c9e4">14:25</text>
+    <path d="M332 66v236" stroke="#415779" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+    <text x="720" y="49" font-size="32" fill="#b7c9e4">14:55</text>
+    <path d="M720 66v236" stroke="#415779" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+    <text x="82" y="133" font-size="40" fill="#7ceccc">A</text>
+    <text x="82" y="245" font-size="40" fill="#ffcf89">B</text>
+    <rect x="207" y="92" width="125" height="57" rx="10" fill="#143945" stroke="#7ceccc" stroke-width="2"/>
+    <text x="269" y="131" font-size="30" fill="#7ceccc">5 min</text>
+    <path d="M369 121l8 9 17 -20" stroke="#7ceccc" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M207 233h117" stroke="#b7c9e4" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 8"/>
+    <rect x="332" y="205" width="388" height="56" rx="10" fill="#3f3036" stroke="#ffcf89" stroke-width="2"/>
+    <text x="526" y="244" font-size="34" fill="#ffcf89">30 min</text>
+    <text x="758" y="245" font-size="37" fill="#ffcf89">?</text>
+  </g>
+</svg>

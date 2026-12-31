@@ -1,5 +1,6 @@
 ---
-date: 2026-12-25
+date: 2026-12-26
+related: [who-can-approve, cua-stop]
 title: Ten minutes in GitHub Actions, seven seconds to deploy
 summary: All four WebKit jobs hit the cache. The deploy took 25 seconds longer. I opened both logs and searched for Unpacking.
 sources:
@@ -43,6 +44,7 @@ sources:
       en: The run that published this post · 38s
       zh: 发布这篇文章的运行记录 · 38 秒
     url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/51918219519
+    date: 2026-12-26
   - title:
       en: Installing 275 packages on a cache miss
       zh: 一次 npm 缓存未命中时的安装记录
@@ -283,9 +285,15 @@ Next time I see a big download in a log, I’ll try to ask myself one thing firs
 
 ## Postscript
 
-### One more cache
+### December 26 · How long did it take to publish this post?
 
-A few days after this post went live I fixed some overlapping text on the Wiki page and added a test for it. One test across four browser configurations took me from 352 to 356. The deploy took 3 minutes and 24 seconds.
+The commit that first put this post online had four files in it, one Markdown file for each language and the two diagrams above. The content check took four seconds. GitHub Actions skipped all 352 browser tests. The whole run took **38 seconds**.
+
+And that `Deploy to GitHub Pages` step from the very first log? Still seven seconds.
+
+### December 30 · One more cache
+
+Later I fixed some overlapping text on the Wiki page and added a test for it. One test across four browser configurations took me from 352 to 356. The deploy took 3 minutes and 24 seconds.
 
 The slowest of those four new tests took a second. Meanwhile, the machine building the site spent 22 seconds restoring a 50 MB npm cache. I scrolled down a dozen lines in the download log and the number on the screen was still `84.1%`.
 
@@ -313,9 +321,3 @@ Going by `npm ci` alone, I’d made things 0.62 seconds slower. But by the time 
 All 356 tests passed on the first try. The deploy took **3 minutes and 5 seconds**. That’s 19 seconds quicker than the Wiki fix. Go back one more run and I’d deployed in 3 minutes and 4 seconds with caching on.
 
 I can’t tell how much of those 19 seconds I saved by turning off the cache. For WebKit’s 228 packages I went looking for an image with everything preinstalled. For these 275 npm packages, I’ll take the five seconds and install them every time.
-
-### How long did it take to publish this post?
-
-I scrolled back to the run that first put this post online. The commit had four files in it, one Markdown file for each language and the two diagrams above. The content check took four seconds. GitHub Actions skipped all 352 browser tests. The whole run took **38 seconds**.
-
-And that `Deploy to GitHub Pages` step from the very first log? Still seven seconds.

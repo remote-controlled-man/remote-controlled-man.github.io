@@ -1,11 +1,12 @@
 ---
-date: 2026-11-04
+date: 2026-11-06
+related: [who-can-approve, too-much-context]
 title: Can the agent build on its own first draft?
 summary: Add a setting, rename it, and keep old configs working. How do I find the round that broke the behavior?
 sources:
   - title: Multi-step SWE (arXiv v1)
     url: https://arxiv.org/abs/2611.07166v1
-    date: 2026-11-04
+    date: 2026-11-06
 ---
 
 The config says `7`. The first batch has 32 rows. I’d go looking for that 32 in the defaults.
@@ -44,4 +45,6 @@ It depends on what I asked for. If I asked for a rename in round two and only br
 
 If the rename was where it first went wrong, I can give the agent a specific failure. “On the second revision, set the new key to `7` and feed it a 40-row file. The first batch has 32 rows. Does the value reach the code that splits the file?”
 
-Once that’s fixed I still want to go back to round three. Seven with the old key, seven with the new one, eleven when both are set and 32 when neither is. Then I’m done.
+![Old key only, new key only, both, neither. The first batch should contain 7, 7, 11 and 32 rows respectively.](./assets/key-priority.svg 'Round three, same 40-row CSV. A dash means the key is absent. The right column gives the expected first batch size if the new key wins.')
+
+Once I’ve fixed the rename, I’d take all four files back to round three. I’d start with the first row. Does the old file from the start of this post finally give me seven rows without my changing a thing?

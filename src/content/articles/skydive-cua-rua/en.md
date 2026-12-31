@@ -1,5 +1,6 @@
 ---
-date: 2026-12-15
+date: 2026-12-17
+related: [rua-rsi, cua-stop]
 title: From Skydive to Robot Use, how late is too late?
 summary: A flash on my film shelf, a voice command and a moving parcel. How long can an agent trust what it just saw?
 sources:
@@ -11,13 +12,13 @@ sources:
     date: 2026-12-14
   - title: PyRUA-Coder 1.0 (arXiv v1)
     url: https://arxiv.org/abs/2612.17172v1
-    date: 2026-12-10
+    date: 2026-12-11
   - title: RUABench (arXiv v1)
     url: https://arxiv.org/abs/2612.25287v1
-    date: 2026-12-15
+    date: 2026-12-17
 ---
 
-I had an annoying little bug on the Life page of this site. Click the cover of _Interstellar_ and the projector is supposed to light up before you see my note on the film. What actually happened was that the note flashed up, the shelf came back, and _then_ the projector started.
+Imagine clicking the cover of _Interstellar_ on the Life page of this site. The projector is supposed to light up before you see my note on the film. Instead the note flashes up, the shelf comes back, and _then_ the projector starts.
 
 Suppose I’d asked an agent to “open _Interstellar_ and check that the note displays correctly.” It could have said yes, sent me a perfectly good screenshot and been right.
 
@@ -33,7 +34,7 @@ Skydive, released on December 14, gets a live video feed. The model can keep wat
 
 I’d like to give it an instruction I can’t quite finish in advance. I’d start with “slow down the projector animation a bit.” As the sleeve slides off the shelf, I’d add “just _that_ part. Leave the light coming on at the speed it was.” If I wait for the whole thing to play out, I have to explain which bit I meant. Sitting next to someone, I’d just point. That’s the part of working together I’d love to get back.
 
-Would Skydive actually spot the flash? I haven’t tried it. A video feed still samples the screen, and a particular frame the browser draws might never reach the model. The regression test on this site takes a more direct route. It records the shelf’s position, checks again immediately after the click, then checks on the next animation frame after the URL fragment changes. Until the projector covers the shelf, the note should stay hidden. Those few lines will run again the next time I tweak the animation.
+Would Skydive actually spot the flash? I haven’t tried it. A video feed still samples the screen, and a particular frame the browser draws might never reach the model. For a regression test I’d record the shelf’s position, check again immediately after the click, then check on the next animation frame after the URL fragment changes. Until the projector covers the shelf, the note should stay hidden. I can run those same checks next time I tweak the animation.
 
 ## What was 26 times faster?
 
@@ -53,7 +54,7 @@ Say the belt travels at 20 cm per second and half a second goes by between the c
 
 ![The gripper aims at the dashed box. Parcel 7 has moved to the right by the time it closes.](./assets/conveyor.svg 'At a constant speed, 20 cm/s × 0.5 s = 10 cm. The dashed outline marks the position in the camera frame.')
 
-A Robot-Use Agent (RUA) takes in camera images and acts through an interface to a robot. People were already working on this before Skydive came out. PyRUA-Coder, posted on December 10, can put a sequence of moves into a short Python program that moves the arm, closes the gripper and lifts. I can see the appeal of saving a few round trips to the model. But if another box nudges the parcel sideways halfway through the program, who revises the remaining moves?
+A Robot-Use Agent (RUA) takes in camera images and acts through an interface to a robot. People were already working on this before Skydive came out. PyRUA-Coder, posted on December 11, can put a sequence of moves into a short Python program that moves the arm, closes the gripper and lifts. I can see the appeal of saving a few round trips to the model. But if another box nudges the parcel sideways halfway through the program, who revises the remaining moves?
 
 One task in the RUABench preprint asks a robot to pick a numbered parcel off a conveyor and put it in a basket. What caught my eye was a choice the authors made about the simulator. While the model thinks, does the belt keep moving?
 

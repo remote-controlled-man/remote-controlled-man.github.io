@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="360" fill="#101c36"/>
+  <rect width="800" height="360" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <path d="M414 34V333" stroke="#b7c9e4" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 7"/>
+    <text x="55" y="76" font-size="36" fill="#7ceccc">A</text>
+    <rect x="94" y="44" width="500" height="40" rx="6" fill="#1b2e4d"/>
+    <rect x="94" y="44" width="320" height="40" rx="6" fill="#7ceccc"/>
+    <text x="660" y="77" font-size="40" fill="#eaf2ff">16</text>
+    <text x="735" y="74" font-size="29" fill="#b7c9e4">–</text>
+    <text x="55" y="154" font-size="36" fill="#a4ceff">B</text>
+    <rect x="94" y="122" width="500" height="40" rx="6" fill="#1b2e4d"/>
+    <rect x="94" y="122" width="420" height="40" rx="6" fill="#a4ceff"/>
+    <text x="660" y="155" font-size="40" fill="#eaf2ff">21</text>
+    <text x="735" y="152" font-size="29" fill="#ffcf89">+5</text>
+    <text x="55" y="232" font-size="36" fill="#a4ceff">C</text>
+    <rect x="94" y="200" width="500" height="40" rx="6" fill="#1b2e4d"/>
+    <rect x="94" y="200" width="500" height="40" rx="6" fill="#a4ceff"/>
+    <text x="660" y="233" font-size="40" fill="#eaf2ff">25</text>
+    <text x="735" y="230" font-size="29" fill="#ffcf89">+9</text>
+    <text x="55" y="310" font-size="36" fill="#a4ceff">D</text>
+    <rect x="94" y="278" width="500" height="40" rx="6" fill="#1b2e4d"/>
+    <rect x="94" y="278" width="500" height="40" rx="6" fill="#a4ceff"/>
+    <text x="660" y="311" font-size="40" fill="#eaf2ff">25</text>
+    <text x="735" y="308" font-size="29" fill="#ffcf89">+9</text>
+    <path d="M414 31V334" stroke="#101c36" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 7"/>
+  </g>
+</svg>

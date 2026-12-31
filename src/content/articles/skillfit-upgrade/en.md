@@ -1,5 +1,6 @@
 ---
 date: 2026-10-15
+related: [rsi-credit, where-did-the-hour-go]
 project: skillfit
 title: The Skill’s pass rate went from 75% to 100%. Why didn’t I upgrade?
 summary: One extra pass came down to the return value of write(). The first thing I checked was which version had scored 75%.

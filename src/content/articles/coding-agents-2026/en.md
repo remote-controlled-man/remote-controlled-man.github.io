@@ -1,5 +1,6 @@
 ---
 date: 2026-10-28
+related: [where-did-the-hour-go, opencode-idle]
 title: Coding agents in 2026, after the first draft
 summary: Two patches, 35 minutes of agent time and 20 minutes on my watch. How much work have I actually saved?
 sources:
@@ -42,6 +43,8 @@ Those numbers give me a sense of how common the tools have become. The part of m
 ## After 2:20
 
 Say the first patch is ready to submit as soon as I finish reading it. The second one fails a test every now and then. I could spend half an hour just getting it to fail again. Where does that half hour go on the timesheet?
+
+![Starting at 2:20, I spend five minutes reviewing A and thirty more reproducing the failure in B. Only A is ready at 2:55.](./assets/after-the-draft.svg 'Suppose I review the two drafts in order. Those 30 minutes only get me a reproducible failure. The clock is still running on B.')
 
 Timing came up in METR’s February update on developer productivity. In the earlier study the researchers could randomly assign tasks to allow or disallow AI. In the follow-up some developers were reluctant to take work without AI. Others already had several agents going at once. Even a conscientious timekeeper could end up with those 35 minutes I started with.
 

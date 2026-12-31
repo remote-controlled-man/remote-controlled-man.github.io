@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="294" viewBox="0 0 800 294">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="294" fill="#101c36"/>
+  <rect width="800" height="294" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <path d="M32 160H768" stroke="#415779" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="263" y="51" font-size="33" fill="#a4ceff">\b</text>
+    <rect x="36" y="69" width="60" height="70" rx="10" fill="#1c3355" stroke="#415779" stroke-width="2"/>
+    <text x="66" y="119" font-size="46" fill="#eaf2ff">Y</text>
+    <rect x="105" y="69" width="60" height="70" rx="10" fill="#1c3355" stroke="#415779" stroke-width="2"/>
+    <text x="135" y="119" font-size="46" fill="#eaf2ff">E</text>
+    <rect x="174" y="69" width="60" height="70" rx="10" fill="#143945" stroke="#7ceccc" stroke-width="2"/>
+    <text x="204" y="119" font-size="46" fill="#7ceccc">S</text>
+    <rect x="292" y="69" width="60" height="70" rx="10" fill="#1c3355" stroke="#415779" stroke-width="2"/>
+    <text x="322" y="119" font-size="46" fill="#eaf2ff">:</text>
+    <path d="M263 64v80" stroke="#7ceccc" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M391 104h55m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="510" y="115" font-size="35" fill="#7ceccc">\w</text>
+    <path d="M569 78v52" stroke="#b7c9e4" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="625" y="115" font-size="35" fill="#ffcf89">\W</text>
+    <circle cx="733" cy="104" r="28" fill="#143945" stroke="none" stroke-width="3"/>
+    <path d="M721 104l8 9 17 -20" stroke="#7ceccc" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="36" y="187" width="60" height="70" rx="10" fill="#1c3355" stroke="#415779" stroke-width="2"/>
+    <text x="66" y="237" font-size="46" fill="#eaf2ff">?</text>
+    <rect x="105" y="187" width="60" height="70" rx="10" fill="#1c3355" stroke="#415779" stroke-width="2"/>
+    <text x="135" y="237" font-size="46" fill="#eaf2ff">?</text>
+    <rect x="174" y="187" width="60" height="70" rx="10" fill="#1c3355" stroke="#415779" stroke-width="2"/>
+    <text x="204" y="237" font-size="46" fill="#eaf2ff">?</text>
+    <rect x="292" y="187" width="60" height="70" rx="10" fill="#1c3355" stroke="#415779" stroke-width="2"/>
+    <text x="322" y="237" font-size="46" fill="#eaf2ff">:</text>
+    <path d="M263 182v80" stroke="#ff9a95" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 8"/>
+    <path d="M391 222h55m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="510" y="233" font-size="35" fill="#ffcf89">\W</text>
+    <path d="M569 196v52" stroke="#b7c9e4" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="625" y="233" font-size="35" fill="#ffcf89">\W</text>
+    <circle cx="733" cy="222" r="28" fill="#402a3b" stroke="none" stroke-width="3"/>
+    <path d="M723 212l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,14 +1,15 @@
 ---
-date: 2024-11-11
+date: 2024-11-13
+related: [too-much-context, skillfit-upgrade]
 title: How much of the file should an agent see?
 summary: A two-line Pylint bug makes for a good comparison. What should the model see, and when should it choose the next step?
 sources:
   - title: SWE-agent (arXiv v3)
     url: https://arxiv.org/abs/2405.15793v3
-    date: 2024-11-11
+    date: 2024-11-13
   - title: Agentless (arXiv v2)
     url: https://arxiv.org/abs/2407.01489v2
-    date: 2024-10-29
+    date: 2024-10-30
   - title:
       en: 'Pylint #5840 — Bug report'
       zh: 'Pylint #5840 · 问题报告'
@@ -33,6 +34,8 @@ Run Pylint 2.12.2 with `--notes='YES,???'` and you’ll get a note warning for t
 ## Start with the relevant lines
 
 The SWE-agent paper includes a run on this issue. The agent reproduced the bug, searched for the code behind `--notes`, and found a regular expression ending in `\b`. There’s a word boundary between the last letter of `YES` and the colon. The last question mark in `???` and the colon are both punctuation, so there’s no boundary there. At that point I’d know roughly where the fix belongs.
+
+![Between S and the colon there is a word boundary. Between the last question mark and the colon there is none.](./assets/boundary.svg 'The vertical line marks the position being tested. Only the top row goes from a word character (\\w) to a nonword character (\\W).')
 
 SWE-agent’s viewer shows up to 100 numbered lines at a time. On SWE-bench Lite the authors compared windows of 30 lines, 100 lines and the entire file. The 100-line version solved the most issues in that comparison.
 

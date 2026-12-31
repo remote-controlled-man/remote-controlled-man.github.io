@@ -1,5 +1,6 @@
 ---
 date: 2025-07-14
+related: [tools-an-agent-can-read, agent-next-change]
 title: The right answer was already in the context
 summary: Four requests in the log. One guide says three retries, another says five. Which one explains that fourth request?
 sources:
@@ -29,6 +30,8 @@ If there are a few layers between the config and the request, I’d run a small 
 There’s a similar setup in Chroma’s July 2025 report. One question asks for writing advice from a college classmate. The input also contains advice from a professor. Both passages look relevant if you’re scanning for writing advice. In the experiment, adding one distractor made answers less reliable, and adding four made things worse. That reminded me of the quickstart. It names the right setting and gives the agent a number it can quote.
 
 For this issue, I’d give the agent the 1.8 code that reads the setting, the call that passes it to the client, and the test for the default. That’s usually enough to answer what 1.8 does. If I also want it to explain why the site has two numbers, I’d include the 2.0 excerpt with the version right next to it. Then I can check each part of the answer against the corresponding release.
+
+![With retry limits of three and five, both runs succeed on request four. They produce identical logs.](./assets/early-success.svg 'Now let the fourth request succeed. Empty circles are retries left unused. From those four log entries alone, either limit fits.')
 
 I’d also ask the agent to show me the line where it found the number. An example config shows one value you can set. The line that supplies the fallback is where I’d start to check what happens when you leave it unset.
 

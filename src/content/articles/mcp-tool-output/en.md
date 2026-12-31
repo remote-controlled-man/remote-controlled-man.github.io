@@ -1,5 +1,6 @@
 ---
-date: 2026-12-30
+date: 2026-12-23
+related: [qwen-audio-options, opencode-idle]
 project: replyfold
 title: The screenshot worked. Did the model get the image?
 summary: I sent the same 69-byte red PNG down three different paths. When I looked at the next request each client made, one had just the JSON.
@@ -7,26 +8,27 @@ sources:
   - title:
       en: MCP Output Probe · The 12 cases and how to reproduce them
       zh: MCP Output Probe · 12 组对照实验及复现方法
-    url: https://github.com/remote-controlled-man/mcp-output-probe/blob/main/examples/compatibility.md
+    url: https://github.com/remote-controlled-man/mcp-output-probe/blob/ad8c62541d41ec45279979fcb1ebaa13a43836c0/examples/compatibility.md
     date: 2026-12-20
   - title:
       en: MCP Output Probe · Captured calls and outputs
       zh: MCP Output Probe · 实际捕获的请求记录
-    url: https://github.com/remote-controlled-man/mcp-output-probe/blob/main/examples/compatibility.json
+    url: https://github.com/remote-controlled-man/mcp-output-probe/blob/ad8c62541d41ec45279979fcb1ebaa13a43836c0/examples/compatibility.json
   - title:
       en: Keeping the output schema, caption, PNG and JSON in one call
       zh: 保留结构化返回值的第二轮实验
-    url: https://github.com/remote-controlled-man/mcp-output-probe/blob/main/examples/typed.md
+    url: https://github.com/remote-controlled-man/mcp-output-probe/blob/ad8c62541d41ec45279979fcb1ebaa13a43836c0/examples/typed.md
     date: 2026-12-21
   - title:
       en: Replyfold · Screenshots, charts and PDF pages in OpenCode
       zh: Replyfold · Chrome、ECharts 和 PDF 工具实测
-    url: https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/real-tools.md
+    url: https://github.com/remote-controlled-man/opencode-mcp-output/blob/6b6f506d261bf4931d04e358a38e6432ec45cc55/docs/real-tools.md
     date: 2026-12-21
   - title:
       en: How Replyfold matches return values to attachments
       zh: Replyfold · 返回值与附件的匹配设计
-    url: https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/design.md
+    url: https://github.com/remote-controlled-man/opencode-mcp-output/blob/6b6f506d261bf4931d04e358a38e6432ec45cc55/docs/design.md
+    date: 2026-12-23
   - title:
       en: MCP specification · Structured content
       zh: MCP 官方规范 · Structured Content

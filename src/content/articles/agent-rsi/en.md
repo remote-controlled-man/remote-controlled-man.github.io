@@ -1,14 +1,15 @@
 ---
 date: 2026-11-25
+related: [rsi-editor, rsi-credit]
 title: Is a coding agent’s recap worth the extra calls?
 summary: The first patch took five model calls to write. Why had I already spent thirteen by the time I got it?
 sources:
   - title: PAST-Bench (arXiv v1)
     url: https://arxiv.org/abs/2608.04003v1
-    date: 2026-08-04
+    date: 2026-08-05
   - title: Rethinking Self-Evolving Agent Skills (arXiv v1)
     url: https://arxiv.org/abs/2608.02636v1
-    date: 2026-07-31
+    date: 2026-08-05
 ---
 
 My coding agent took five model calls to turn in a patch. When I counted from the end of the previous task, I got thirteen. The extra eight went into a review I’d asked it to do before it even saw the new task.
@@ -52,7 +53,9 @@ All four agents kept the scripts and the history. One got straight to work. The 
 
 Did they run fewer simulations the next time around? The logs give a pretty clear answer. All four finished the original objectives, compared results year by year, split the existing data retrospectively and handled a synthetic change to the weather inputs. They all passed and **all four made exactly the same number of simulator calls.**
 
-Model calls were a different story. The shared setup took 16 calls. Starting the count at zero again, the direct run took another 16. The three runs with a review took 21, 25 and 25, including the review itself. Even the cheapest was still five calls behind.
+The shared setup took 16 model calls. I set those aside and started counting again at the split. The direct run took another 16. Including the recaps, even the cheapest of the other three took five more.
+
+![The lake tasks took 16 model calls without a recap and 21, 25 and 25 with the three different recaps.](./assets/lake-calls.svg 'A went straight to work. The dashed line marks its 16 model calls. The last column shows how many more calls B, C and D made. Simulator use was identical.')
 
 It’s easy to forget that the agent that skipped the review could still pull up a working script. Finding a shortcut only saves work if you were going to take the long way around again.
 

@@ -2,21 +2,23 @@
 date: 2026-12-31
 related: [skydive-cua-rua, github-pages-ci]
 title: I said “don’t send it yet.” Where should the agent stop?
-summary: My last post spent 17 seconds waiting for GitHub Pages to start deploying it. If I’d spotted a mistake then, would I still have been in time to stop it going public?
+summary: One of my posts spent 17 seconds waiting for GitHub Pages to start deploying it. If I’d spotted a mistake then, would I still have been in time to stop it going public?
 sources:
   - title: 'DuplexCUA-Bench: Benchmarking Full-Duplex Voice Agents for Computer Use'
-    url: https://arxiv.org/abs/2612.32416
-    date: 2026-12-19
+    url: https://arxiv.org/abs/2612.32416v2
+    date: 2026-12-24
   - title:
       en: DuplexCUA-Bench · From speech to action (section 4.2, p. 8)
       zh: DuplexCUA-Bench · 停止指令与执行记录（第 4.2 节，第 8 页）
-    url: https://arxiv.org/pdf/2612.32416#page=8
+    url: https://arxiv.org/pdf/2612.32416v2#page=8
   - title: OpenAI · Meet Skydive
     url: https://openai.com/index/meet-skydive/
+    date: 2026-12-14
   - title:
-      en: 'GitHub Actions · The 17-second wait to deploy my last post (run #38)'
-      zh: 'GitHub Actions · 上一篇文章发布时的 17 秒等待（第 38 次运行）'
+      en: 'GitHub Actions · The 17-second wait to deploy the RSI post (run #38)'
+      zh: 'GitHub Actions · RSI 文章发布时的 17 秒等待（第 38 次运行）'
     url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/52930836076
+    date: 2026-12-31
 ---
 
 I was looking through my chats with Codex about this site the other day. There’s a line I use an awful lot.
@@ -57,7 +59,7 @@ I used to wish these agents would hurry up a bit. Now I’m hoping I’ll at lea
 
 ## It heard me. Now what?
 
-On December 19, the authors of DuplexCUA-Bench published a set of tests for what happens when you interrupt an agent while it’s using a computer.
+DuplexCUA-Bench tests what happens when you interrupt an agent while it’s using a computer.
 
 I like the one with the playlists.
 
@@ -115,9 +117,9 @@ I’d like it to take one more look at what’s about to go into that commit. I�
 
 I signed off on the five files I’d just looked at. Half a minute later, even I couldn’t tell you what’s in the staging area.
 
-## Last time I had 17 seconds to change my mind
+## Did I have 17 seconds to change my mind?
 
-Just before I sat down to write this, I published a post about RSI.
+On the afternoon of December 31, I pushed the post about the agent that fixed a bug without ever hitting the new line of code.
 
 The GitHub Actions run took 48 seconds. The build took 16. Once it finished, the deployment job spent another 17 seconds in the queue.
 

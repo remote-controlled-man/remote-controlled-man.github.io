@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="364" viewBox="0 0 800 364">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="364" fill="#101c36"/>
+  <rect width="800" height="364" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <text x="155" y="52" font-size="30" fill="#a4ceff">batch_size</text>
+    <text x="450" y="52" font-size="30" fill="#ffcf89">rows_per_batch</text>
+    <text x="687" y="52" font-size="30" fill="#7ceccc">#1</text>
+    <path d="M30 75H766" stroke="#415779" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="30" y="85" width="732" height="54" rx="7" fill="#192e4e"/>
+    <text x="155" y="124" font-size="36" fill="#a4ceff">7</text>
+    <text x="450" y="124" font-size="36" fill="#b7c9e4">–</text>
+    <path d="M604 112h36m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="687" y="124" font-size="36" fill="#7ceccc">7</text>
+    <rect x="30" y="151" width="732" height="54" rx="7" fill="#192e4e"/>
+    <text x="155" y="190" font-size="36" fill="#b7c9e4">–</text>
+    <text x="450" y="190" font-size="36" fill="#ffcf89">7</text>
+    <path d="M604 178h36m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="687" y="190" font-size="36" fill="#7ceccc">7</text>
+    <rect x="30" y="217" width="732" height="54" rx="7" fill="#143945"/>
+    <text x="155" y="256" font-size="36" fill="#a4ceff">7</text>
+    <text x="450" y="256" font-size="36" fill="#ffcf89">11</text>
+    <path d="M604 244h36m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="687" y="256" font-size="36" fill="#7ceccc">11</text>
+    <rect x="30" y="283" width="732" height="54" rx="7" fill="#192e4e"/>
+    <text x="155" y="322" font-size="36" fill="#b7c9e4">–</text>
+    <text x="450" y="322" font-size="36" fill="#b7c9e4">–</text>
+    <path d="M604 310h36m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="687" y="322" font-size="36" fill="#7ceccc">32</text>
+  </g>
+</svg>

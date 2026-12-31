@@ -561,7 +561,7 @@ test('both blogs and bylines date articles by the work they discuss', async () =
     ],
     [
       'skydive-cua-rua',
-      '2026-12-15',
+      '2026-12-17',
       [
         'https://openai.com/index/computer-using-agent/',
         'https://openai.com/index/meet-skydive/',
@@ -600,7 +600,7 @@ test('both blogs and bylines date articles by the work they discuss', async () =
     ],
     [
       'who-can-approve',
-      '2026-11-28',
+      '2026-12-01',
       [
         'https://arxiv.org/abs/2611.38759v1',
         'https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request',
@@ -608,10 +608,10 @@ test('both blogs and bylines date articles by the work they discuss', async () =
         'https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging',
       ],
     ],
-    ['agent-next-change', '2026-11-04', ['https://arxiv.org/abs/2611.07166v1']],
+    ['agent-next-change', '2026-11-06', ['https://arxiv.org/abs/2611.07166v1']],
     [
       'where-did-the-hour-go',
-      '2025-07-12',
+      '2025-07-15',
       ['https://arxiv.org/abs/2507.09089v1'],
     ],
     [
@@ -621,7 +621,7 @@ test('both blogs and bylines date articles by the work they discuss', async () =
     ],
     [
       'tools-an-agent-can-read',
-      '2024-11-11',
+      '2024-11-13',
       [
         'https://arxiv.org/abs/2405.15793v3',
         'https://arxiv.org/abs/2407.01489v2',
@@ -700,7 +700,7 @@ test('both blogs and bylines date articles by the work they discuss', async () =
         sources.filter((url) => !url.startsWith('https://docs.github.com/')),
         path,
       );
-      const cutoff = slug === 'agent-rsi' ? '2026-08-04' : date;
+      const cutoff = slug === 'agent-rsi' ? '2026-08-05' : date;
       assert.ok(
         listedSources.some(([, , sourceDate]) => sourceDate === cutoff),
         path,

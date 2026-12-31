@@ -1,5 +1,6 @@
 ---
 date: 2026-10-13
+related: [coding-agents-2026, agent-rsi]
 title: OpenCode went idle. Is it done?
 summary: What I learned about session status and token counts while adding OpenCode to OpenLIT.
 sources:
@@ -47,6 +48,8 @@ Take one session from the tests. At the first stop the agent has used 100 input 
 Write `SUM` for both columns and the token count comes out right, but you’ve invented two tool calls. I’d put the distinction right next to the query. Usage and cost are increments. Duration and tool calls are running totals.
 
 Another order worth testing is an error followed by an idle event. Two refreshes, one charge for the work.
+
+![One completed message, m1. The error refresh reports 100 input tokens and the idle refresh adds zero.](./assets/error-idle.svg 'A separate example. The first refresh accounts for all 100 input tokens in m1. With no new usage before idle, the next refresh adds zero.')
 
 Duplicate usage can come from the messages themselves. An assistant message can be updated several times. The adapter waits for a completion timestamp and uses the message ID to recognize an update it already counted. Switching capture modes adds another wrinkle. If usage was sent on a standalone span, the next snapshot has to exclude it from its delta. One event in isolation would tell me very little about either case.
 

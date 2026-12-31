@@ -1,5 +1,6 @@
 ---
 date: 2026-11-17
+related: [mcp-tool-output, agent-next-change]
 title: Where did Qwen3-Omni’s audio options go?
 summary: The same silent clip, 100 frames both times. Why did one take up 13 slots and the other 26?
 sources:
@@ -49,6 +50,8 @@ The Qwen3-Omni processor was already pulling out the audio options and copying t
 The patch forwards the audio options. There’s also a separate path for estimating how many audio tokens a given length will produce. That helper has to see the same window setting, or it can give a different count from the processor. The patch handles the top-level option in Qwen3-Omni’s estimator. If the caller already set the window inside the audio options, that value takes precedence.
 
 Keeping both forms matters here. Some callers put the window size in the audio options, and others pass it directly. The PR records checks for both forms and for the case where the two disagree. When I change an adapter like this, that last case gives me a way to catch a change in precedence while fixing the call that brought me there.
+
+![If audio_kwargs sets n_window to 40 and the top-level argument says 25, the nested 40 takes precedence.](./assets/window-priority.svg 'Illustrative values. Passing different numbers makes the precedence visible. Both processing and estimation should use 40.')
 
 ## What if I reuse the same dictionary?
 

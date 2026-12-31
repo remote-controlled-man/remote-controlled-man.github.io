@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="364" viewBox="0 0 800 364">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="364" fill="#101c36"/>
+  <rect width="800" height="364" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <text x="102" y="74" font-size="31" fill="#b7c9e4">main</text>
+    <text x="102" y="192" font-size="31" fill="#b7c9e4">PR</text>
+    <text x="102" y="310" font-size="31" fill="#b7c9e4">CI</text>
+    <path d="M185 63H741M185 181H414" stroke="#415779" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M422 63C491 63 487 143 487 218V299H520" stroke="#a4ceff" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 8"/>
+    <path d="M677 63C742 63 743 156 743 218V299H691" stroke="#ffcf89" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 8"/>
+    <path d="M425 181Q425 269 520 299" stroke="#a4ceff" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M425 181Q628 181 659 299" stroke="#ffcf89" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="422" cy="63" r="37" fill="#101c36" stroke="#a4ceff" stroke-width="3"/>
+    <text x="422" y="74" font-size="33" fill="#a4ceff">T1</text>
+    <circle cx="677" cy="63" r="37" fill="#101c36" stroke="#ffcf89" stroke-width="3"/>
+    <text x="677" y="74" font-size="33" fill="#ffcf89">T2</text>
+    <circle cx="268" cy="181" r="37" fill="#101c36" stroke="#b7c9e4" stroke-width="3"/>
+    <text x="268" y="192" font-size="33" fill="#b7c9e4">A</text>
+    <circle cx="425" cy="181" r="37" fill="#101c36" stroke="#7ceccc" stroke-width="3"/>
+    <text x="425" y="192" font-size="33" fill="#7ceccc">B</text>
+    <circle cx="532" cy="299" r="37" fill="#101c36" stroke="#a4ceff" stroke-width="3"/>
+    <text x="532" y="310" font-size="33" fill="#a4ceff">M1</text>
+    <circle cx="667" cy="299" r="37" fill="#101c36" stroke="#ffcf89" stroke-width="3"/>
+    <text x="667" y="310" font-size="33" fill="#ffcf89">M2</text>
+    <path d="M484 63h126m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M325 181h42m-10 -10 10 10 -10 10" stroke="#b7c9e4" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

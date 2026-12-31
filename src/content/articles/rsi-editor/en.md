@@ -1,5 +1,5 @@
 ---
-date: 2026-12-30
+date: 2026-12-04
 related: [agent-rsi, rua-rsi]
 title: Does a smarter agent get better at improving itself?
 summary: Three tests were waiting for the same word in an error message. What should my agent write down for next time?
@@ -7,15 +7,17 @@ sources:
   - title:
       en: Recursive self-improvement of AI research agents · AIDE²
       zh: AIDE² · AI 研究 Agent 的递归自我改进
-    url: https://arxiv.org/abs/2609.26457
+    url: https://arxiv.org/abs/2609.26457v1
+    date: 2026-09-23
   - title:
       en: AIDE² · The ignition test, section 3.6 and Figure 7
       zh: AIDE² · Ignition Test 实验设计与结果（第 3.6 节、图 7）
-    url: https://arxiv.org/html/2609.26457#S3.SS6
+    url: https://arxiv.org/html/2609.26457v1#S3.SS6
   - title:
       en: 'Waiting for Gödel: Do Self-Improving Agents Improve at Improving?'
       zh: Waiting for Gödel · 如何比较两个版本改进 Agent 的能力
-    url: https://arxiv.org/abs/2612.06167
+    url: https://arxiv.org/abs/2612.06167v1
+    date: 2026-12-04
 ---
 
 Two parameters used the same key. The tool rejected the configuration and told me which two. My coding agent’s first patch got all of that right and still failed three of the 68 checks. All three wanted the word `duplicate` in the error message. The task never mentioned it.
@@ -36,19 +38,11 @@ Give the agent five more rounds of work, then show it the same failure. **Would 
 
 ## Leave the first agent in charge of the notes
 
-Last time I was trying to settle a different question. I had two agents working from the same code and conversation history, both using the same model. One spent eight extra model calls reviewing its work and saving what it could reuse. Could it earn those calls back on the next task?
-
-![The direct run took 7 calls. The other run spent 8 on notes and 5 on a patch that passed 65 checks. Four more calls brought it to 68, the same as the direct run.](./assets/calls.svg 'By the first submission the second agent had spent 13 calls and still had three failing checks. Each square is a call. Blue is the recap, green the first patch and orange the revision.')
-
-It didn’t this time. But say it went on to save a few calls on each of the next ten tasks. I’d still have no idea whether it had got any better at writing the notes.
-
 Imagine I save a copy of my day-one agent and put it in charge of the project’s `AGENTS.md`. Every night it gets the day’s transcripts and decides what to put in the file. Every morning a fresh session reads the file before getting to work.
 
 On Monday night it spots a few test runs that never got off the ground and adds the command to install dependencies. On Tuesday it catches someone editing a generated file and adds the path to the source.
 
 A month in, the agents reading those notes might be making far fewer mistakes. The one writing them is still the copy I saved on day one.
-
-I could even ask it to draft ten versions a night, test them all and keep a new one only when it beats yesterday’s. I might get a lovely rising pass rate that way. What would that curve tell me about the writer?
 
 That’s the question that got me reading about recursive self-improvement (RSI). If I put the improved agent in charge of the next round of changes, can it do a better job than the one I started with?
 
@@ -66,7 +60,7 @@ In Figure 7 of the paper, the group led by AIDE 47 got close to its own final sc
 
 In December, _Waiting for Gödel_ tried a whole range of targets. The authors took agents at different stages of development and had the original and a later version try editing each one. Across five models and three benchmarks, self-modification improved scores on validation tasks. When the later agents took a turn as editors, though, their changes didn’t consistently beat the originals’ edits.
 
-One result reminded me of those eight calls. The later agents tended to generate fewer tokens per edit. I’d still want to see how much they read and which tools they called before I tried to put a price on the savings.
+The later agents tended to generate fewer tokens per edit. I’d still want to see how much they read and which tools they called before I tried to put a price on the savings.
 
 ## Who takes the test?
 
@@ -91,7 +85,7 @@ If A5 consistently produces a better B, I’d start taking away its new tools an
 
 To get back to the title, I’d replace B with A5 itself. I’d hand one copy of A5 to the day-one editor and let A5 keep working on an identical copy. Then I’d try both on fresh tasks alongside the untouched A5. Can the fifth-round agent improve itself any further? How far would the day-one editor get with the same opportunity?
 
-I haven’t run these comparisons. In the original config experiment I only ran each condition once. I can’t even tell how many of the extra calls came down to the agent happening to take a detour that day.
+I haven’t tried those comparisons yet. One run per condition on the configuration task gave me a rule I’d keep. I wouldn’t pick an editor on that evidence.
 
 ## The diff I’d love to open
 

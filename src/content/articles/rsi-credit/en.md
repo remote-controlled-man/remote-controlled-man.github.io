@@ -1,29 +1,26 @@
 ---
-date: 2026-12-31
+date: 2026-12-25
 related: [agent-rsi, rsi-editor]
 title: The agent fixed a bug. It never ran the line it added
 summary: In step 9 the agent fetched its page and got hello world. In step 10 it deleted the page. Another agent read the logs and decided to fix the Bash tool.
 sources:
   - title: 'RSIBench: Can AI Agents Improve Their Own Harnesses?'
     url: https://arxiv.org/abs/2612.41450v1
-    date: 2026-12-24
+    date: 2026-12-25
   - title:
       en: RSIBench · The Bash case, Appendix E.2.1 and Figure 9 (pp. 32–33)
       zh: RSIBench · Bash 案例，附录 E.2.1 与图 9（第 32～33 页）
     url: https://arxiv.org/pdf/2612.41450v1#page=32
   - title:
-      en: GitHub Actions · The first live check on this site
-      zh: GitHub Actions · 本站首次上线后核验记录
+      en: GitHub Actions · Postscript · First live check on this site
+      zh: GitHub Actions · 后记 · 本站首次上线后核验记录
     url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/52908165073/job/163800009529
+    date: 2026-12-31
 ---
 
 In step 9, the agent pushed `hello.html` to a Git repository, fetched the page and got `hello world`.
 
-In step 10, it deleted the page.
-
-Then it handed in its work.
-
-The grader tried the same URL and got a 404.
+In step 10, it deleted the page and handed in its work. The grader tried the same URL and got a 404.
 
 I came across this run in the appendix of the RSIBench paper. The part that got me was what happened next. A second agent went through the logs, dug into the code and found a perfectly real bug. It fixed the bug. The score went up.
 
@@ -96,35 +93,17 @@ Sure. If my command dies halfway through and the tool tells me it finished succe
 
 I’d have a harder time writing “Fix website deployment failure” in the commit message.
 
-## Now I have a question about my own RSI experiment
+## Did it ever use that little tool?
 
-A while ago I ran a small experiment in recursive self-improvement (RSI).
+In my own experiment with recursive self-improvement (RSI), I asked a coding agent to save anything it thought might come in handy on the next task. It wrote itself a little tool to restore that exact version of the code.
 
-I let a coding agent finish the first part of a job, then made two copies of the code and the conversation. One agent could go straight on to the next task. I gave the other some time to go over the work it had just done and save anything worth reusing.
+It handed in its first patch in five model calls. The agent that went straight to work took seven. I spent quite a while adding up the cost of the recap and the revisions. We’d lost on the deal. Looking back at the numbers, there’s one thing I wish I’d recorded.
 
-That recap took eight model calls. Besides the notes, the agent wrote a little tool to restore that exact version of the code.
+**Did it use the tool in any of those five calls?**
 
-Both agents got the same new assignment.
+That’s a little easier to check than whether a note helped. I’d start with the tool log. If it did restore the code, how did the other agent get back to the same version? One shell command? A long dig through the conversation? Maybe neither agent ever needed to roll back.
 
-The one that went straight to work took seven model calls to hand in a first patch. The one with the recap took five. It needed another four to fix the wording of an error message. Both ended up passing all 68 checks.
-
-Last time I wrote about this I was mostly trying to work out how long it would take to earn back those eight calls.
-
-Now I’d like to go back through those five calls. **Did the agent ever use anything it had just spent eight calls putting together?**
-
-I keep thinking about that little restore tool.
-
-If the next job never calls for restoring the code, the agent can write the world’s finest restore tool and save itself very little time. As for the notes, I’d want to know what it did differently after reading them.
-
-The summaries I kept are good enough to settle the call counts. I can’t get much further than that with them.
-
-On another occasion I had an agent pick up some work simulating the water temperature in a lake. I tried three ways of reviewing the earlier work. All three spotted that one set of trial runs could stop after the eighth simulation.
-
-When three agents independently pick out the same shortcut, I start to think I’m onto something.
-
-Then I lined up the simulator logs for the follow-up tasks. All three agents had called the simulator exactly as many times as the one that skipped the review.
-
-That one could still look up the script that had worked last time. It had no plans to run the whole set of trials again either.
+The summary I kept gives me the counts. Subtracting five from seven won’t tell me which step the tool saved.
 
 ## Next time I’d like it to change absolutely nothing
 
@@ -158,9 +137,9 @@ That’s easy enough to look up. Did the command die? What did the tool return? 
 
 If we go three runs without a single interruption, I’m still happy to keep the patch. I’ll wait until the agent actually needs it before I give it credit for getting a website online.
 
-## One last request
+## December 31 update · One last request
 
-Earlier today I added a step to the GitHub Actions workflow for this blog. After each deployment it fetches a few pages and assets from the live site and compares them with the files we just built.
+I added a step to the GitHub Actions workflow for this blog. After each deployment it fetches a few pages and assets from the live site and compares them with the files we just built.
 
 First run, 25 files in 0.62 seconds.
 

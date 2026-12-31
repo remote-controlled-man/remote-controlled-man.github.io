@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="304" viewBox="0 0 800 304">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="304" fill="#101c36"/>
+  <rect width="800" height="304" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <text x="106" y="49" font-size="25" fill="#a4ceff">max_retries</text>
+    <text x="280" y="49" font-size="27" fill="#eaf2ff">1</text>
+    <text x="370" y="49" font-size="27" fill="#b7c9e4">+1</text>
+    <text x="460" y="49" font-size="27" fill="#b7c9e4">+2</text>
+    <text x="550" y="49" font-size="27" fill="#b7c9e4">+3</text>
+    <text x="640" y="49" font-size="27" fill="#b7c9e4">+4</text>
+    <text x="730" y="49" font-size="27" fill="#b7c9e4">+5</text>
+    <path d="M32 72H768" stroke="#415779" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="110" y="147" font-size="44" fill="#a4ceff">3</text>
+    <path d="M280 133h270" stroke="#b7c9e4" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="280" cy="133" r="30" fill="#3e2d38" stroke="#ff9a95" stroke-width="3"/>
+    <path d="M270 123l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="370" cy="133" r="30" fill="#3e2d38" stroke="#ff9a95" stroke-width="3"/>
+    <path d="M360 123l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="460" cy="133" r="30" fill="#3e2d38" stroke="#ff9a95" stroke-width="3"/>
+    <path d="M450 123l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="550" cy="133" r="30" fill="#143945" stroke="#7ceccc" stroke-width="3"/>
+    <path d="M538 133l8 9 17 -20" stroke="#7ceccc" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="110" y="255" font-size="44" fill="#a4ceff">5</text>
+    <path d="M280 241h270" stroke="#b7c9e4" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="280" cy="241" r="30" fill="#3e2d38" stroke="#ff9a95" stroke-width="3"/>
+    <path d="M270 231l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="370" cy="241" r="30" fill="#3e2d38" stroke="#ff9a95" stroke-width="3"/>
+    <path d="M360 231l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="460" cy="241" r="30" fill="#3e2d38" stroke="#ff9a95" stroke-width="3"/>
+    <path d="M450 231l20 20m-20 0 20 -20" stroke="#ff9a95" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="550" cy="241" r="30" fill="#143945" stroke="#7ceccc" stroke-width="3"/>
+    <path d="M538 241l8 9 17 -20" stroke="#7ceccc" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="640" cy="241" r="28" fill="none" stroke="#415779" stroke-width="3"/>
+    <circle cx="730" cy="241" r="28" fill="none" stroke="#415779" stroke-width="3"/>
+  </g>
+</svg>

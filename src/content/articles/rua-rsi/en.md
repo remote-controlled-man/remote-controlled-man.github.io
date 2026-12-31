@@ -1,6 +1,6 @@
 ---
-date: 2026-12-30
-related: [agent-rsi]
+date: 2026-12-29
+related: [agent-rsi, skydive-cua-rua]
 title: Let the robot run through it in its head first
 summary: A robot arm has had time to practice sorting six blocks. Just before it gets a turn at the real table, someone moves all six. What did it get out of practice?
 sources:
@@ -8,6 +8,7 @@ sources:
       en: RUA-RSI · Rehearsal and the handoff to the live agent, §§3.4–3.5
       zh: RUA-RSI · 如何排练，再把经验交给真机（第 3.4–3.5 节）
     url: https://arxiv.org/html/2612.43061v1#S3.SS4
+    date: 2026-12-29
   - title:
       en: Franka arm · Trial setup, cube sorting and the foam die, Appendix I
       zh: Franka 机械臂 · 试验流程、积木分类和泡沫骰子（附录 I）
@@ -35,10 +36,6 @@ I stopped at that detail when I was reading the RUA-RSI paper. The bowls stayed 
 ![The same three bowls appear on both tables. All six blocks have moved. A dashed outline marks the red block’s old position on the right.](./assets/rearranged.svg 'One possible shuffle. Reach for the red block on the right using the coordinates from the left and the gripper closes on air.')
 
 What, exactly, had it been practicing?
-
-In an earlier experiment I’d given two coding agents the same code and the whole conversation leading up to it. I had one spend eight model calls reviewing its work and saving what it could reuse. By the time both agents finished the next task, the review still hadn’t paid for itself.
-
-I kept wondering how many tasks it would take to earn back those eight calls. Watching the arm practice gave me a different idea. What if the agent spent those calls trying things it had never tried before?
 
 ## Some things you have to try
 
@@ -108,9 +105,9 @@ If a robot called me over every few minutes to give it a hand, I’d soon be tem
 
 The next time I watch a demo of a robot working through a series of tasks, I’ll be curious about the bits where someone walks over to stand something back up. Did those make the cut? Over a whole afternoon, how long did the arm work on its own, and how often did someone have to come over and help?
 
-## What if I spent those eight calls looking for bugs?
+## Try to break yesterday’s code
 
-I’d like to run that coding experiment again. One agent goes straight to the next task. Another spends eight calls writing up its notes first. I’d give a third agent those same eight calls and ask it to break the code it just wrote.
+Moving the blocks around gave me an idea for a third group in a coding experiment I ran. One agent went straight to the next task. Another spent eight model calls writing up what it had learned first. I’d give a third agent the same eight calls to find an input that breaks the code it just wrote.
 
 Say it’s just renamed a configuration option and still has to support the old name. Try loading a config file from an older release. Put both names in the same file and give them conflicting values. Read the file in, save it again and see if anything quietly changed.
 
@@ -118,10 +115,4 @@ If it finds a bug, leave behind a test that reproduces it. If it discovers it ha
 
 Both the notes and the tests have to be in before I show either agent the next task. Otherwise I could easily give one a head start on the assignment and count that as learning. Then I’d give all three the same task and see if those tests came in handy.
 
-Would that save me any calls? I have no idea. The agent might spend all eight finding edge cases that never come up again.
-
-Still, given a choice between another page of lessons learned and a test I could run, I’d love to get a test that says something like this.
-
-**This worked fine yesterday. I changed one input and it broke.**
-
-If that test catches something on the next change that would’ve taken me half a day to track down, I’m happy to spend the eight calls.
+It might spend all eight calls finding edge cases that never come up again. But if one of those tests catches a bug that would have taken me half a day to track down, I’ll happily pay for the practice.

@@ -1,11 +1,12 @@
 ---
-date: 2025-07-12
+date: 2025-07-15
+related: [coding-agents-2026, agent-rsi]
 title: How much of the hour did AI save?
 summary: A small timeout bug and the work that starts after Cursor gives me a patch.
 sources:
   - title: METR — Developer productivity in early 2025 (arXiv v1)
     url: https://arxiv.org/abs/2507.09089v1
-    date: 2025-07-12
+    date: 2025-07-15
 ---
 
 The flag says `--timeout 0`. The command quits exactly 30 seconds later.
