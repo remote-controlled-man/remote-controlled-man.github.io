@@ -7,11 +7,12 @@ type Article = {
   zh: Entry;
   date: string;
   project?: string;
+  related: ArticleId[];
   sources: Entry['data']['sources'];
 };
 
 function collect(entries: Entry[]) {
-  const posts: Partial<Record<ArticleId, Article>> = {};
+  const posts: Record<ArticleId, Article> = {};
   for (const [slug, pair] of Object.entries(
     Object.groupBy(entries, (entry) => entry.id.split('/')[0]),
   )) {
@@ -46,9 +47,25 @@ function collect(entries: Entry[]) {
     )
       throw new Error(slug + ': expected one common project');
     const project = en.data.project ?? zh.data.project;
-    posts[`blog/${slug}`] = { en, zh, date, sources, project };
+    if (en.data.related && zh.data.related)
+      throw new Error(slug + ': put related posts in one translation only');
+    const related = en.data.related ?? zh.data.related ?? [];
+    if (related.includes(slug) || new Set(related).size !== related.length)
+      throw new Error(slug + ': expected distinct links to other posts');
+    posts[`blog/${slug}`] = {
+      en,
+      zh,
+      date,
+      sources,
+      project,
+      related: related.map((id): ArticleId => `blog/${id}`),
+    };
   }
-  return posts as Record<ArticleId, Article>;
+  for (const [slug, post] of Object.entries(posts)) {
+    for (const id of post.related)
+      if (!posts[id]) throw new Error(slug + ': unknown related post ' + id);
+  }
+  return posts;
 }
 export const articles = collect(await getCollection('articles'));
 export const articleIds = (Object.keys(articles) as ArticleId[]).sort(

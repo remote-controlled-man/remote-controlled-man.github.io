@@ -106,6 +106,8 @@ I used Node’s `vm` to create a pair of timer functions in a different environm
 
 One attempt by Codex with one version of the Skill counted as a run. I’d allowed up to 80 runs across both versions. We stopped after 12, and this time skillfit said `reject`. One failure can’t tell me that v4 is generally worse. It did meet the stopping rule I’d set up front. **On the same task, the new patch broke something the original handled correctly.** Even a perfect run on every remaining task would leave that caller with a broken timer.
 
-This is also why I count the tokens spent on failed attempts. Across six runs apiece, v4 used almost 6% less uncached input in total. The original succeeded all six times. With v4, only five runs passed. Per successful run, v4 used 13% more.
+Another number in this run is easy to read backwards. Across six attempts apiece, v4 used almost 6% less uncached input in total. All six attempts with the original passed. With v4, only five attempts passed.
+
+Call the original’s total 100 units and v4’s about 94. Per successful fix, the original used `100 ÷ 6 ≈ 16.7` units. With v4 I get `94 ÷ 5 = 18.8`. I’m still paying for the failed attempt. Each successful fix actually took about 13% more uncached input with v4.
 
 I’m keeping the original. I’d hate to lose that reminder about return values, though. Next time I edit the instructions I want to run these two cases side by side. I want the right answer from `write()`, and I want the caller of p-timeout to be able to bring their own timers.

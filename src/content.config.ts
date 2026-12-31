@@ -39,6 +39,7 @@ export const collections = {
       summary: z.string().trim(),
       date: date.optional(),
       project: text.optional(),
+      related: z.array(text).min(1).optional(),
       sources: z.array(source).min(1).optional(),
     }),
   }),

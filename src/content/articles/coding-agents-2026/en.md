@@ -23,13 +23,13 @@ sources:
     date: 2026-02-24
 ---
 
-Say I hand an agent a job at two and send off another at 2:05. Both patches come back at 2:20.
+Thirty-five minutes of agent work in twenty minutes on the clock. Did I save fifteen minutes?
 
-That’s 20 minutes for the first and 15 for the second. I’ve got 35 minutes of agent time on the books and 20 on my watch.
+Here’s the arithmetic. Give an agent a job at two and send off another at 2:05. Both patches come back at 2:20. The first job took twenty minutes. The second took fifteen, all of them while the first was still running.
 
 ![Task A runs from 14:00 to 14:20. Task B runs from 14:05 to 14:20, entirely within A.](./assets/parallel.svg 'Both drafts arrive in 20 minutes. Adding 20 and 15 would count the overlap twice.')
 
-Ask me how much time I saved this afternoon and I wouldn’t give you either number. I haven’t read a line of either patch yet.
+Those fifteen minutes tell me how long the two jobs overlapped. As for time saved, I haven’t even read the patches yet.
 
 ## How many PRs start with an agent?
 

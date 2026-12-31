@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+related: [agent-rsi]
 title: Let the robot run through it in its head first
 summary: A robot arm has had time to practice sorting six blocks. Just before it gets a turn at the real table, someone moves all six. What did it get out of practice?
 sources:
@@ -35,7 +36,7 @@ I stopped at that detail when I was reading the RUA-RSI paper. The bowls stayed 
 
 What, exactly, had it been practicing?
 
-In an earlier experiment I’d given two coding agents the same code and the whole conversation leading up to it. I had one spend eight model calls writing notes for the next task. By the time both agents finished that task, the notes still hadn’t paid for themselves.
+In an earlier experiment I’d given two coding agents the same code and the whole conversation leading up to it. I had one spend eight model calls reviewing its work and saving what it could reuse. By the time both agents finished the next task, the review still hadn’t paid for itself.
 
 I kept wondering how many tasks it would take to earn back those eight calls. Watching the arm practice gave me a different idea. What if the agent spent those calls trying things it had never tried before?
 
@@ -124,5 +125,3 @@ Still, given a choice between another page of lessons learned and a test I could
 **This worked fine yesterday. I changed one input and it broke.**
 
 If that test catches something on the next change that would’ve taken me half a day to track down, I’m happy to spend the eight calls.
-
-My earlier experiment · <a href="/blog/agent-rsi/" target="_blank" rel="noopener">Is a coding agent’s recap worth the extra calls? ↗</a>

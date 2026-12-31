@@ -152,6 +152,22 @@ const { title, summary: description } =
             <span aria-hidden="true">→</span>
           </a>
         )}
+        {article.related.length > 0 && (
+          <nav class="post-sources" aria-labelledby="related-posts">
+            <h2 id="related-posts">
+              {locale === 'zh' ? '相关文章' : 'Related posts'}
+            </h2>
+            <ul>
+              {article.related.map((id) => (
+                <li>
+                  <a href={pathFor(id, locale, arcade)}>
+                    {articles[id][locale].data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         {article.sources && (
           <section class="post-sources">
             <h2>{t.sources}</h2>

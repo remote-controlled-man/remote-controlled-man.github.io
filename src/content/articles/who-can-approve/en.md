@@ -20,11 +20,13 @@ sources:
     url: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging
 ---
 
-Say a pull request fixes a date export. Leave the date out and the export should leave the cell blank. Enter November 31 and it should still report an error. The patch only touches the export. A maintainer clicks Approve.
+November 31 is a handy date for testing a pull request that already has an approval.
 
-I ask an agent to add a test for the missing date. While it’s there, it moves the handling into a shared parser. I try November 31 again. Out comes a blank cell.
+Take a spreadsheet export. A missing date should leave the cell blank. An impossible date should still raise an error. The first patch only changes the export code. A maintainer tries November 31, gets the error and clicks Approve.
 
-The tests are green. The approval is still there. But when the maintainer clicked Approve, November 31 was still an error.
+Now ask an agent to add a test for the missing date. While it’s there, it moves the handling into a shared parser. Try November 31 again and out comes a blank cell.
+
+The tests are green and the approval is still there. Did the test runner and the maintainer even see the same code?
 
 ## Which commit got the green check?
 

@@ -8,9 +8,11 @@ sources:
     date: 2025-07-14
 ---
 
-Suppose you’re using version 1.8 of a library. You’ve left `max_retries` unset. The first request fails and you count four attempts in the log. The manual says three retries by default. The quickstart says five.
+Four attempts in the log. The first request failed, so the next three were retries. Would you put “three” in the bug report as the default retry limit?
 
-Say you give both pages to an agent. It answers “five” and links to the quickstart. Every word of the quote checks out. The one thing missing from that paragraph is the version number.
+Here’s the wrinkle. The configuration manual says three. The quickstart says five. The service is running version 1.8 of the library and leaves `max_retries` unset.
+
+An agent with both pages in front of it could answer “five” and link straight to the quickstart. Every word of the quote would check out. The one thing missing from that paragraph is the version number.
 
 ## Start with the version that’s running
 

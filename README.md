@@ -30,6 +30,7 @@ npm run draft -- note after-the-run
 
 - Each article draft starts with `en.md`, `zh.md` and an `assets/` folder in `src/content/articles/<slug>/`. Fill in each title, summary, and Markdown body. Use level-two headings for chapters. Keep the shared date and optional references in one file. See [an example with sources](src/content/articles/agent-next-change/en.md). The slug becomes the URL under `/blog/`. The name `articles` is reserved for the archive.
 - To connect an article to a project, add `project: skillfit` (or another existing project ID) next to the shared date. The article and project link to each other in both languages and layouts.
+- For links to other posts, add `related: [agent-rsi, rua-rsi]` next to the shared date. Use article slugs once. The site picks the title and URL for the reader’s language and layout.
 - Each note lives in `src/content/notes/<slug>.md`. Replace the two headings with the English and Chinese titles, in that order. Write plain text below each, separating paragraphs with blank lines. A source link is optional. For another page on this site, set `link.url` to the English path (for example `/blog/agent-rsi/`). The Chinese version goes to the corresponding Chinese page. See [an example](src/content/notes/lightrag-retry-budget.md).
 - Check the date before removing `draft: true`. The starter uses today's date in Hong Kong. Set it to the relevant date of the work in YYYY-MM-DD format. A draft on either translation hides the pair from the site. Draft files in a public repository are still readable there.
 - Start `npm run dev` for local preview. Remove the draft flag when both languages are ready. The homepage, blog, arcade index, and sitemap update from the files. Notes share the timeline URL with individual anchors.
@@ -43,7 +44,7 @@ Keep each article’s images in `src/content/articles/<slug>/assets/`. The draft
 ![The parcel moves beyond the gripper.](./assets/conveyor.svg 'At 20 cm/s it travels 10 cm in half a second.')
 ```
 
-For a bar chart, use a fenced `chart` block in each manuscript. Use the same order and numbers in both languages, with at least two nonnegative values. The caption is optional. [See the two comparisons in RSI](src/content/articles/agent-rsi/en.md).
+For a bar chart, use a fenced `chart` block in each manuscript. Use the same order and numbers in both languages, with at least two nonnegative values. The caption is optional. [See the model call comparison](src/content/articles/agent-rsi/en.md).
 
 ````md
 ```chart

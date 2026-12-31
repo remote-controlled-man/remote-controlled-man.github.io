@@ -1,6 +1,77 @@
 import { expect, test } from '@playwright/test';
 import { withPendingRequest } from './pending-request.mjs';
 
+test('related posts stay in the cabinet and wrapped links work on small screens', async ({
+  page,
+}) => {
+  await page.goto('/zh/arcade/?resume=1');
+  await page.locator('[data-pc-action="open"]').click();
+  const reader = page.locator('[data-reader-viewport]');
+  await reader
+    .locator('.reader-row[href="/zh/arcade/blog/rsi-editor/"]')
+    .click();
+  await reader.locator('a[href="/zh/arcade/blog/rua-rsi/"]').click();
+  await expect(reader.locator('h1')).toContainText('机器人');
+  await page.keyboard.press('b');
+  await expect(reader.locator('h1')).toContainText('变聪明');
+  await expect(page).toHaveURL('/zh/arcade/');
+
+  await page.setViewportSize({ width: 320, height: 680 });
+  await page.goto('/blog/rsi-editor/');
+  const link = page
+    .getByRole('navigation', { name: 'Related posts' })
+    .locator('a[href="/blog/agent-rsi/"]');
+  await link.scrollIntoViewIfNeeded();
+  // A tap between lines of a wrapped title should still follow the link.
+  const box = await link.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL('/blog/agent-rsi/');
+});
+
+test('small screens can enlarge, pan and fit diagrams without widening the article', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  for (const [prefix, zoom, fit] of [
+    ['', 'Enlarge diagram', 'Fit diagram'],
+    ['zh/arcade/', '放大配图', '查看全图'],
+  ]) {
+    await page.goto('/' + prefix + 'blog/rsi-editor/');
+    const figure = page.locator('.post-art').first();
+    const image = figure.locator('img');
+    const button = figure.getByRole('button', { name: zoom });
+    await expect(button).toBeVisible();
+    const width = await image.evaluate((el) => el.clientWidth);
+    await button.evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    await button.click();
+    await expect(figure.getByRole('button', { name: fit })).toBeVisible();
+    await expect(figure.getByRole('button', { name: fit })).toBeInViewport();
+    expect(
+      await image.evaluate((el) => el.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(760);
+    expect(await image.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(
+      680,
+    );
+    expect(
+      await image.evaluate((el) => {
+        el.parentElement.scrollLeft = 160;
+        return el.parentElement.scrollLeft;
+      }),
+    ).toBeGreaterThan(0);
+    expect(
+      await figure.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth &&
+          document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await image.click();
+    await expect(button).toBeVisible();
+    expect(await image.evaluate((el) => el.clientWidth)).toBe(width);
+  }
+});
+
 test('blog filters follow the latest click and consecutive arrow presses during loading', async ({
   page,
 }) => {
@@ -219,6 +290,20 @@ test('the first archive entry fits above the fold on a landscape phone', async (
     await expect(
       reader.getByRole('heading', { level: 1, name, exact: true }),
     ).toBeVisible();
+    if (name === 'Blog') {
+      // The timeline can start with a full-length note instead of a link.
+      await expect(
+        reader
+          .locator('.blog-timeline :is(.reader-row, .blog-note header)')
+          .first(),
+      ).toBeInViewport({ ratio: 0.98 });
+      const articles = reader.getByRole('link', {
+        name: 'Articles',
+        exact: true,
+      });
+      await articles.click();
+      await expect(articles).toHaveAttribute('aria-current', 'page');
+    }
     await expect(reader.locator('.reader-row').first()).toBeInViewport({
       ratio: 0.98,
     });

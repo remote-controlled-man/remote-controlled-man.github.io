@@ -8,11 +8,11 @@ sources:
     date: 2026-11-04
 ---
 
-Say I ask an agent to change a little CSV tool that processes 32 rows at a time. First, I ask for a `batch_size` setting. Set it to `7` and the tool should process seven rows at a time. In round two, I decide `rows_per_batch` is clearer and ask for a rename. By round three, I remember that someone already has a config file with `batch_size` in it. That file still has to work after an upgrade.
+The config says `7`. The first batch has 32 rows. I’d go looking for that 32 in the defaults.
 
-On the third revision I open the old file. The setting still says `7`. The program starts without a complaint and hands me 32 rows.
+Take a little CSV tool that processes 32 rows at a time. I’d give a coding agent three changes, one at a time. First add a `batch_size` setting so I can ask for seven rows. Then rename it to `rows_per_batch`. Finally, make sure anyone upgrading can still use an old config file.
 
-I’d leave the code alone for a minute and change just the name of the setting. Do I still get 32?
+Now the old file loads without a complaint, but I get the default batch size. Before digging through three revisions, I’d change just the name of the setting. With the value still at `7`, how many rows come back?
 
 ## What I’d keep after each round
 

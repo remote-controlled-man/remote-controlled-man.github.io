@@ -60,6 +60,7 @@ test('published manuscripts, both archives, translations and the sitemap agree',
     const article = articles.get(slug) ?? {};
     if (meta.date) article.date = meta.date;
     if (meta.project) article.project = meta.project;
+    if (meta.related) article.related = meta.related;
     if (meta.sources) article.sources = meta.sources;
     article[lang] = meta.title;
     articles.set(slug, article);
@@ -215,6 +216,28 @@ test('published manuscripts, both archives, translations and the sitemap agree',
           .split('<div class="post-body">')[1]
           .split('</article>')[0];
         assert.doesNotMatch(body, /language-chart/);
+        const links =
+          body.match(
+            /<a\b[^>]*href="\/(?:zh\/)?(?:arcade\/)?blog\/[^"]+"[^>]*>/g,
+          ) ?? [];
+        for (const link of links) {
+          assert.doesNotMatch(link, /target="_blank"/, prefix + route);
+          assert.ok(
+            link.includes('href="/' + prefix + 'blog/'),
+            prefix + route,
+          );
+        }
+        assert.deepEqual(
+          match(
+            body.split('<nav class="post-sources"')[1]?.split('</nav>')[0] ??
+              '',
+            /href="([^"]+)"/g,
+          ),
+          (article.related ?? []).map(
+            (id) => '/' + prefix + 'blog/' + id + '/',
+          ),
+          prefix + route,
+        );
         for (const img of match(
           body,
           /<figure class="post-art">(<img [^>]*>)/g,

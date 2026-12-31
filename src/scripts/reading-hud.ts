@@ -1,3 +1,42 @@
+function enableDiagramZoom(paper: HTMLElement, signal: AbortSignal) {
+  const [enlarge, fit] = document.documentElement.lang.startsWith('zh')
+    ? ['放大配图', '查看全图']
+    : ['Enlarge diagram', 'Fit diagram'];
+  for (const image of paper.querySelectorAll<HTMLImageElement>(
+    '.post-art > img',
+  )) {
+    const frame = document.createElement('div');
+    frame.className = 'diagram-frame';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'diagram-zoom';
+    image.replaceWith(frame, button);
+    frame.append(image);
+
+    function setZoom(zoomed: boolean) {
+      frame.classList.toggle('zoomed', zoomed);
+      frame.tabIndex = zoomed ? 0 : -1;
+      button.textContent = zoomed ? fit : enlarge;
+    }
+    const toggle = () => {
+      if (!button.offsetWidth) return;
+      setZoom(!frame.classList.contains('zoomed'));
+      frame.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+        behavior: 'instant',
+      });
+    };
+    setZoom(false);
+    button.addEventListener('click', toggle, { signal });
+    image.addEventListener('click', toggle, { signal });
+    signal.addEventListener('abort', () => {
+      frame.replaceWith(image);
+      button.remove();
+    });
+  }
+}
+
 export function mountReadingHud(
   page: HTMLElement,
   url: URL,
@@ -53,6 +92,7 @@ export function mountReadingHud(
 
   const controls = new AbortController();
   const { signal } = controls;
+  enableDiagramZoom(paper, signal);
   document.addEventListener(
     'click',
     (event) => {

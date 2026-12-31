@@ -41,17 +41,15 @@ sources:
     url: https://github.com/anomalyco/opencode/issues/64837
 ---
 
-Say I ask an agent to open my site in a browser, take a screenshot and check whether the buttons in the top right line up.
+The JSON my tool returned tells you exactly how big the image is. One pixel wide, one pixel high. Good luck figuring out what color that pixel is.
 
-The tool call succeeds. The terminal looks fine. The agent tells me the buttons line up nicely.
+I made it red to settle a question about screenshots.
 
-How do I know it ever saw the screenshot?
+Ask an agent to check whether the buttons in the top right of a page line up. The screenshot tool reports success. The agent says they look fine. I’d be tempted to quiz it. What color are the buttons? What’s next to them?
 
-I used to think I’d try another model, or ask a more specific question. What color is the button? What’s next to it?
+There’s an easier place to start. The screenshot has to pass through a client on its way to the model. I wanted to open the very next request the client sent and see if the picture was still there.
 
-Then it occurred to me that I could just look at the next request the client sent to the model and see if there was a picture in it.
-
-I ended up writing a little tool called MCP Output Probe to get a look at that request.
+I wrote a little tool called MCP Output Probe to get a look at that request.
 
 ## Leave the model out of it
 

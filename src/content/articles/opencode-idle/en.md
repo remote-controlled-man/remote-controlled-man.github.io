@@ -25,7 +25,7 @@ sources:
     date: 2026-10-13
 ---
 
-Say OpenCode finishes a patch. I read the diff and type “you missed a test” into the same conversation. Somewhere between the patch and my reply, OpenCode has already sent a `session.idle` event.
+Reading a diff takes a moment. By the time I’ve spotted a missing test and asked OpenCode to add it in the same conversation, it may already have sent a `session.idle` event.
 
 When I was wiring OpenCode into OpenLIT, I could see how easily that event might end up in a column called “completed.” I’d still be reading the diff and the dashboard would already have a verdict.
 

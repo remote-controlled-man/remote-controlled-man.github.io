@@ -6,6 +6,10 @@
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
+.post-art {
+  container-type: inline-size;
+  display: flow-root;
+}
 .post-art img {
   display: block;
   width: 100%;
@@ -23,6 +27,45 @@
   margin-top: 0.8em;
   padding-left: 0.9em;
   border-left: 3px solid var(--accent);
+}
+.diagram-zoom {
+  display: none;
+}
+@media (max-width: 600px) {
+  .post-body .post-art {
+    margin-inline: -8px;
+  }
+}
+@container (width < 650px) {
+  .diagram-frame {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-margin-block: 60px 48px;
+  }
+  .diagram-frame img {
+    cursor: zoom-in;
+  }
+  .diagram-frame.zoomed img {
+    width: 720px;
+    max-width: none;
+    cursor: zoom-out;
+  }
+  .diagram-zoom {
+    display: block;
+    float: right;
+    margin: 0.6em 0 0.3em 0.8em;
+    padding: 6px 9px;
+    min-height: 36px;
+    color: var(--accent);
+    font: 600 13px/1.3 var(--sans);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .post-art figcaption {
+    font-size: 14px;
+  }
 }
 .post-fig {
   padding: clamp(14px, 3vw, 24px);

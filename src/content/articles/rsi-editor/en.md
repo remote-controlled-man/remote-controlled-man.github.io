@@ -1,5 +1,6 @@
 ---
 date: 2026-12-30
+related: [agent-rsi, rua-rsi]
 title: Does a smarter agent get better at improving itself?
 summary: Three tests were waiting for the same word in an error message. What should my agent write down for next time?
 sources:
@@ -17,15 +18,15 @@ sources:
     url: https://arxiv.org/abs/2612.06167
 ---
 
-In my last experiment, a coding agent wrote up some notes, then tackled a new validation rule for a little config tool. Its first patch passed 65 of 68 checks. The other three were all looking for the same word in an error message. The task never mentioned it.
+Two parameters used the same key. The tool rejected the configuration and told me which two. My coding agent’s first patch got all of that right and still failed three of the 68 checks. All three wanted the word `duplicate` in the error message. The task never mentioned it.
 
 What should the agent write down for next time?
 
-“Use this wording for config conflicts in this project.” Sure. Keep the word.
+“Use the word `duplicate` for duplicate keys in this project.” Sure. That’ll get it through those three checks.
 
-“Ask me how to phrase the error every time you change a validation rule.” That might get the tests to pass, too. If I had to answer that question every time I added a flag, I’d delete the rule by Friday.
+“Always ask me how to phrase a validation error.” That might work too. I’d give that rule a week before I got sick of answering the same question every time we added a parameter.
 
-Here’s the one I’d keep.
+Here’s the line I’d keep.
 
 > Before you change an error message, check whether any tests or scripts depend on the wording.
 
@@ -35,7 +36,7 @@ Give the agent five more rounds of work, then show it the same failure. **Would 
 
 ## Leave the first agent in charge of the notes
 
-Last time I was trying to settle a different question. I had two agents working from the same code and conversation history, both using the same model. One spent eight extra model calls writing up what it had learned. Could it earn those calls back on the next task?
+Last time I was trying to settle a different question. I had two agents working from the same code and conversation history, both using the same model. One spent eight extra model calls reviewing its work and saving what it could reuse. Could it earn those calls back on the next task?
 
 ![The direct run took 7 calls. The other run spent 8 on notes and 5 on a patch that passed 65 checks. Four more calls brought it to 68, the same as the direct run.](./assets/calls.svg 'By the first submission the second agent had spent 13 calls and still had three failing checks. Each square is a call. Blue is the recap, green the first patch and orange the revision.')
 
@@ -69,23 +70,26 @@ One result reminded me of those eight calls. The later agents tended to generate
 
 ## Who takes the test?
 
-If I ran my experiment again, I’d save the agent I started with and call it A0. Over five rounds of work I’d let it change its workflow, its tools and even the way it reviews its own work. I’d keep the model fixed and save the version at the end as A5.
+I’d like to try an experiment with rules like the ones at the top of this post. I’d save a copy of the agent that writes the rules on day one and call it **A0**. I’d give it five rounds of work, letting it change its tools, its workflow and the way it reviews its own work. I’d keep the underlying model fixed. The version I save after round five is **A5**.
 
-First I’d pick a project neither of them has seen. Say it has an agent that keeps botching changes to command-line tools. Call that agent B. I want to see whether the editors can pick a useful rule outside the project they practiced on.
+Now I need a project neither version has seen. Picture a coding agent called **B** that works on command-line tools and keeps breaking error messages. I’d give both editors the same code and the same records of B’s failures. What rules would they leave for B?
 
-I’d make three copies of B. Leave one alone and give the others to A0 and A5, one apiece. Both editors get the same code, the same transcripts of B’s failures, the same external permissions and the same budget for reading and editing. A5 gets to keep the tools and routines it built along the way. Either editor can hand back an empty diff.
+I’d start with four identical copies of B.
 
-**The three copies of B take the test.** I’d bring out the new tasks only once the edits were in and run each copy several times. I want the untouched copy in there just in case both editors make B worse.
+1. **Leave one alone.** Both editors could make things worse. I’d like to be able to tell.
+2. **Give one to A0.** What can the day-one editor figure out from B’s mistakes?
+3. **Give one to A5.** It gets to use the tools and routines it built over those five rounds.
+4. **Give A0 a fresh copy and the logs from all five rounds.** If reading the logs is enough to catch up, I’d be wary of giving all the credit to the new workflow.
 
-Remember the rule about asking me every time? If I dutifully answer each question, that rule might get a perfect score. So I’d also count how often B interrupts me and check which questions it could have answered by reading the tests. I’d rerun the old tasks to see what broke. I’d also keep two costs separate. What did the edit cost up front? What does it cost each time I use it?
+Each editor gets the same external permissions and the same budget for reading and making changes. An empty diff is fine. I’d keep the new tasks under wraps until the edits were in. **The four copies of B do all the work on those tasks.**
 
-Then I’d give A0 another shot at a fresh copy of B, with the same budget and one extra thing to read. The raw transcripts from the five rounds that produced A5.
+![Four copies of B take the same new tests. One stays unchanged. A0 edits one, A5 edits another, and A0 gets five rounds of logs to edit the last one. The results are unknown.](./assets/editors.svg 'My proposed experiment. The bottom two rows compare the editor that built new tools and routines with the original editor reading the logs of those same five rounds.')
 
-![Four copies of B take the same new tests. One stays unchanged. A0 edits one, A5 edits another, and A0 gets five rounds of logs to edit the last one. The results are unknown.](./assets/editors.svg 'An experiment I haven’t run yet. A0 still does the editing in the bottom row. All it gets from A5 is the history.')
+Take a task that calls for a new parameter and leaves the wording of the error up to B. The copy that asks me every time could get a perfect score if I oblige. So I’d run each copy several times on the same new tasks and count the interruptions too. How many questions could B have answered by reading the tests? I’d rerun the old tasks to see what broke and keep the cost of the edit separate from the cost of using it each time.
 
-If A0 catches up, I’d want to know what it found in those logs. If A5 still wins consistently, I’d start taking away its new tools and routines one at a time to see which ones mattered.
+If A5 consistently produces a better B, I’d start taking away its new tools and routines one at a time to see which ones mattered. That still only tells me how good it is at fixing somebody else’s agent.
 
-All that would tell me how well they can fix somebody else’s agent. To get back to the title, I’d replace B with identical copies of A5. Give one to the day-one agent. Let A5 carry on working on the other. Then see how the two copies fare on fresh tasks.
+To get back to the title, I’d replace B with A5 itself. I’d hand one copy of A5 to the day-one editor and let A5 keep working on an identical copy. Then I’d try both on fresh tasks alongside the untouched A5. Can the fifth-round agent improve itself any further? How far would the day-one editor get with the same opportunity?
 
 I haven’t run these comparisons. In the original config experiment I only ran each condition once. I can’t even tell how many of the extra calls came down to the agent happening to take a detour that day.
 
@@ -102,8 +106,3 @@ I’d like the agent to pull up the last few months of runs and show me which ru
 Then I’d want to see the results of running the very tasks that made me write those rules in the first place, this time with the rules gone.
 
 All still green.
-
-**Two earlier posts**
-
-- <a href="/blog/agent-rsi/" target="_blank" rel="noopener">Is a coding agent’s recap worth the extra calls? ↗</a>
-- <a href="/blog/rua-rsi/" target="_blank" rel="noopener">Let the robot run through it in its head first ↗</a>

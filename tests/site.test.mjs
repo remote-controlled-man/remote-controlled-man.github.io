@@ -135,23 +135,9 @@ test('the sitemap exposes both language versions at the chosen GitHub Pages orig
 
 test('the desktop offers one Blog and a separate Wiki for source material', async () => {
   const articlePath = 'blog/agent-rsi/';
-  for (const [prefix, otherPrefix, lang, blogTitle, readingTitle, excerpt] of [
-    [
-      '',
-      'zh/',
-      'en',
-      'Blog',
-      'Wiki',
-      'could the next task save enough model calls',
-    ],
-    [
-      'zh/',
-      '',
-      'zh-CN',
-      '博客',
-      '知识库',
-      '下一轮省下的模型调用够不够抵掉整理的开销',
-    ],
+  for (const [prefix, otherPrefix, lang, blogTitle, readingTitle, outcome] of [
+    ['', 'zh/', 'en', 'Blog', 'Wiki', /65 checks[\s\S]*68 out of 68/],
+    ['zh/', '', 'zh-CN', '博客', '知识库', /65 项[\s\S]*全部 68 项/],
   ]) {
     const [home, blog, reading, article] = await Promise.all([
       readPage(prefix + 'arcade/'),
@@ -183,7 +169,7 @@ test('the desktop offers one Blog and a separate Wiki for source material', asyn
       `${lang} reading is for source material`,
     );
     assert.ok(article.includes(`<html lang="${lang}"`));
-    assert.ok(article.includes(excerpt));
+    assert.match(article.split('<div class="post-body">')[1], outcome);
     assert.ok(
       article.includes(
         `class="language-link panel-tab reader-language" href="/${otherPrefix}${articlePath}"`,
@@ -216,15 +202,30 @@ test('standalone Markdown illustrations have a caption, alternative text and a l
   }
 });
 
-test('the two comparisons appear inside the manuscripts in both layouts', async () => {
-  for (const [prefix, calls, frames] of [
-    ['', 'Total model calls', 'Audio feature frames'],
-    ['zh/', '模型调用总次数', '音频特征帧数'],
+test('the manuscripts show model calls, relative time and audio frame counts in both layouts', async () => {
+  for (const [prefix, calls, time, frames] of [
+    [
+      '',
+      'Total model calls',
+      'METR · relative time to finish a task',
+      /100 frames.*13 placeholders.*200 padded frames.*100 unpadded frames.*26/,
+    ],
+    [
+      'zh/',
+      '模型调用总次数',
+      'METR · 完成任务的相对用时',
+      /100 帧.*13 个.*200 帧.*26 个.*100 帧.*26 个/,
+    ],
   ]) {
     for (const mode of ['', 'arcade/']) {
+      const audio = await readPage(`${prefix}${mode}blog/qwen-audio-options/`);
+      const audioFigure = audio.match(
+        /<figure class="post-art">[\s\S]*?<\/figure>/,
+      )?.[0];
+      assert.match(audioFigure?.match(/alt="([^"]+)"/)?.[1] ?? '', frames);
       for (const [id, title, values] of [
         ['agent-rsi', calls, [7, 17]],
-        ['qwen-audio-options', frames, [100, 200]],
+        ['where-did-the-hour-go', time, [100, 80, 119]],
       ]) {
         const rendered = await readPage(`${prefix}${mode}blog/${id}/`);
         const figure = rendered

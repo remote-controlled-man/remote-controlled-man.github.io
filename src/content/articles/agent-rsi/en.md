@@ -11,15 +11,15 @@ sources:
     date: 2026-07-31
 ---
 
-When a coding agent finishes a task, it already has the code, the tests, and the conversation where it worked through the problem. It can go back to all of that when the next task arrives. If I ask it to stop and write down the methods it could reuse, could the next task save enough model calls to pay for the recap?
+My coding agent took five model calls to turn in a patch. When I counted from the end of the previous task, I got thirteen. The extra eight went into a review I’d asked it to do before it even saw the new task.
 
-This was one of my experiments on recursive self-improvement, or RSI. Here, learning meant turning past work into notes the agent could use on a later task. The underlying model stayed the same.
+I was trying to answer a small question about recursive self-improvement (RSI). The agent still had the code, the tests and the whole conversation. If it went back over all that material while the work was fresh, how much work could it save itself next time?
 
 ## Both runs picked up from the same point
 
-The main case was a configuration-processing tool built in stages. The first stage was done. The next task added a validation rule and had to preserve the earlier behavior. I started both runs from the code and session history left by the first stage. Both had the same model and tools. Both could write tests, edit the code, and adapt the way they worked.
+I picked a little tool that reads configuration files. The first stage was done. The next task was to add a validation rule without breaking the existing behavior. I started both runs from the same code and session history. They had the same model and tools, and both could look back through the full conversation, write tests and edit the code.
 
-One run got the next task and started right away. The other spent eight model calls going back through the previous work and writing down reusable methods. I froze those notes before giving it the same next task. At that point, the notes could only draw on work the agent had already done. Both submissions went through the same acceptance checks.
+One got the new task right away. The other spent eight model calls reviewing the first stage. It wrote down methods it could reuse and made a small helper that could reconstruct that particular snapshot of the code. I’m counting both as part of the recap. Only when that work was finished did I give it the same task. I didn’t want the agent writing its notes with the next question in front of it. Both submissions went through the same checks.
 
 I started the count where the runs split. They shared the nine calls it took to reach that point. From there, I counted the recap, implementation, and any revision prompted by feedback. The unit here is an actual model request. Dollars and elapsed time would need their own measurements.
 
@@ -36,19 +36,27 @@ values:
 caption: From the split until all 68 checks passed. Both runs shared the first nine calls, which are excluded.
 ```
 
-The three failures are the part I wanted to look at again. The first patch already rejected the conflicting config and pointed to the conflict. Three checks were looking for the same word in the error message. The task description hadn’t made that exact wording a requirement. Both runs had also kept all 37 checks from the previous stage passing. Once the wording convention was clear, the revised patch passed the original checks.
+All three failures came down to one word, `duplicate`.
 
-“Five versus seven” works if I start counting when the agent starts writing code. By the time I got the first patch, though, the tally was 13 to 7. By the time both patches passed, it was 17 to 7.
+If two parameters used the same key, the tool had to reject the configuration and name both parameters. The recap run’s first patch did both. The checks also expected the word `duplicate` in the error message. That detail was missing from the task description. I clarified the convention, the agent revised the message and the original checks passed. Both runs kept all 37 checks from the first stage green.
+
+Five calls instead of seven looks promising until I remember one awkward detail. The recap alone cost eight calls. Even if the agent had written a perfect patch for free, the other run would still have finished one call ahead.
 
 Even if someone had handed me the notes for free, writing and revising the patch took nine calls. With one run each, I can’t tell whether the recap changed how the agent worked or it just happened to pick different wording. I wouldn’t set aside four calls for every wording issue on the strength of this one.
 
-## A second comparison, on a lake simulation
+## What if the notes get four chances to pay off?
 
-Maybe I was asking too much of the notes after just one task. I looked at another experiment where the agents had several chances to reuse what they’d learned.
+Charging the entire cost of a recap to one task seemed a little harsh. So I went back to another experiment, this time simulating the water temperature of a lake. I had a working set of scripts and four more things to do with them.
 
-Four runs of a temperature simulation for the same lake all kept their earlier scripts and history. Each finished four more goals. From the split, the direct run used 16 calls. The other three used 21, 25 and 25, including their extra learning steps. They still hadn’t earned those calls back.
+All four agents kept the scripts and the history. One got straight to work. The other three tried different ways of reviewing the earlier work. All three independently spotted the same shortcut. One of the searches could have stopped after eight trials.
 
-All four goals concerned one familiar lake. Some changes in conditions were synthetic. I can’t tell from these runs how much would carry over to a different lake, let alone another project.
+Did they run fewer simulations the next time around? The logs give a pretty clear answer. All four finished the original objectives, compared results year by year, split the existing data retrospectively and handled a synthetic change to the weather inputs. They all passed and **all four made exactly the same number of simulator calls.**
+
+Model calls were a different story. The shared setup took 16 calls. Starting the count at zero again, the direct run took another 16. The three runs with a review took 21, 25 and 25, including the review itself. Even the cheapest was still five calls behind.
+
+It’s easy to forget that the agent that skipped the review could still pull up a working script. Finding a shortcut only saves work if you were going to take the long way around again.
+
+Every task was about the same familiar lake. I’d like to know how useful those scripts would be at a different lake. I didn’t test that here.
 
 ## What I’d measure next
 

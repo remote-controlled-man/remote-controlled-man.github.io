@@ -437,6 +437,8 @@ figure {
   padding-inline-start: 18px;
 }
 .post-sources a {
+  display: inline-block;
+  max-width: 100%;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

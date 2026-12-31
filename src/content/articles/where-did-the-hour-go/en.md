@@ -8,9 +8,9 @@ sources:
     date: 2025-07-12
 ---
 
-Say a command-line tool waits 30 seconds by default. Passing `--timeout 0` is supposed to turn the timeout off. An issue comes in saying the command still exits after 30 seconds, even with the flag set.
+The flag says `--timeout 0`. The command quits exactly 30 seconds later.
 
-Cursor might have a patch on screen pretty quickly. The first thing I’d check in that diff is where the 30 seconds come from.
+Here’s a small bug I’d use to think about how much time an AI assistant saves me. The tool defaults to 30 seconds and an explicit zero means “wait forever.” Cursor might have a patch ready in seconds. To review it, I still need to find the line where my zero turned into a 30.
 
 ## Where did the zero go?
 
