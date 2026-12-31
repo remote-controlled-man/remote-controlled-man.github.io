@@ -16,6 +16,7 @@ sources:
       zh: GitHub Actions · 后记 · 本站首次上线后核验记录
     url: https://github.com/remote-controlled-man/remote-controlled-man.github.io/actions/runs/52908165073/job/163800009529
     date: 2026-12-31
+    postscript: true
 ---
 
 In step 9, the agent pushed `hello.html` to a Git repository, fetched the page and got `hello world`.

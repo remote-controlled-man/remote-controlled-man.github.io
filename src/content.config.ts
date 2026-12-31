@@ -13,6 +13,7 @@ const source = z.object({
   title: z.union([text, bilingual]),
   url: z.httpUrl(),
   date: date.optional(),
+  postscript: z.literal(true).optional(),
 });
 
 // Keep the file name as the identifier. Never silently slugify two names into one.

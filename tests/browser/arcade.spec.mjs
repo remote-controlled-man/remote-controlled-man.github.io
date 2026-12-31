@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { articles as posts } from '../manuscripts.mjs';
 import { withPendingRequest } from './pending-request.mjs';
 
 for (const boot of [true, false]) {
@@ -158,12 +159,18 @@ test('changing language keeps the article open and returning preserves scroll', 
 }) => {
   await page.goto('/zh/arcade/?resume=1');
   await page.getByRole('link', { name: '博客', exact: true }).click();
+  const post = posts.get('tools-an-agent-can-read');
   await page
-    .getByRole('link', { name: /一个文件，该给 Agent 看多少行/ })
+    .getByRole('link', { name: post.zh.title })
+    .and(page.locator('.reader-row[href$="/blog/tools-an-agent-can-read/"]'))
     .click();
   const viewport = page.locator('.pc-window [data-reader-viewport]');
   await expect(
-    viewport.getByRole('heading', { name: /一个文件，该给 Agent 看多少行/ }),
+    viewport.getByRole('heading', {
+      level: 1,
+      exact: true,
+      name: post.zh.title,
+    }),
   ).toBeVisible();
   await viewport.evaluate((el) => {
     el.scrollTop = 720;
@@ -172,7 +179,9 @@ test('changing language keeps the article open and returning preserves scroll', 
 
   await expect(
     viewport.getByRole('heading', {
-      name: 'How much of the file should an agent see?',
+      level: 1,
+      exact: true,
+      name: post.en.title,
     }),
   ).toBeVisible();
   const scrollTop = () => viewport.evaluate((el) => el.scrollTop);
@@ -189,7 +198,9 @@ test('changing language keeps the article open and returning preserves scroll', 
   await page.getByRole('link', { name: 'Back to arcade', exact: true }).click();
   await expect(
     viewport.getByRole('heading', {
-      name: 'How much of the file should an agent see?',
+      level: 1,
+      exact: true,
+      name: post.en.title,
     }),
   ).toBeVisible();
   await expect

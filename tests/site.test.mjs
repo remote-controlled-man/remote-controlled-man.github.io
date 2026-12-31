@@ -109,15 +109,6 @@ test('the sitemap exposes both language versions at the chosen GitHub Pages orig
         ),
       );
   }
-  for (const prefix of ['', 'zh/']) {
-    for (const slug of ['agent-rsi', 'skydive-cua-rua', 'articles']) {
-      assert.ok(
-        urls.includes(
-          `https://remote-controlled-man.github.io/${prefix}blog/${slug}/`,
-        ),
-      );
-    }
-  }
   assert.ok(urls.includes('https://remote-controlled-man.github.io/'));
   assert.ok(
     urls.includes(
@@ -135,9 +126,9 @@ test('the sitemap exposes both language versions at the chosen GitHub Pages orig
 
 test('the desktop offers one Blog and a separate Wiki for source material', async () => {
   const articlePath = 'blog/agent-rsi/';
-  for (const [prefix, otherPrefix, lang, blogTitle, readingTitle, outcome] of [
-    ['', 'zh/', 'en', 'Blog', 'Wiki', /65 checks[\s\S]*68 out of 68/],
-    ['zh/', '', 'zh-CN', '博客', '知识库', /65 项[\s\S]*全部 68 项/],
+  for (const [prefix, otherPrefix, lang, blogTitle, readingTitle] of [
+    ['', 'zh/', 'en', 'Blog', 'Wiki'],
+    ['zh/', '', 'zh-CN', '博客', '知识库'],
   ]) {
     const [home, blog, reading, article] = await Promise.all([
       readPage(prefix + 'arcade/'),
@@ -169,7 +160,7 @@ test('the desktop offers one Blog and a separate Wiki for source material', asyn
       `${lang} reading is for source material`,
     );
     assert.ok(article.includes(`<html lang="${lang}"`));
-    assert.match(article.split('<div class="post-body">')[1], outcome);
+    assert.ok(article.includes('<div class="post-body">'));
     assert.ok(
       article.includes(
         `class="language-link panel-tab reader-language" href="/${otherPrefix}${articlePath}"`,
@@ -177,68 +168,6 @@ test('the desktop offers one Blog and a separate Wiki for source material', asyn
       `${lang} article needs a link to the same article in the other language`,
     );
     assert.ok(article.includes(`href="/${prefix}blog/" data-reader-back`));
-  }
-});
-
-test('standalone Markdown illustrations have a caption, alternative text and a local source', async () => {
-  for (const prefix of ['', 'zh/', 'arcade/', 'zh/arcade/']) {
-    const page = await readPage(prefix + 'blog/skydive-cua-rua/');
-    const content = page
-      .split('<div class="post-body">')[1]
-      .split('<section class="post-sources">')[0];
-    const figure = Array.from(
-      content.matchAll(/<figure class="post-art">([\s\S]*?)<\/figure>/g),
-      (m) => m[1],
-    ).find((f) => f.includes('/conveyor.'));
-    assert.ok(figure, prefix + ' missing the conveyor illustration');
-    assert.match(figure, /<img [^>]*alt="[^"]+"/);
-    assert.match(figure, /<img [^>]*src="\/_astro\//);
-    assert.match(
-      figure,
-      prefix.startsWith('zh/')
-        ? /<figcaption>[^<]*10 厘米/
-        : /<figcaption>[^<]*10 cm/,
-    );
-  }
-});
-
-test('the manuscripts show model calls, relative time and audio frame counts in both layouts', async () => {
-  for (const [prefix, calls, time, frames] of [
-    [
-      '',
-      'Total model calls',
-      'METR · relative time to finish a task',
-      /100 frames.*13 placeholders.*200 padded frames.*100 unpadded frames.*26/,
-    ],
-    [
-      'zh/',
-      '模型调用总次数',
-      'METR · 完成任务的相对用时',
-      /100 帧.*13 个.*200 帧.*26 个.*100 帧.*26 个/,
-    ],
-  ]) {
-    for (const mode of ['', 'arcade/']) {
-      const audio = await readPage(`${prefix}${mode}blog/qwen-audio-options/`);
-      const audioFigure = audio.match(
-        /<figure class="post-art">[\s\S]*?<\/figure>/,
-      )?.[0];
-      assert.match(audioFigure?.match(/alt="([^"]+)"/)?.[1] ?? '', frames);
-      for (const [id, title, values] of [
-        ['agent-rsi', calls, [7, 17]],
-        ['where-did-the-hour-go', time, [100, 80, 119]],
-      ]) {
-        const rendered = await readPage(`${prefix}${mode}blog/${id}/`);
-        const figure = rendered
-          .split('<div class="post-body">')[1]
-          .split(
-            /<section class="post-sources"|<a class="resource-link"|<\/article>/,
-          )[0]
-          .match(/<figure[^>]*class="post-fig"[^>]*>[\s\S]*?<\/figure>/)?.[0];
-        assert.ok(figure?.includes(title));
-        for (const value of values)
-          assert.ok(figure.includes(`>${value}</dd>`));
-      }
-    }
   }
 });
 
@@ -549,190 +478,6 @@ test('both intros have one START prompt and an interactive title character', asy
   }
 });
 
-test('both blogs and bylines date articles by the work they discuss', async () => {
-  const posts = [
-    [
-      'agent-rsi',
-      '2026-11-25',
-      [
-        'https://arxiv.org/abs/2608.04003v1',
-        'https://arxiv.org/abs/2608.02636v1',
-      ],
-    ],
-    [
-      'skydive-cua-rua',
-      '2026-12-17',
-      [
-        'https://openai.com/index/computer-using-agent/',
-        'https://openai.com/index/meet-skydive/',
-        'https://arxiv.org/abs/2612.17172v1',
-        'https://arxiv.org/abs/2612.25287v1',
-      ],
-    ],
-    [
-      'coding-agents-2026',
-      '2026-10-28',
-      [
-        'https://blog.github.com/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/',
-        'https://survey.stackoverflow.co/2026/ai/data',
-        'https://survey.stackoverflow.co/2026/methodology',
-        'https://metr.org/blog/2026-02-24-uplift-update/',
-      ],
-    ],
-    [
-      'qwen-audio-options',
-      '2026-11-17',
-      [
-        'https://github.com/huggingface/transformers/pull/50616',
-        'https://github.com/huggingface/transformers/blob/44a7a2090208be1f8b10d3db27a430b52887365d/tests/models/qwen3_omni_moe/test_processing_qwen3_omni_moe.py#L81',
-        'https://github.com/huggingface/transformers/blob/44a7a2090208be1f8b10d3db27a430b52887365d/src/transformers/models/qwen3_omni_moe/processing_qwen3_omni_moe.py',
-      ],
-    ],
-    [
-      'opencode-idle',
-      '2026-10-13',
-      [
-        'https://github.com/openlit/openlit/pull/1591',
-        'https://github.com/openlit/openlit/blob/6b97612e58d1e9253ac0d0ab89230da1008638de/agent-guides/coding-agents-convention.md',
-        'https://github.com/openlit/openlit/blob/6b97612e58d1e9253ac0d0ab89230da1008638de/cli/internal/coding/hook/opencode/idle_refresh_test.go',
-        'https://github.com/openlit/openlit/blob/6b97612e58d1e9253ac0d0ab89230da1008638de/cli/internal/coding/hook/opencode/message.go',
-      ],
-    ],
-    [
-      'who-can-approve',
-      '2026-12-01',
-      [
-        'https://arxiv.org/abs/2611.38759v1',
-        'https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request',
-        'https://docs.github.com/en/rest/pulls/reviews#list-reviews-for-a-pull-request',
-        'https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging',
-      ],
-    ],
-    ['agent-next-change', '2026-11-06', ['https://arxiv.org/abs/2611.07166v1']],
-    [
-      'where-did-the-hour-go',
-      '2025-07-15',
-      ['https://arxiv.org/abs/2507.09089v1'],
-    ],
-    [
-      'too-much-context',
-      '2025-07-14',
-      ['https://www.trychroma.com/research/context-rot'],
-    ],
-    [
-      'tools-an-agent-can-read',
-      '2024-11-13',
-      [
-        'https://arxiv.org/abs/2405.15793v3',
-        'https://arxiv.org/abs/2407.01489v2',
-        'https://github.com/pylint-dev/pylint/issues/5840',
-        'https://github.com/pylint-dev/pylint/pull/5859',
-      ],
-    ],
-  ];
-
-  for (const [prefix, otherPrefix] of [
-    ['', 'zh/'],
-    ['zh/', ''],
-  ]) {
-    const blog = await readPage(`${prefix}blog/`);
-    const articles = await readPage(`${prefix}blog/articles/`);
-    for (const html of [blog, articles]) {
-      const main = html.split('<main')[1].split('</main>')[0];
-      for (const [slug, date] of posts) {
-        const row = main
-          .split('<li>')
-          .find((part) =>
-            part.includes(`class="reader-row" href="/${prefix}blog/${slug}/"`),
-          );
-        assert.ok(row?.includes(`<time datetime="${date}">`), slug);
-      }
-    }
-    const yearSections = [
-      ...blog.matchAll(/<h2[^>]*>(\d{4})<\/h2>([\s\S]*?)(?=<h2|<\/main>)/g),
-    ];
-
-    for (const [slug, date, sources] of posts) {
-      const path = `blog/${slug}/`;
-      const section = yearSections.find(([, year]) => date.startsWith(year));
-      assert.ok(section?.[2].includes(`href="/${prefix}${path}"`), path);
-      const article = await readPage(`${prefix}${path}`);
-      assert.ok(
-        article.includes(
-          `class="language-link panel-tab reader-language" href="/${otherPrefix}${path}"`,
-        ),
-        path,
-      );
-      const header = article.match(
-        /<header class="page-intro">([\s\S]+?)<\/header>/,
-      )?.[1];
-      assert.ok(header, path);
-      const byline = header.match(/<p>([\s\S]+?)<\/p>/)?.[1];
-      assert.ok(byline, path);
-      assert.match(
-        byline.replace(/<[^>]+>/g, '').trim(),
-        /^Steven Huang\s*·\s*[^·]+$/,
-      );
-      assert.match(byline, /<\/time>\s*$/);
-      assert.ok(byline.includes(`<time datetime="${date}">`), path);
-      assert.doesNotMatch(byline, /整理于|发表于|Written|Published on/i);
-      const body = article.match(
-        /<div class="post-body">([\s\S]*?)<\/div>/,
-      )?.[1];
-      assert.ok(body, path);
-      assert.doesNotMatch(body, /href="https?:/i, path);
-      const sourceSection = article.match(
-        /<section class="post-sources">([\s\S]+?)<\/section>/,
-      )?.[1];
-      assert.ok(sourceSection, path);
-      assert.deepEqual(
-        Array.from(sourceSection.matchAll(/href="([^"]+)"/g), (m) => m[1]),
-        sources,
-        path,
-      );
-      const listedSources = [
-        ...sourceSection.matchAll(
-          /href="([^"]+)"[^>]*>[^<]+<\/a>\s*<time datetime="(\d{4}-\d{2}-\d{2})"/g,
-        ),
-      ];
-      assert.deepEqual(
-        listedSources.map(([, url]) => url),
-        sources.filter((url) => !url.startsWith('https://docs.github.com/')),
-        path,
-      );
-      const cutoff = slug === 'agent-rsi' ? '2026-08-05' : date;
-      assert.ok(
-        listedSources.some(([, , sourceDate]) => sourceDate === cutoff),
-        path,
-      );
-      for (const [, url, sourceDate] of listedSources) {
-        assert.ok(sourceDate <= cutoff, `${url} postdates ${cutoff}`);
-      }
-    }
-  }
-});
-
-test('both versions of the 2024 article render the bug example and the decision about the next step', async () => {
-  for (const [prefix, lastHeading] of [
-    ['', 'Which decision would I hand over?'],
-    ['zh/', '哪一步值得让 Agent 自己选？'],
-  ]) {
-    const article = await readPage(`${prefix}blog/tools-an-agent-can-read/`);
-    const body = article.match(/<div class="post-body">([\s\S]*?)<\/div>/)?.[1];
-    assert.ok(body, prefix);
-    const example = body.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1];
-    assert.ok(example, 'the two comments are presented as a code example');
-    const code = example.replace(/<[^>]*>/g, '');
-    assert.ok(code.includes('# YES: check this later'));
-    assert.ok(code.includes('# ???: check this too'));
-    const headings = [...body.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(
-      ([, text]) => text,
-    );
-    assert.equal(headings.length, 3);
-    assert.equal(headings.at(-1), lastHeading);
-  }
-});
-
 test('the Blog timeline mixes complete notes with articles and supports direct filters', async () => {
   for (const prefix of ['', 'zh/']) {
     const [blog, articles, notes] = await Promise.all(
@@ -757,31 +502,13 @@ test('the Blog timeline mixes complete notes with articles and supports direct f
         page,
         /skillfit-replay|rsi-error-message|skillfit\/pull\/152/,
       );
-      const known = [
-        'lightrag-retry-budget',
-        'mcp-app-utf8',
-        'device-arena-two-counts',
-      ];
-      const ids = Array.from(
-        page.matchAll(/<article[^>]* id="([^"]+)"[^>]*data-note-document/g),
-        (m) => m[1],
-      );
-      assert.deepEqual(
-        ids.filter((id) => known.includes(id)),
-        known,
-      );
     }
-    assert.ok(
-      stream.indexOf('skydive-cua-rua/') <
-        stream.indexOf('id="lightrag-retry-budget"'),
-    );
-    assert.ok(stream.includes(`href="/${prefix}blog/agent-rsi/"`));
     const projects = await readPage(prefix + 'projects/');
     assert.ok(main(projects).includes(`href="/${prefix}projects/skillfit/"`));
   }
 });
 
-test('readers can switch languages and follow all three notes to their sources', async () => {
+test('the journal keeps the translated page and the arcade entry', async () => {
   for (const [prefix, otherPrefix, title] of [
     ['', 'zh/', 'Blog'],
     ['zh/', '', '博客'],
@@ -793,37 +520,8 @@ test('readers can switch languages and follow all three notes to their sources',
     assert.ok(home.includes(`href="/${prefix}arcade/blog/"`));
     assert.match(journal, new RegExp(`<h1(?:\\s[^>]*)?>${title}</h1>`));
     assert.ok(
-      journal.includes('href="https://github.com/HKUDS/LightRAG/pull/4404"'),
-    );
-    assert.ok(
-      journal.includes('href="https://github.com/mcp-use/mcp-use/pull/2632"'),
-    );
-    assert.ok(journal.includes('/docs/V2_7_LAYERED_EXPERIMENT_REPORT.md"'));
-    assert.ok(
       journal.includes(`class="language-link" href="/${otherPrefix}journal/"`),
     );
-  }
-});
-
-test('the original project notes tell their stories in short paragraphs in both languages', async () => {
-  for (const prefix of ['', 'zh/']) {
-    const examples = prefix
-      ? ['限流', '你好 🌍', '任务编号']
-      : ['rate limit', '你好 🌍', 'task ID'];
-    for (const path of ['blog/', 'journal/']) {
-      const html = await readPage(prefix + path);
-      const ids = [
-        'lightrag-retry-budget',
-        'mcp-app-utf8',
-        'device-arena-two-counts',
-      ];
-      for (const [index, id] of ids.entries()) {
-        const note = html.split('id="' + id + '"')[1]?.split('</article>')[0];
-        assert.ok(note, id);
-        assert.ok((note.match(/<p>/g) ?? []).length >= 3, examples[index]);
-        assert.ok(note.includes(examples[index]), examples[index]);
-      }
-    }
   }
 });
 

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { articles as posts } from '../manuscripts.mjs';
 
 // WebKit can defer iframe layout until paint. The assertions inspect the DOM,
 // so a one-pixel capture is enough to flush the paint without encoding the full screen.
@@ -113,14 +114,16 @@ test('reloading a language switch preserves the open article until it is closed'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/zh/arcade/?resume=1', { waitUntil: 'domcontentloaded' });
   await page.getByRole('link', { name: '博客', exact: true }).click();
+  const post = posts.get('tools-an-agent-can-read');
   await page
-    .getByRole('link', { name: /一个文件，该给 Agent 看多少行/ })
+    .getByRole('link', { name: post.zh.title })
+    .and(page.locator('.reader-row[href$="/blog/tools-an-agent-can-read/"]'))
     .click();
   const viewport = page.locator('.pc-window [data-reader-viewport]');
   const article = viewport.locator('h1');
-  await expect(article).toContainText('一个文件');
+  await expect(article).toHaveText(post.zh.title);
   await page.getByRole('link', { name: 'Read this page in English' }).click();
-  await expect(article).toHaveText('How much of the file should an agent see?');
+  await expect(article).toHaveText(post.en.title);
   await expect(page).toHaveURL(/\/$/);
   await viewport.evaluate((element) => {
     element.scrollTop = 720;
@@ -132,7 +135,7 @@ test('reloading a language switch preserves the open article until it is closed'
     .poll(() => page.evaluate(() => history.state?.arcadeReader?.scrollTop))
     .toBe(before);
   await reloadHistoryEntry(page);
-  await expect(article).toHaveText('How much of the file should an agent see?');
+  await expect(article).toHaveText(post.en.title);
   await expect
     .poll(async () => Math.abs((await scrollTop()) - before), {
       timeout: 1500,

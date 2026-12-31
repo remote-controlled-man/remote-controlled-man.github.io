@@ -1,5 +1,46 @@
 import { expect, test } from '@playwright/test';
+import {
+  articles as posts,
+  notes as journal,
+  newestFirst,
+} from '../manuscripts.mjs';
 import { withPendingRequest } from './pending-request.mjs';
+
+// Exercise two hops, backtracking and a different link from the same article.
+function relatedExample() {
+  let fallback;
+  for (const [start, post] of posts) {
+    if (
+      !post.en.body.includes('](./assets/') ||
+      !post.zh.body.includes('](./assets/')
+    )
+      continue;
+    for (const via of post.related ?? []) {
+      const direct = post.related.find((id) => id !== via);
+      const onward = posts.get(via).related ?? [];
+      const next = onward.find((id) => id !== start);
+      // Prefer reaching the same article via both paths.
+      if (direct && onward.includes(direct))
+        return { start, via, next: direct, direct };
+      if (direct && next) fallback ??= { start, via, next, direct };
+    }
+  }
+  if (fallback) return fallback;
+  throw new Error(
+    'Expected an illustrated post with two links and a second hop',
+  );
+}
+
+const orderedNotes = newestFirst(journal);
+const [anchor, linkedNote] = orderedNotes.findLast(([, note]) =>
+  note.link?.url.startsWith('https://'),
+);
+
+function archiveEntry(reader, slug, lang) {
+  return reader
+    .getByRole('link', { name: posts.get(slug)[lang].title })
+    .and(reader.locator('.reader-row[href$="/blog/' + slug + '/"]'));
+}
 
 async function checkDiagram(figure, activate, zh) {
   const image = figure.locator('img');
@@ -45,12 +86,12 @@ for (const lang of ['en', 'zh']) {
       name: zh ? '相关文章' : 'Related posts',
     });
     const heading = reader.locator('h1');
-    const editor = zh ? '变聪明' : 'smarter agent';
-    const robot = zh ? '让机器人' : 'Let the robot';
-    const recap = zh ? '先复盘' : 'recap worth';
-    const follow = async (slug, title) => {
+
+    const { start, via, next, direct } = relatedExample();
+    const title = (slug) => posts.get(slug)[lang].title;
+    const follow = async (slug) => {
       await activate(related.locator(`a[href="${path(slug)}"]`));
-      await expect(heading).toContainText(title);
+      await expect(heading).toHaveText(title(slug));
       await expect(reader.locator('[data-reader-direct]')).toHaveJSProperty(
         'pathname',
         path(slug),
@@ -60,7 +101,7 @@ for (const lang of ['en', 'zh']) {
     };
     const back = async (title) => {
       await page.keyboard.press('b');
-      await expect(heading).toContainText(title);
+      await expect(heading).toHaveText(title);
     };
 
     // Keep desktop coverage and exercise the phone layout on every engine.
@@ -68,43 +109,50 @@ for (const lang of ['en', 'zh']) {
     if (narrow) await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(root + '?resume=1');
     await activate(page.locator('[data-pc-action="open"]'));
-    await withPendingRequest(page, path('rsi-editor'), async (requested) => {
-      await activate(
-        reader.locator(`.reader-row[href="${path('rsi-editor')}"]`),
-      );
+    await withPendingRequest(page, path(start), async (requested) => {
+      await activate(reader.locator(`.reader-row[href="${path(start)}"]`));
       await requested;
       await expect(reader).toHaveAttribute('aria-busy', 'true');
       // The archive still has the same target. It must never stand in for a related link.
       await expect(
-        reader.locator(`.reader-row[href="${path('rua-rsi')}"]`),
+        reader.locator(`.reader-row[href="${path(via)}"]`),
       ).toBeVisible();
       await expect(related).toHaveCount(0);
     });
-    await expect(heading).toContainText(editor);
+    await expect(heading).toHaveText(title(start));
     if (narrow)
       await checkDiagram(reader.locator('.post-art').last(), activate, zh);
-    await follow('rua-rsi', robot);
-    await follow('agent-rsi', recap);
-    await back(robot);
-    await back(editor);
-    await follow('agent-rsi', recap);
-    await back(editor);
+    await follow(via);
+    await follow(next);
+    await back(title(via));
+    await back(title(start));
+    await follow(direct);
+    await back(title(start));
     await back(zh ? '博客' : 'Blog');
   });
 }
 
 test('wrapped links work on small screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
-  await page.goto('/blog/rsi-editor/');
+  const [origin, target] = [...posts]
+    .flatMap(([from, post]) => (post.related ?? []).map((to) => [from, to]))
+    .sort(
+      ([, a], [, b]) =>
+        posts.get(b).en.title.length - posts.get(a).en.title.length,
+    )[0];
+  await page.goto('/blog/' + origin + '/');
   const link = page
     .getByRole('navigation', { name: 'Related posts' })
-    .locator('a[href="/blog/agent-rsi/"]');
+    .locator('a[href="/blog/' + target + '/"]');
   await link.scrollIntoViewIfNeeded();
   // A tap between lines of a wrapped title should still follow the link.
   const box = await link.boundingBox();
   expect(box).not.toBeNull();
+  expect(box.height).toBeGreaterThan(
+    await link.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight)),
+  );
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page).toHaveURL('/blog/agent-rsi/');
+  await expect(page).toHaveURL('/blog/' + target + '/');
 });
 
 test('small screens can enlarge, pan and fit diagrams without widening the article', async ({
@@ -115,7 +163,7 @@ test('small screens can enlarge, pan and fit diagrams without widening the artic
     ['', 'Enlarge diagram', 'Fit diagram'],
     ['zh/arcade/', '放大配图', '查看全图'],
   ]) {
-    await page.goto('/' + prefix + 'blog/rsi-editor/');
+    await page.goto('/' + prefix + 'blog/' + relatedExample().start + '/');
     const figure = page.locator('.post-art').first();
     const image = figure.locator('img');
     const button = figure.getByRole('button', { name: zoom });
@@ -192,7 +240,9 @@ test('switching language follows the pending article instead of the visible arch
     await requested;
     await page.getByRole('link', { name: /Read this page in Chinese/ }).click();
     await expect(page).toHaveURL('/zh/arcade/');
-    await expect(reader.locator('h1')).toContainText('复盘');
+    await expect(reader.locator('h1')).toHaveText(
+      posts.get('agent-rsi').zh.title,
+    );
     await expect(reader.locator('[data-reader-direct]')).toHaveAttribute(
       'href',
       /\/zh\/arcade\/blog\/agent-rsi\/$/,
@@ -291,9 +341,7 @@ test('a malformed article response leaves the archive usable and can be retried'
   );
   await page.getByRole('link', { name: '博客', exact: true }).click();
   const reader = page.getByRole('region', { name: '博客', exact: true });
-  const entry = reader.getByRole('link', {
-    name: /一个文件，该给 Agent 看多少行/,
-  });
+  const entry = archiveEntry(reader, 'tools-an-agent-can-read', 'zh');
   await entry.click();
   await expect(reader.getByRole('status')).toHaveText('档案暂时读不到。');
   await expect(entry).toBeVisible();
@@ -308,7 +356,11 @@ test('a malformed article response leaves the archive usable and can be retried'
 
   await entry.click();
   await expect(
-    reader.getByRole('heading', { name: /一个文件，该给 Agent 看多少行/ }),
+    reader.getByRole('heading', {
+      level: 1,
+      exact: true,
+      name: posts.get('tools-an-agent-can-read').zh.title,
+    }),
   ).toBeFocused({ timeout: 1_200 });
   await expect(reader.getByRole('status')).toBeHidden();
 });
@@ -330,9 +382,7 @@ test('B cancels a pending article and returns keyboard focus to its archive entr
     },
   );
   const reader = page.getByRole('region', { name: '博客', exact: true });
-  const entry = reader.getByRole('link', {
-    name: /一个文件，该给 Agent 看多少行/,
-  });
+  const entry = archiveEntry(reader, 'tools-an-agent-can-read', 'zh');
   try {
     await page.getByRole('link', { name: '博客', exact: true }).click();
     await entry.focus();
@@ -423,13 +473,20 @@ test('returning from an indexed article reveals its entry below the sticky toolb
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/arcade/?resume=1');
   await page.locator('[data-terminal-index]').click();
-  const article = /How much of the file should an agent see/;
-  await page.getByRole('dialog').getByRole('link', { name: article }).click();
-  await expect(page.getByRole('heading', { name: article })).toBeVisible();
+  const article = posts.get('tools-an-agent-can-read').en.title;
+  const selector = '[href$="/blog/tools-an-agent-can-read/"]';
+  const item = page.getByRole('dialog').locator(selector);
+  await expect(item).toHaveAccessibleName(article);
+  await item.click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: article, exact: true }),
+  ).toBeVisible();
   await page.keyboard.press('b');
-  const row = page
-    .locator('[data-reader-viewport]')
-    .getByRole('link', { name: article });
+  const row = archiveEntry(
+    page.locator('[data-reader-viewport]'),
+    'tools-an-agent-can-read',
+    'en',
+  );
   await expect(row).toBeFocused();
   await expect(row).toBeInViewport({ ratio: 0.98 });
   const rect = await row.boundingBox();
@@ -457,7 +514,7 @@ test('the cabinet can select, open and revisit archive rows with its own buttons
   const title = await rows.nth(1).locator('strong').innerText();
   await open.click();
   await expect(
-    page.getByRole('heading', { name: title, exact: true }),
+    page.getByRole('heading', { level: 1, name: title, exact: true }),
   ).toBeVisible();
   await expect(open).toBeDisabled();
   await page.keyboard.press('b');
@@ -517,18 +574,24 @@ test('blog filters keep notes inline, support the D-pad, and survive a language 
   await page.locator('[data-pc-direction=right]').click();
   await expect(active).toHaveText('Notes');
   await expect(reader.locator('.reader-row')).toHaveCount(0);
-  await expect(reader.getByText(/TextDecoder/)).toBeVisible();
+  const sample = reader.locator('[id="' + anchor + '"]');
+  await expect(sample.getByRole('heading')).toHaveText(linkedNote.en.title);
+  await expect(sample.locator('p').first()).toBeVisible();
   await page.getByRole('link', { name: 'Read this page in Chinese' }).click();
   await expect(active).toHaveText('随记');
   await expect(reader.getByRole('article')).toHaveCount(noteCount);
   await expect(
-    reader.getByRole('link', { name: /LightRAG #4404/ }),
+    reader
+      .locator('[id="' + anchor + '"]')
+      .getByRole('link', { name: linkedNote.link.label.zh }),
   ).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await expect(active).toHaveText('文章');
-  const rsi = reader.getByRole('link', { name: /让编程 Agent 先复盘/ });
+  const rsi = archiveEntry(reader, 'agent-rsi', 'zh');
   await rsi.click();
-  await expect(reader.locator('h1')).toContainText('复盘');
+  await expect(reader.locator('h1')).toHaveText(
+    posts.get('agent-rsi').zh.title,
+  );
   await reader.getByRole('link', { name: /返回博客/ }).click();
   await expect(active).toHaveText('文章');
   await expect(rsi).toBeFocused();
@@ -558,15 +621,17 @@ test('the mixed feed returns to the exact note link even if the article is also 
     .locator('#fixture-citation')
     .getByRole('link', { name: /相关实验/ });
   await source.click();
-  await expect(reader.locator('.reader-paper h1')).toContainText('复盘');
+  await expect(reader.locator('.reader-paper h1')).toHaveText(
+    posts.get('agent-rsi').zh.title,
+  );
   await page.keyboard.press('b');
   await expect(source).toBeFocused();
   await expect(source).toBeInViewport();
-  const article = reader
-    .locator('.reader-row')
-    .filter({ hasText: /让编程 Agent 先复盘/ });
+  const article = archiveEntry(reader, 'agent-rsi', 'zh');
   await article.click();
-  await expect(reader.locator('.reader-paper h1')).toContainText('复盘');
+  await expect(reader.locator('.reader-paper h1')).toHaveText(
+    posts.get('agent-rsi').zh.title,
+  );
   await page.keyboard.press('b');
   await expect(article).toBeFocused();
 });
@@ -582,8 +647,7 @@ test('All distinguishes full article links from notes you can read in place', as
     await page.goto('/' + prefix + 'arcade/?resume=1');
     await page.getByRole('link', { name: blog, exact: true }).click();
     const feed = page.locator('[data-reader-viewport]');
-    const posts = feed.getByRole('link').filter({ hasText: read });
-    const first = posts.first();
+    const first = feed.getByRole('link').filter({ hasText: read }).first();
     await expect(first).toBeVisible();
     const title = await first.locator('strong').innerText();
     const stamp = feed
@@ -599,7 +663,9 @@ test('All distinguishes full article links from notes you can read in place', as
       await notes.count(),
     );
     await expect(
-      notes.getByRole('link', { name: /LightRAG #4404/ }),
+      feed.locator('article[id="' + anchor + '"]').getByRole('link', {
+        name: linkedNote.link.label[prefix ? 'zh' : 'en'],
+      }),
     ).toBeVisible();
     await notes.first().getByRole('heading').click();
     await expect(first).toBeVisible();
@@ -615,26 +681,34 @@ test('All distinguishes full article links from notes you can read in place', as
 test('All and Notes order the same entries by the dates of the underlying work', async ({
   page,
 }) => {
-  const events = [
-    ['lightrag-retry-budget', '2026-11-14', 'Nov 14', '11月14日'],
-    ['mcp-app-utf8', '2026-09-23', 'Sep 23', '9月23日'],
-    ['device-arena-two-counts', '2026-09-03', 'Sep 3', '9月3日'],
-  ];
   for (const prefix of ['', 'zh/']) {
+    const lang = prefix ? 'zh' : 'en';
+    const label = new Intl.DateTimeFormat(lang, {
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    });
     for (const path of ['blog/', 'journal/']) {
-      await page.goto('/' + prefix + path + '#mcp-app-utf8');
+      await page.goto('/' + prefix + path + '#' + anchor);
       const feed = page.getByRole('main');
       const groups = feed.getByRole('group');
-      for (const [id, date, en, zh] of events) {
-        const group = groups.filter({ has: page.locator('#' + id) });
-        await expect(group).toHaveAccessibleName(prefix ? zh : en);
+      expect(
+        await feed
+          .locator('article.blog-note')
+          .evaluateAll((nodes) => nodes.map((node) => node.id)),
+      ).toEqual(orderedNotes.map(([id]) => id));
+      for (const [id, { date }] of orderedNotes) {
+        const group = groups.filter({ has: page.locator('[id="' + id + '"]') });
+        await expect(group).toHaveAccessibleName(label.format(new Date(date)));
         await expect(group.locator('time')).toHaveAttribute('datetime', date);
-        await expect(group.locator('article#' + id)).toHaveCount(1);
+        await expect(group.locator('article[id="' + id + '"]')).toHaveCount(1);
       }
       await expect(
-        feed.getByRole('link', { name: /mcp-use #2632/ }),
+        feed
+          .locator('[id="' + anchor + '"]')
+          .getByRole('link', { name: linkedNote.link.label[lang] }),
       ).toBeVisible();
-      await expect(feed.locator('#mcp-app-utf8')).toBeInViewport();
+      await expect(feed.locator('[id="' + anchor + '"]')).toBeInViewport();
     }
   }
 });
@@ -643,8 +717,11 @@ test('the chapter menu stays inside the phone viewport in both languages', async
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
+  const [slug] = [...posts].find(([, post]) =>
+    [post.en, post.zh].every((p) => p.body.match(/^## /gm)?.length >= 3),
+  );
   for (const base of ['/', '/zh/']) {
-    await page.goto(base + 'blog/skydive-cua-rua/');
+    await page.goto(base + 'blog/' + slug + '/');
     const chapters = page.locator('.reader-chapters');
     await chapters.locator('summary').click();
     const menu = await chapters.locator('ul').boundingBox();
@@ -661,11 +738,12 @@ test('the article filter survives a round trip through a related project', async
   await page.getByRole('link', { name: 'Blog', exact: true }).click();
   const reader = page.locator('[data-reader-viewport]');
   await reader.getByRole('link', { name: 'Articles', exact: true }).click();
-  const post = reader.locator('.reader-row[href$="/skillfit-upgrade/"]');
+  const [slug, { project }] = [...posts].find(([, p]) => p.project);
+  const post = reader.locator('.reader-row[href$="/blog/' + slug + '/"]');
   await post.click();
   const back = reader.locator('[data-reader-back]');
   await expect(back).toHaveAttribute('href', /\/arcade\/blog\/articles\/$/);
-  await reader.locator('a[href$="/projects/skillfit/"]').click();
+  await reader.locator('a[href$="/projects/' + project + '/"]').click();
   await expect(reader.locator('[data-reader-library]')).toHaveAttribute(
     'data-reader-library',
     'projects',
