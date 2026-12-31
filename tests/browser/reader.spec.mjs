@@ -10,7 +10,10 @@ test('related posts stay in the cabinet and wrapped links work on small screens'
   await reader
     .locator('.reader-row[href="/zh/arcade/blog/rsi-editor/"]')
     .click();
-  await reader.locator('a[href="/zh/arcade/blog/rua-rsi/"]').click();
+  await reader
+    .getByRole('navigation', { name: '相关文章' })
+    .locator('a[href="/zh/arcade/blog/rua-rsi/"]')
+    .click();
   await expect(reader.locator('h1')).toContainText('机器人');
   await page.keyboard.press('b');
   await expect(reader.locator('h1')).toContainText('变聪明');
@@ -32,6 +35,28 @@ test('related posts stay in the cabinet and wrapped links work on small screens'
 test('small screens can enlarge, pan and fit diagrams without widening the article', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/arcade/?resume=1');
+  await page.locator('[data-pc-action="open"]').click();
+  const reader = page.locator('[data-reader-viewport]');
+  await reader.locator('.reader-row[href="/arcade/blog/rsi-editor/"]').click();
+  const diagram = reader.locator('.post-art').last();
+  const picture = diagram.locator('img');
+  await picture.scrollIntoViewIfNeeded();
+  const original = await picture.evaluate((el) => el.clientWidth);
+  await picture.click();
+  await expect(
+    diagram.getByRole('button', { name: 'Fit diagram' }),
+  ).toBeVisible();
+  expect(await picture.evaluate((el) => el.clientWidth)).toBeGreaterThan(
+    original,
+  );
+  await diagram.getByRole('button', { name: 'Fit diagram' }).click();
+  await expect(
+    diagram.getByRole('button', { name: 'Enlarge diagram' }),
+  ).toBeVisible();
+  expect(await picture.evaluate((el) => el.clientWidth)).toBe(original);
+
   await page.setViewportSize({ width: 360, height: 760 });
   for (const [prefix, zoom, fit] of [
     ['', 'Enlarge diagram', 'Fit diagram'],

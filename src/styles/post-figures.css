@@ -38,6 +38,7 @@
 }
 @container (width < 650px) {
   .diagram-frame {
+    width: 100%;
     overflow-x: auto;
     overscroll-behavior-inline: contain;
     scroll-margin-block: 60px 48px;
