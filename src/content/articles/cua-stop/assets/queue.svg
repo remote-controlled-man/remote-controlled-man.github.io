@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="354" viewBox="0 0 800 354">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <g id="boundary">
+      <path d="M0 89V333" stroke="#728caa" stroke-width="2.5" stroke-dasharray="6 7"/>
+      <circle cy="181" r="7" fill="#7ceccc"/>
+      <circle cy="285" r="7" fill="#a4ceff"/>
+    </g>
+  </defs>
+  <rect width="800" height="354" fill="#101c36"/>
+  <rect width="800" height="354" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <g font-size="34">
+      <text x="334" y="58">16:23:55</text>
+      <text x="675" y="58">16:24:12</text>
+      <text x="124" y="58" font-size="30" fill="#a1badc">#38 · HKT</text>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M254 96H444M568 96H756M264 86l-10 10 10 10m482 -20 10 10 -10 10" stroke="#ffcf89" stroke-width="4"/>
+      <path d="M228 181H780" stroke="#7ceccc" stroke-width="5"/>
+      <path d="M228 285H780" stroke="#a4ceff" stroke-width="5"/>
+      <g stroke="#7ceccc" stroke-width="4">
+        <path d="M40 168v26m0 -6c0 -15 25 -5 25 -24"/>
+        <circle cx="40" cy="162" r="6"/><circle cx="40" cy="200" r="6"/><circle cx="65" cy="158" r="6"/>
+      </g>
+      <g stroke="#a4ceff" stroke-width="4">
+        <rect x="27" y="266" width="48" height="38" rx="5"/>
+        <path d="M27 278H75M35 272h1m6 0h1"/>
+      </g>
+    </g>
+    <text x="506" y="109" font-size="39" fill="#ffcf89">17 s</text>
+    <text x="151" y="193" font-size="34" fill="#7ceccc">GitHub</text>
+    <text x="143" y="297" font-size="34" fill="#a4ceff">Pages</text>
+    <use xlink:href="#boundary" x="254"/>
+    <use xlink:href="#boundary" x="756"/>
+    <rect x="303" y="141" width="404" height="80" rx="14" fill="#143c46" stroke="#7ceccc" stroke-width="3"/>
+    <rect x="303" y="245" width="404" height="80" rx="14" fill="#1b3353" stroke="#a4ceff" stroke-width="3"/>
+    <g font-size="41" text-anchor="start">
+      <text x="332" y="195">87d159c</text>
+      <text x="332" y="299">2b59e4e</text>
+    </g>
+    <g font-size="26" text-anchor="start" fill="#7ceccc">
+      <text x="551" y="175">+2 MD</text>
+      <text x="551" y="205">+3 SVG</text>
+    </g>
+    <g fill="none" stroke="#ffcf89" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M590 264H630M590 306H630M594 264c0 16 8 15 16 21-8 6-16 6-16 21M626 264c0 16-8 15-16 21 8 6 16 6 16 21"/>
+      <path d="M604 273h12l-6 5zM601 301l9 -6 9 6z" fill="#ffcf89" stroke="none"/>
+    </g>
+  </g>
+</svg>

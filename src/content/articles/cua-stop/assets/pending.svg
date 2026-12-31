@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="392" viewBox="0 0 800 392">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <g id="spinner" stroke-linecap="round" stroke-width="6" fill="none">
+      <circle r="16" stroke="#456086"/>
+      <path d="M0 -16a16 16 0 0 1 11.31 27.31" stroke="#ffcf89"/>
+    </g>
+    <g id="publish">
+      <rect x="24" y="-32" width="241" height="64" rx="14" fill="#1c385f" stroke="#92bfff" stroke-width="2"/>
+      <use xlink:href="#spinner" x="61"/>
+      <text x="169" y="12" font-size="34">Publish</text>
+    </g>
+    <g id="server" stroke="#a4ceff" stroke-width="3" fill="#1a3051">
+      <rect x="583" y="-34" width="92" height="30" rx="6"/>
+      <rect x="583" y="4" width="92" height="30" rx="6"/>
+      <path d="M595 -19h31m-31 38h31" stroke-linecap="round"/>
+      <circle cx="657" cy="-19" r="4" fill="#a4ceff"/>
+      <circle cx="657" cy="19" r="4" fill="#a4ceff"/>
+    </g>
+    <g id="request">
+      <path d="M288 0H555l-12 -12m12 12 -12 12" stroke="#a4ceff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="370" y="-23" width="104" height="46" rx="7" fill="#12203b"/>
+      <text x="422" y="11" fill="#bedafa" font-size="33">POST</text>
+    </g>
+  </defs>
+  <rect width="800" height="392" fill="#101c36"/>
+  <rect width="800" height="392" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <path d="M24 128H776M24 250H776" stroke="#3d577a" stroke-width="2"/>
+    <use xlink:href="#publish" y="68"/>
+    <use xlink:href="#publish" y="189"/>
+    <use xlink:href="#publish" y="320"/>
+    <path d="M297 68H554" stroke="#667fa6" stroke-width="3" stroke-dasharray="6 10"/>
+    <rect x="369" y="45" width="106" height="46" rx="7" fill="#12203b"/>
+    <text x="422" y="79" fill="#879ebc" font-size="33">POST</text>
+    <path d="M384 89l76 -42" stroke="#ff9a95" stroke-width="5" stroke-linecap="round"/>
+    <use xlink:href="#request" y="189"/>
+    <use xlink:href="#request" y="296"/>
+    <use xlink:href="#server" y="68" opacity=".58"/>
+    <use xlink:href="#server" y="189"/>
+    <use xlink:href="#server" y="320"/>
+    <g stroke="#8da5c7" stroke-width="5" stroke-linecap="round">
+      <path d="M717 68h34"/>
+    </g>
+    <use xlink:href="#spinner" x="734" y="189"/>
+    <circle cx="734" cy="320" r="22" fill="#7ceccc"/>
+    <path d="M723 320l8 8 14 -16" stroke="#123646" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M290 350H411" stroke="#7c96b6" stroke-width="3" stroke-dasharray="6 10"/>
+    <path d="M555 350H415l11 -11m-11 11 11 11" fill="none" stroke="#7ceccc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="452" y="330" width="66" height="40" rx="7" fill="#123646"/>
+    <text x="485" y="361" font-size="32" fill="#7ceccc">OK</text>
+  </g>
+</svg>

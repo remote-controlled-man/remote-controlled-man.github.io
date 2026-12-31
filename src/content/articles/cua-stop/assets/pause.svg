@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="338" viewBox="0 0 800 338">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#26385a" stroke-width="1.4"/>
+    </pattern>
+    <g id="track">
+      <rect x="25" y="-63" width="292" height="126" rx="16" fill="#123646" stroke="#468c8a" stroke-width="2"/>
+      <rect x="483" y="-63" width="292" height="126" rx="16" fill="#192b48" stroke="#7497c3" stroke-width="3" stroke-dasharray="9 8"/>
+      <path d="M317 0H374" stroke="#7ceccc" stroke-width="4"/>
+      <path d="M425 0H474" stroke="#8298b8" stroke-dasharray="6 6" stroke-width="4"/>
+      <circle cx="400" r="32" fill="#372e37" stroke="#ffcf89" stroke-width="3"/>
+      <path d="M392 -13v26m16 -26v26" fill="none" stroke="#ffcf89" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="280" r="18" fill="#7ceccc"/>
+      <path d="M271 0l6 6 12 -13" stroke="#103545" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="playlist" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="54" height="66" rx="6" fill="#152e42"/>
+      <path d="M15 16h24M15 27h24M33 50V36l7 4" fill="none"/>
+      <ellipse cx="27" cy="51" rx="6" ry="4" fill="currentColor"/>
+    </g>
+  </defs>
+  <rect width="800" height="338" fill="#101c36"/>
+  <rect width="800" height="338" fill="url(#grid)"/>
+  <g font-family="Menlo,Consolas,monospace" font-weight="bold" fill="#eaf2ff" text-anchor="middle">
+    <use xlink:href="#track" y="90"/>
+    <use xlink:href="#track" y="248"/>
+    <g transform="translate(140 90)" color="#7ceccc">
+      <use xlink:href="#playlist" x="-78" y="-33"/>
+      <use xlink:href="#playlist" x="24" y="-33"/>
+      <path d="M-13 0H12L2 -10m10 10L2 10" fill="none" stroke="#7ceccc" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <text x="655" y="103" font-size="38" fill="#c0d4ef">Delete</text>
+    <path d="M517 70l5 47h32l5 -47m-48 0h54m-36 0v-8h18v8m-15 11 2 25m10 -25 -2 25" stroke="#a9c4e8" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g font-size="35">
+      <text x="142" y="260" fill="#7ceccc">git commit</text>
+      <text x="630" y="260" fill="#c0d4ef">git push</text>
+    </g>
+  </g>
+</svg>
