@@ -101,6 +101,10 @@ For a content push, CI also compares the current tree with the last successful P
 
 Full checks build the site once. Six parallel jobs test the same Pages artifact with two workers each. Chromium and Firefox each run one job. Playwright splits desktop WebKit and mobile WebKit into two jobs each. All six must pass before deployment.
 
+After Pages deploys, the same job checks `/revision.txt` against the commit and compares the live files with the [build hashes](scripts/pages-manifest.mjs). It covers both languages and layouts, the home and blog pages, changed articles and their images, the journal when notes change, and the scripts and styles linked from those pages. Without a comparison baseline it checks all published articles. No browser installation is needed.
+
+Only mismatches and failed requests retry, after 2 seconds and then 5 seconds. A failed **Verify the live Pages release** step lists the affected paths. The site has already deployed and no automatic rollback occurs.
+
 The four WebKit jobs use the [official Playwright image](https://playwright.dev/docs/docker) with browsers and Ubuntu dependencies preinstalled. They still run `npm ci` for project dependencies. When upgrading Playwright, match the image tag in [pages.yml](.github/workflows/pages.yml) to the `playwright-core` version in `package-lock.json`. The workflow test checks the match. Chromium and Firefox install their own browsers on the runner.
 
 To compare setup times, include the Actions **Initialize containers** step. A fresh runner still pulls and unpacks the image.

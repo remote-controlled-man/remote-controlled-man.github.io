@@ -24,7 +24,7 @@ export function checkScope(paths, sinceLastSuccess) {
   return fileScope(sinceLastSuccess) === 'content' ? 'content' : 'full';
 }
 
-function changedFiles(base) {
+export function changedFiles(base) {
   if (!base || !/^[a-f0-9]{40}$/.test(base) || /^0+$/.test(base)) return [];
   try {
     // A rename out of the content tree must also expose its original path.

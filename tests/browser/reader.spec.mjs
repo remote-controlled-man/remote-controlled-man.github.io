@@ -1,24 +1,99 @@
 import { expect, test } from '@playwright/test';
 import { withPendingRequest } from './pending-request.mjs';
 
-test('related posts stay in the cabinet and wrapped links work on small screens', async ({
-  page,
-}) => {
-  await page.goto('/zh/arcade/?resume=1');
-  await page.locator('[data-pc-action="open"]').click();
-  const reader = page.locator('[data-reader-viewport]');
-  await reader
-    .locator('.reader-row[href="/zh/arcade/blog/rsi-editor/"]')
-    .click();
-  await reader
-    .getByRole('navigation', { name: '相关文章' })
-    .locator('a[href="/zh/arcade/blog/rua-rsi/"]')
-    .click();
-  await expect(reader.locator('h1')).toContainText('机器人');
-  await page.keyboard.press('b');
-  await expect(reader.locator('h1')).toContainText('变聪明');
-  await expect(page).toHaveURL('/zh/arcade/');
+async function checkDiagram(figure, activate, zh) {
+  const image = figure.locator('img');
+  await image.scrollIntoViewIfNeeded();
+  await expect(image).toBeInViewport();
+  await expect
+    .poll(() => image.evaluate((el) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
+  const width = () => image.evaluate((el) => el.clientWidth);
+  const original = await width();
+  await activate(image);
+  const fit = figure.getByRole('button', {
+    name: zh ? '查看全图' : 'Fit diagram',
+  });
+  await expect(fit).toBeVisible();
+  expect(await width()).toBeGreaterThan(original);
+  const frame = figure.locator('.diagram-frame');
+  await expect(frame).toHaveCSS('overflow-x', /auto|scroll/);
+  await frame.evaluate((el) => el.scrollBy(300, 0));
+  await expect
+    .poll(() => frame.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  await activate(fit);
+  await expect(
+    figure.getByRole('button', { name: zh ? '放大配图' : 'Enlarge diagram' }),
+  ).toBeVisible();
+  expect(await width()).toBe(original);
+  await expect(frame).toHaveJSProperty('scrollLeft', 0);
+}
 
+for (const lang of ['en', 'zh']) {
+  test(`related posts stay in the cabinet after a slow load and preserve back history (${lang})`, async ({
+    page,
+    context,
+    isMobile,
+  }) => {
+    const zh = lang === 'zh';
+    const root = zh ? '/zh/arcade/' : '/arcade/';
+    const path = (slug) => root + 'blog/' + slug + '/';
+    const activate = (item) => (isMobile ? item.tap() : item.click());
+    const reader = page.locator('[data-reader-viewport]');
+    const related = reader.getByRole('navigation', {
+      name: zh ? '相关文章' : 'Related posts',
+    });
+    const heading = reader.locator('h1');
+    const editor = zh ? '变聪明' : 'smarter agent';
+    const robot = zh ? '让机器人' : 'Let the robot';
+    const recap = zh ? '先复盘' : 'recap worth';
+    const follow = async (slug, title) => {
+      await activate(related.locator(`a[href="${path(slug)}"]`));
+      await expect(heading).toContainText(title);
+      await expect(reader.locator('[data-reader-direct]')).toHaveJSProperty(
+        'pathname',
+        path(slug),
+      );
+      await expect(page).toHaveURL(root);
+      expect(context.pages()).toHaveLength(1);
+    };
+    const back = async (title) => {
+      await page.keyboard.press('b');
+      await expect(heading).toContainText(title);
+    };
+
+    // Keep desktop coverage and exercise the phone layout on every engine.
+    const narrow = isMobile || !zh;
+    if (narrow) await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(root + '?resume=1');
+    await activate(page.locator('[data-pc-action="open"]'));
+    await withPendingRequest(page, path('rsi-editor'), async (requested) => {
+      await activate(
+        reader.locator(`.reader-row[href="${path('rsi-editor')}"]`),
+      );
+      await requested;
+      await expect(reader).toHaveAttribute('aria-busy', 'true');
+      // The archive still has the same target. It must never stand in for a related link.
+      await expect(
+        reader.locator(`.reader-row[href="${path('rua-rsi')}"]`),
+      ).toBeVisible();
+      await expect(related).toHaveCount(0);
+    });
+    await expect(heading).toContainText(editor);
+    if (narrow)
+      await checkDiagram(reader.locator('.post-art').last(), activate, zh);
+    await follow('rua-rsi', robot);
+    await follow('agent-rsi', recap);
+    await back(robot);
+    await back(editor);
+    await follow('agent-rsi', recap);
+    await back(editor);
+    await back(zh ? '博客' : 'Blog');
+  });
+}
+
+test('wrapped links work on small screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.goto('/blog/rsi-editor/');
   const link = page
@@ -35,28 +110,6 @@ test('related posts stay in the cabinet and wrapped links work on small screens'
 test('small screens can enlarge, pan and fit diagrams without widening the article', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/arcade/?resume=1');
-  await page.locator('[data-pc-action="open"]').click();
-  const reader = page.locator('[data-reader-viewport]');
-  await reader.locator('.reader-row[href="/arcade/blog/rsi-editor/"]').click();
-  const diagram = reader.locator('.post-art').last();
-  const picture = diagram.locator('img');
-  await picture.scrollIntoViewIfNeeded();
-  const original = await picture.evaluate((el) => el.clientWidth);
-  await picture.click();
-  await expect(
-    diagram.getByRole('button', { name: 'Fit diagram' }),
-  ).toBeVisible();
-  expect(await picture.evaluate((el) => el.clientWidth)).toBeGreaterThan(
-    original,
-  );
-  await diagram.getByRole('button', { name: 'Fit diagram' }).click();
-  await expect(
-    diagram.getByRole('button', { name: 'Enlarge diagram' }),
-  ).toBeVisible();
-  expect(await picture.evaluate((el) => el.clientWidth)).toBe(original);
-
   await page.setViewportSize({ width: 360, height: 760 });
   for (const [prefix, zoom, fit] of [
     ['', 'Enlarge diagram', 'Fit diagram'],

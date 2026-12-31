@@ -26,6 +26,7 @@ jobs:
       actions: read
     outputs:
       scope: ${{ steps.changes.outputs.scope }}
+      manifest: ${{ steps.release.outputs.manifest }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,6 +61,12 @@ jobs:
         run: npm run check:content
       - if: steps.changes.outputs.scope == 'full'
         run: npm run verify
+      - name: Record the files to check on Pages
+        id: release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.changes.outputs.scope != 'docs'
+        env:
+          LAST_SUCCESS_SHA: ${{ steps.published.outputs.sha }}
+        run: node scripts/pages-manifest.mjs >> "$GITHUB_OUTPUT"
       - if: >-
           steps.changes.outputs.scope == 'full' ||
           (github.event_name == 'push' && steps.changes.outputs.scope == 'content')
@@ -133,3 +140,44 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Verify the live Pages release
+        timeout-minutes: 1
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+          MANIFEST: ${{ needs.build.outputs.manifest }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { setTimeout as wait } from 'node:timers/promises';
+
+          const origin = new URL(process.env.SITE_URL).origin;
+          const files = JSON.parse(process.env.MANIFEST);
+          if (!files['/revision.txt']) throw new Error('Missing release manifest');
+          const pending = new Set(Object.keys(files));
+          async function check(path, signal) {
+            try {
+              const response = await fetch(origin + path, { signal, redirect: 'error', cache: 'no-cache' });
+              if (!response.ok) throw new Error('HTTP ' + response.status);
+              const body = new Uint8Array(await response.arrayBuffer());
+              if (createHash('sha256').update(body).digest('hex') !== files[path]) {
+                throw new Error('content differs from build');
+              }
+              pending.delete(path);
+            } catch (error) {
+              console.log(path, error.message);
+            }
+          }
+
+          for (const delay of [0, 2000, 5000]) {
+            await wait(delay);
+            const signal = AbortSignal.timeout(5000);
+            // A stalled request should occupy only one of the eight slots.
+            const queue = [...pending];
+            await Promise.all(Array.from({ length: 8 }, async () => {
+              while (queue.length && !signal.aborted) await check(queue.shift(), signal);
+            }));
+            if (!pending.size) break;
+          }
+          if (pending.size) throw new Error('Already deployed, live check failed for ' + [...pending].join(', '));
+          console.log('Verified', Object.keys(files).length, 'files at', origin);
+          NODE

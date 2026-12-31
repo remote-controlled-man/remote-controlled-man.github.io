@@ -157,6 +157,30 @@ test('a full deployment requires a successful browser matrix and content may ski
   );
 });
 
+test('Pages checks the deployed files without a second checkout or browser install', () => {
+  const { build, deploy } = workflow.jobs;
+  const manifest = build.steps.find((step) => step.id === 'release');
+  assert.ok(manifest);
+  assert.ok(
+    build.steps.indexOf(manifest) <
+      build.steps.findIndex((step) =>
+        step.uses?.startsWith('actions/upload-pages-artifact@'),
+      ),
+  );
+  assert.equal(
+    manifest.env.LAST_SUCCESS_SHA,
+    '${{ steps.published.outputs.sha }}',
+  );
+  assert.equal(build.outputs.manifest, '${{ steps.release.outputs.manifest }}');
+  const [publish, check] = deploy.steps;
+  assert.match(publish.uses, /^actions\/deploy-pages@/);
+  assert.equal(check.env.SITE_URL, '${{ steps.deployment.outputs.page_url }}');
+  assert.equal(check.env.MANIFEST, '${{ needs.build.outputs.manifest }}');
+  assert.equal(check.if, undefined);
+  assert.equal(check['continue-on-error'], undefined);
+  assert.doesNotMatch(check.run, /npm ci|playwright/);
+});
+
 test('manual runs and first pushes default to full verification', () => {
   for (const base of ['', '0'.repeat(40)]) {
     const result = execFileSync(process.execPath, ['scripts/check-scope.mjs'], {
