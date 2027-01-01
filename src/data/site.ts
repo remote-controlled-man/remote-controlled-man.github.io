@@ -53,7 +53,7 @@ export const profile = {
 };
 
 // Public merged PRs outside my own repositories, including those not featured below.
-const upstream = { prs: 217, projects: 42, asOf: '2026-12-27' };
+const upstream = { prs: 236, projects: 45, asOf: '2027-01-01' };
 
 export const copy = {
   en: {
@@ -333,6 +333,30 @@ export const contributions = [
     url: 'https://github.com/openlit/openlit/pull/1591',
     en: 'Added OpenCode support, including plugin installation and tracking for session and tool-call events.',
     zh: '给 OpenLIT 接入 OpenCode，支持插件安装，并记录会话和工具调用事件。',
+    category: 'TOOLING',
+  },
+  {
+    project: 'MCP Go',
+    number: '#1718',
+    url: 'https://github.com/mark3labs/mcp-go/pull/1718',
+    en: 'Fixed a rounding error that turned resource ID 9007199254740993 into 9007199254740992 when forwarding MCP metadata.',
+    zh: '修复了 MCP 资源转发时的精度问题。元数据里的 ID 原本是 9007199254740993，转发后末位却变成了 2。',
+    category: 'RELIABILITY',
+  },
+  {
+    project: 'AxonHub',
+    number: '#3195',
+    url: 'https://github.com/looplj/axonhub/pull/3195',
+    en: 'Preserved the order of text and images in Gemini responses, including when combining streamed chunks.',
+    zh: '合并 Gemini 的流式响应时保留图文顺序，避免把图片前后的两段文字拼在一起。',
+    category: 'RELIABILITY',
+  },
+  {
+    project: 'RAGFlow',
+    number: '#24360',
+    url: 'https://github.com/infiniflow/ragflow/pull/24360',
+    en: 'Fixed the CLI document count. Requesting one row from a three-document dataset now shows all three in the total.',
+    zh: '修复命令行分页时的文档计数。一个数据集有 3 份文档，即使每页只列 1 份，总数也会显示 3。',
     category: 'TOOLING',
   },
   {
