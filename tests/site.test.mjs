@@ -16,9 +16,10 @@ test('visitors can read every section and project in English or Chinese and swit
     'about/',
     'life/',
     'projects/skillfit/',
-    'projects/replyfold/',
     'projects/roborundiff/',
+    'projects/replyfold/',
     'projects/device-agent-arena/',
+    'projects/mcp-output-probe/',
   ]) {
     for (const lang of ['en', 'zh']) {
       const route = lang === 'en' ? path : `zh/${path}`;
@@ -98,9 +99,10 @@ test('the sitemap exposes both language versions at the chosen GitHub Pages orig
     'life/',
     'notes/',
     'projects/skillfit/',
-    'projects/replyfold/',
     'projects/roborundiff/',
+    'projects/replyfold/',
     'projects/device-agent-arena/',
+    'projects/mcp-output-probe/',
   ]) {
     for (const prefix of ['', 'zh/'])
       assert.ok(
@@ -525,19 +527,34 @@ test('the journal keeps the translated page and the arcade entry', async () => {
   }
 });
 
-test('the portfolio and résumé link to the new case studies in the active layout', async () => {
+test('the portfolio and résumé list five case studies in pin order in the active layout', async () => {
   for (const prefix of ['', 'zh/', 'arcade/', 'zh/arcade/']) {
     const list = await readPage(prefix + 'projects/');
     const resume = await readPage(prefix + 'about/');
-    for (const [slug, repositories] of [
-      ['replyfold', ['opencode-mcp-output', 'mcp-output-probe']],
+    const cases = [
+      ['skillfit', ['skillfit']],
       ['roborundiff', ['roborundiff']],
-    ]) {
+      ['replyfold', ['opencode-mcp-output', 'mcp-output-probe']],
+      ['device-agent-arena', ['device-agent-arena']],
+      ['mcp-output-probe', ['mcp-output-probe', 'opencode-mcp-output']],
+    ];
+    for (const page of [list, resume]) {
+      const paths = [...page.matchAll(/href="(\/[^"]*?projects\/[a-z-]+\/)"/g)];
+      assert.deepEqual(
+        paths.map((match) => match[1]),
+        cases.map(([slug]) => '/' + prefix + 'projects/' + slug + '/'),
+      );
+    }
+    for (const [slug, repositories] of cases) {
       const path = prefix + 'projects/' + slug + '/';
-      for (const page of [list, resume]) {
-        assert.ok(page.includes('href="/' + path + '"'), path);
-      }
       const detail = await readPage(path);
+      if (slug === 'replyfold' || slug === 'mcp-output-probe') {
+        const other = slug === 'replyfold' ? 'mcp-output-probe' : 'replyfold';
+        assert.ok(
+          detail.includes('href="/' + prefix + 'projects/' + other + '/"'),
+          path + ' should link to the companion case study',
+        );
+      }
       for (const repo of repositories)
         assert.ok(
           detail.includes(

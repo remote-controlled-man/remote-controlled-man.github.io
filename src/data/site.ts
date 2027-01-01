@@ -12,9 +12,10 @@ const sectionRoutes = {
   life: 'life/',
   workbench: 'workbench/',
   skillfit: 'projects/skillfit/',
-  replyfold: 'projects/replyfold/',
   roborundiff: 'projects/roborundiff/',
+  replyfold: 'projects/replyfold/',
   'device-agent-arena': 'projects/device-agent-arena/',
+  'mcp-output-probe': 'projects/mcp-output-probe/',
 };
 
 export type View = keyof typeof sectionRoutes | ArticleId;
@@ -180,25 +181,25 @@ export const projects = [
     en: {
       title: 'skillfit',
       summary:
-        'Compare two versions of a Skill on the same tasks. See what started failing and how token use and runtime changed.',
+        'A/B test agent Skills on the same tasks. Catch regressions and compare token usage and runtime before merging.',
       problem:
         'I wanted to see what changes when I add a Skill or edit a rule. Does the agent do the same task better? How many tokens does it take?',
       approach:
         'Run both versions in Codex CLI, Claude Code, or Kimi Code. The report pairs the results by task so you can compare checks, Skill triggers, elapsed time, and tokens.',
       evidence:
-        'In the offline demo, the pass count rises from two to four out of five. The new version also puts code review comments in a user-facing changelog. The demo uses simulated answers to show how one regression can hide behind a higher score.',
+        'The offline demo uses five simulated answers per version. The pass rate rose from 40% to 80%, but the new version slipped code review comments into a changelog for users. The higher score hid that regression.',
       links: ['Case study', 'Measurement methodology', 'Evaluation reports'],
     },
     zh: {
       title: 'skillfit',
       summary:
-        '用新旧两版 Skill 跑同一批任务，找出哪些任务改完反而失败了，逐题对比耗时和 token 用量。',
+        '用新旧两版 Agent Skill 跑同一批任务，逐题对比成败、耗时和 token 用量。',
       problem:
         '加一个 Skill 或改一条规则以后，同一个任务能做得更好吗？token 会用得更多吗？',
       approach:
         '在 Codex CLI、Claude Code 或 Kimi Code 中分别跑两版配置，按任务配对。每一对都能看到通过了哪些检查、触发了哪些 Skill，以及各自的耗时和 token 用量。',
       evidence:
-        '离线演示用了五组模拟回答。旧版通过两题，新版通过四题，却把代码评审意见写进了给用户看的更新日志。只看通过率，很容易漏掉这次退步。',
+        '离线演示用了五组模拟回答。通过率从 40%（2/5）升到 80%（4/5），新版却把代码评审意见写进了给用户看的更新日志。只看通过率，很容易漏掉这次退步。',
       links: ['复现案例', '评测方法', '评测报告'],
     },
     urls: [
@@ -208,70 +209,74 @@ export const projects = [
     ],
   },
   {
-    id: 'replyfold' as const,
-    tags: ['OpenCode', 'MCP', 'JavaScript'],
-    github: 'https://github.com/remote-controlled-man/opencode-mcp-output',
-    en: {
-      title: 'Replyfold',
-      summary:
-        'MCP Output Probe shows what reaches the model after a tool call. Replyfold keeps text, images, and JSON together in OpenCode.',
-      problem:
-        'A chart tool returned SVG text, a PNG, and structured JSON. The call succeeded, but the next model request was missing part of the chart. Which part depended on how OpenCode called the tool.',
-      approach:
-        'I built MCP Output Probe to compare tool results with outgoing requests. Replyfold is the OpenCode plugin that puts the missing pieces back for selected tools without changing the MCP server.',
-      evidence:
-        'In an ECharts test with OpenCode 2.6.6, Direct dropped the JSON and Code Mode dropped the SVG text. With Replyfold, both requests carried all three. A local endpoint recorded the requests. I didn’t evaluate the model’s answers.',
-      links: ['MCP Output Probe', 'Recorded requests', 'Setup guide'],
-    },
-    zh: {
-      title: 'Replyfold',
-      summary:
-        '用 MCP Output Probe 查出模型收到了哪些工具输出，再用 Replyfold 让 OpenCode 传齐文字、图片和 JSON。',
-      problem:
-        '图表工具一次返回了 SVG 文本、PNG 图片和结构化 JSON。调用显示成功，模型收到的内容却少了一部分。换一种调用方式，丢的又是另一部分。',
-      approach:
-        '我先写了 MCP Output Probe，对照工具原始输出和发给模型的请求。再用 Replyfold 这个 OpenCode 插件，为选定的工具补回漏掉的内容，MCP 服务端不需要改动。',
-      evidence:
-        '在 OpenCode 2.6.6 的 ECharts 测试里，Direct 漏了 JSON，Code Mode 漏了 SVG 文本。启用插件后，两种模式都传齐了三项。测试在本地记录请求，衡量的是内容有没有送到，回答质量还要另测。',
-      links: ['MCP Output Probe', '实测请求', '配置指南'],
-    },
-    urls: [
-      'https://github.com/remote-controlled-man/mcp-output-probe',
-      'https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/real-tools.md',
-      'https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/guide.md',
-    ],
-  },
-  {
     id: 'roborundiff' as const,
     tags: ['Python', 'Robotics', 'Regression testing'],
     github: 'https://github.com/remote-controlled-man/roborundiff',
     en: {
       title: 'RoboRunDiff',
       summary:
-        'Compare robot evaluation logs episode by episode. Find regressions and cases where an agent reported success but the evaluator disagreed.',
+        'Find missing trials, repeats and hidden regressions by comparing robot evaluations episode by episode.',
       problem:
-        'In a RoboTwin shoe placement task, both runs scored zero and ended the same way. One agent reported failure. The other said it had succeeded. The score alone hid the difference.',
+        'On LeRobot PushT, Diffusion Policy scored 36 more successes than VQ-BeT. How often did it fail on a trial that VQ-BeT solved?',
       approach:
-        'The offline CLI matches episodes by starting scenario. It compares the evaluator’s verdict with the agent’s last claim and points to the event in the log where the claim was made.',
+        'RoboRunDiff checks saved logs for missing or repeated trials, then pairs episodes by their starting conditions. For PushT I matched the episode indices and seeds in two public runs.',
       evidence:
-        'I checked 3,200 pairs of existing logs from three public simulation studies. In the 900 LIBERO pairs, the total fell by seven successes. Looking at each pair revealed eight gains and fifteen losses.',
-      links: ['Reproduce the comparisons', 'Log formats'],
+        'Across 500 pairs, Diffusion Policy solved 124 trials that VQ-BeT missed and failed 88 that VQ-BeT solved. That took the total from 285 to 321. The logs lack some environment details, so the counts alone cannot explain why the policies differed.',
+      links: [
+        'Replay the PushT comparison',
+        '3,200 other pairs',
+        'Log formats',
+      ],
     },
     zh: {
       title: 'RoboRunDiff',
-      summary:
-        '对比两次机器人评测，找出哪些任务退步了，哪些任务没做成却报了成功。',
+      summary: '逐局对比机器人评测记录，找出漏跑或重复的场景和总分掩盖的退步。',
       problem:
-        '在 RoboTwin 的一次摆鞋任务里，两次运行都得了零分，结束原因也相同。第一次 Agent 说失败了，第二次却说成功了。只看分数会错过这个变化。',
+        '在 LeRobot 的 PushT 任务里，Diffusion Policy 比 VQ-BeT 多成功了 36 局。反过来看，有多少局是 VQ-BeT 能完成，Diffusion Policy 却没完成的？',
       approach:
-        '这个命令行工具在本地按起始场景配对日志，逐次核对评测结果和 Agent 最后的自述。两者对不上时，可以直接找到 Agent 当时报告结果的那条记录。',
+        'RoboRunDiff 先检查日志里有没有漏跑、重复的记录，再按起始条件配对。这次我用了两份公开的评测日志，按局号和随机种子逐一对齐。',
       evidence:
-        '我对照了三个公开仿真实验的 3,200 对日志。以其中 900 对 LIBERO 记录为例，成功次数从 857 降到 850。看起来只少了 7 次，实际有 15 次从成功变为失败，另有 8 次从失败变为成功。',
-      links: ['复算三组结果', '日志格式'],
+        '500 对记录中，VQ-BeT 成功了 285 局，Diffusion Policy 成功了 321 局。逐局对比，才看到多出的 36 局背后，有 124 局从失败变成成功，也有 88 局从成功变成失败。日志缺少部分环境信息，单凭这些记录无法判断差异的原因。',
+      links: ['复算 PushT 对比结果', '另外 3,200 对记录', '日志格式'],
     },
     urls: [
+      'https://github.com/remote-controlled-man/roborundiff/blob/main/docs/workflows.md#replay-pusht',
       'https://github.com/remote-controlled-man/roborundiff/blob/main/docs/evidence.md',
       'https://github.com/remote-controlled-man/roborundiff/blob/main/docs/formats.md',
+    ],
+  },
+  {
+    id: 'replyfold' as const,
+    tags: ['OpenCode', 'MCP', 'JavaScript'],
+    github: 'https://github.com/remote-controlled-man/opencode-mcp-output',
+    en: {
+      title: 'Replyfold',
+      summary:
+        'An OpenCode plugin that keeps text, images and structured JSON together when an MCP tool returns all three.',
+      problem:
+        'A chart tool returned SVG text, a PNG, and structured JSON. The call succeeded, but the next model request was missing part of the chart. Which part depended on how OpenCode called the tool.',
+      approach:
+        'I built MCP Output Probe to compare tool results with outgoing requests. Replyfold is the OpenCode plugin that puts the missing pieces back for selected tools without changing the MCP server.',
+      evidence:
+        'In an ECharts test with OpenCode 2.6.6, Direct dropped the JSON and Code Mode dropped the SVG text. With Replyfold, both requests carried all three. A local endpoint recorded the requests. I didn’t evaluate the model’s answers.',
+      links: ['Probe on GitHub', 'Recorded requests', 'Setup guide'],
+    },
+    zh: {
+      title: 'Replyfold',
+      summary:
+        '让 OpenCode 把 MCP 工具返回的文字、图片和结构化数据一起发给模型。',
+      problem:
+        '图表工具一次返回了 SVG 文本、PNG 图片和结构化 JSON。调用显示成功，模型收到的内容却少了一部分。换一种调用方式，丢的又是另一部分。',
+      approach:
+        '我先写了 MCP Output Probe，对照工具原始输出和发给模型的请求。再用 Replyfold 这个 OpenCode 插件，为选定的工具补回漏掉的内容，MCP 服务端不需要改动。',
+      evidence:
+        '在 OpenCode 2.6.6 的 ECharts 测试里，Direct 漏了 JSON，Code Mode 漏了 SVG 文本。启用插件后，两种模式都传齐了三项。测试在本地记录请求，衡量的是内容有没有送到，回答质量还要另测。',
+      links: ['Probe 源码', '实测请求', '配置指南'],
+    },
+    urls: [
+      'https://github.com/remote-controlled-man/mcp-output-probe',
+      'https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/real-tools.md',
+      'https://github.com/remote-controlled-man/opencode-mcp-output/blob/main/docs/guide.md',
     ],
   },
   {
@@ -281,9 +286,9 @@ export const projects = [
     en: {
       title: 'DeviceAgent Arena',
       summary:
-        'Test how agents follow device instructions in Chinese, recover from tool failures, and leave the device in the right state.',
+        'Test how agents follow multi-step instructions in Chinese and recover from simulated device failures.',
       problem:
-        'Some tasks take several tool calls. Each action can change what the agent needs to do next. A tool might fail in the middle, or the agent might need more information before it can continue.',
+        'A device command times out. Did the action fail, or did the reply get lost? Retrying without checking the device could apply the same change twice.',
       approach:
         'FunctionGemma proposes an action. A validator checks it against the visible state, with Qwen as a fallback. A text simulator can inject failures, and the evaluator checks both the sequence of actions and the final state.',
       evidence:
@@ -293,9 +298,9 @@ export const projects = [
     zh: {
       title: 'DeviceAgent Arena',
       summary:
-        '模拟设备操作和工具故障，结合每一步操作和设备最终状态，判断 Agent 有没有完成中文指令。',
+        '用中文指令测试 Agent 能否分步操作模拟设备，并在故障后完成任务。',
       problem:
-        '有些任务要连续调用好几个工具。前一步改了状态，下一步得跟着调整。中途还可能遇到工具报错，或者缺一条关键信息。',
+        '设备指令超时了，是操作没成功，还是回执没送到？如果不先查一下设备状态就重试，同一个动作可能会执行两遍。',
       approach:
         '先让 FunctionGemma 提议下一步，用当前可见的状态校验，必要时交给 Qwen 处理。文本模拟器可以模拟工具故障，评测时同时检查操作轨迹和最终状态。',
       evidence:
@@ -306,6 +311,43 @@ export const projects = [
       'https://github.com/remote-controlled-man/device-agent-arena/blob/main/docs/V2_7_LAYERED_EXPERIMENT_REPORT.md',
       'https://github.com/remote-controlled-man/device-agent-arena/blob/main/docs/REPRODUCING_V2_7.md',
       'https://github.com/remote-controlled-man/device-agent-arena/blob/main/docs/ARCHITECTURE_V2_7.md',
+    ],
+  },
+  {
+    id: 'mcp-output-probe' as const,
+    tags: ['Python', 'MCP', 'CLI'],
+    github: 'https://github.com/remote-controlled-man/mcp-output-probe',
+    en: {
+      title: 'MCP Output Probe',
+      summary:
+        'Trace which parts of an MCP tool result reach the next model request in Codex and OpenCode.',
+      problem:
+        'A screenshot tool returns a caption, a PNG and JSON metadata. The call succeeds. Does the next request actually include the screenshot?',
+      approach:
+        'I sent the same four synthetic tool results through Codex CLI 0.179.0 and two modes of OpenCode 2.6.6. A local endpoint recorded all 12 outgoing requests. The probe checks what the client sent, without calling a model.',
+      evidence:
+        'For the mixed result, Codex sent only JSON. OpenCode Direct sent the caption and PNG. Code Mode sent the PNG and JSON. Changing the output format changed what got through, even with the same client.',
+      links: [
+        'Compare all 12 requests',
+        'Reproduce the test',
+        'Replyfold on GitHub',
+      ],
+    },
+    zh: {
+      title: 'MCP Output Probe',
+      summary: '对照 MCP 工具输出，检查 Codex 和 OpenCode 发给模型的内容。',
+      problem:
+        '截图工具返回了文字说明、PNG 图片和 JSON 格式的元数据。调用成功了，下一次发给模型的请求里真的有那张截图吗？',
+      approach:
+        '我用四组合成的工具输出，分别测试 Codex CLI 0.179.0 和 OpenCode 2.6.6 的两种调用模式。本地服务记录了 12 次请求，直接检查客户端发出的内容，无需调用模型。',
+      evidence:
+        '在图文和 JSON 同时返回的这组测试里，Codex 只发了 JSON，OpenCode 的 Direct 模式发了文字和 PNG，Code Mode 发了 PNG 和 JSON。即使用同一个客户端，换一种输出格式，保留下来的内容也会变。',
+      links: ['对照 12 次请求', '复现实验', 'Replyfold 源码'],
+    },
+    urls: [
+      'https://github.com/remote-controlled-man/mcp-output-probe/blob/main/examples/compatibility.md',
+      'https://github.com/remote-controlled-man/mcp-output-probe/blob/main/examples/reproduce.sh',
+      'https://github.com/remote-controlled-man/opencode-mcp-output',
     ],
   },
 ];

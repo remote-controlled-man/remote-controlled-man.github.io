@@ -214,6 +214,17 @@ const { title, summary: description } =
           <aside class:list={['detail-aside', project.id]}>
             <ProjectDiagram kind={project.id} locale={locale} />
             <h2 class="eyebrow">{t.resources}</h2>
+            {projects
+              .filter((item) => project.urls.includes(item.github))
+              .map((item) => (
+                <a
+                  class="resource-link"
+                  href={pathFor(item.id, locale, arcade)}
+                >
+                  {item[locale].title}
+                  <span aria-hidden="true">→</span>
+                </a>
+              ))}
             {relatedPosts.map((id) => (
               <a class="resource-link" href={pathFor(id, locale, arcade)}>
                 {articles[id][locale].data.title}

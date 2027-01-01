@@ -107,31 +107,70 @@ const zh = locale === 'zh';
     role="img"
     aria-label={
       zh
-        ? 'LIBERO 的 900 对记录中，有 8 次从失败变为成功，15 次从成功变为失败，成功次数从 857 降至 850。'
-        : 'Across 900 LIBERO pairs, 8 gains and 15 losses brought successes from 857 to 850.'
+        ? 'PushT 的 500 对记录中，从 VQ-BeT 到 Diffusion Policy，124 局由失败变为成功，88 局由成功变为失败。成功次数从 285 增至 321。'
+        : 'Across 500 PushT pairs, VQ-BeT had 285 successes and Diffusion Policy had 321, with 124 gains and 88 losses.'
     }
   >
     <div class="diagram-top">
       <span class="diagram-dot"></span>
-      {zh ? 'LIBERO · 900 对记录' : 'LIBERO · 900 PAIRS'}
+      {zh ? 'PushT · 500 对记录' : 'PushT · 500 PAIRS'}
     </div>
     <div class="result-row">
       <div>
         {zh ? '失败 → 成功' : 'Fail → Pass'}
-        <strong>+8</strong>
+        <strong>+124</strong>
       </div>
       <div>
         {zh ? '成功 → 失败' : 'Pass → Fail'}
-        <strong>−15</strong>
+        <strong>−88</strong>
       </div>
     </div>
     <div class="diagram-metrics">
       <span>{zh ? '成功次数' : 'Successes'}</span>
-      <span>857 → 850</span>
+      <span>285 → 321</span>
+    </div>
+  </div>
+)}
+{kind === 'mcp-output-probe' && (
+  <div
+    class="project-diagram"
+    role="img"
+    aria-label={
+      zh
+        ? '工具返回文字、PNG 和 JSON。Codex 只发出 JSON，OpenCode Direct 发出文字和 PNG，Code Mode 发出 PNG 和 JSON。'
+        : 'The tool returned text, PNG and JSON. Codex sent only JSON, OpenCode Direct sent text and PNG, and Code Mode sent PNG and JSON.'
+    }
+  >
+    <div class="diagram-top">
+      <span class="diagram-dot"></span>
+      {zh ? '工具输出' : 'TOOL OUTPUT'} · {zh ? '文字' : 'Text'} + PNG + JSON
+    </div>
+    <div class="probe-results">
+      <span>Codex CLI</span>
+      <strong>JSON</strong>
+      <span>OpenCode Direct</span>
+      <strong>{zh ? '文字' : 'Text'} + PNG</strong>
+      <span>Code Mode</span>
+      <strong>PNG + JSON</strong>
     </div>
   </div>
 )}
 <style>
+  .probe-results {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 10px 6px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font: 12px/1.5 var(--mono);
+  }
+  .probe-results strong {
+    color: var(--accent);
+    text-align: right;
+  }
+  .diagram-top:has(+ .probe-results),
   .diagram-top:has(+ .result-row) {
     font-size: 11px;
   }
